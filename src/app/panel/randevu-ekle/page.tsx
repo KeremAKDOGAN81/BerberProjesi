@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { FreshForm } from "@/components/fresh-form";
 import { isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
 import { loadBookingOptions } from "@/lib/owner-schedule";
 import { requireOwner } from "@/lib/require-owner";
@@ -28,5 +29,9 @@ async function Content({
   const today = istanbulDate(new Date());
   const date =
     typeof gun === "string" && isCalendarDate(gun) && gun > today ? gun : today;
-  return <AppointmentForm options={options} today={today} initialDate={date} />;
+  return (
+    <FreshForm>
+      <AppointmentForm options={options} today={today} initialDate={date} />
+    </FreshForm>
+  );
 }

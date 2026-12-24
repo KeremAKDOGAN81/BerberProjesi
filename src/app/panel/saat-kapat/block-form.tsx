@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
+import { BackLink } from "@/components/back-link";
 import { ErrorNote, Field, primaryButton, Select } from "@/components/form";
 import type { BookingOptions } from "@/lib/owner-schedule";
 import { submitBlock } from "../owner-actions";
@@ -50,7 +50,7 @@ export function BlockForm({
 
   return (
     <form onSubmit={submit} noValidate className="mt-8">
-      <Select id="staff" label="Kimin" value={staffId} onChange={setStaffId}>
+      <Select label="Kimin" value={staffId} onChange={setStaffId}>
         {staff.map((s) => (
           <option key={s.id} value={s.id}>
             {s.name}
@@ -59,7 +59,6 @@ export function BlockForm({
         <option value={EVERYONE}>Bütün ekip</option>
       </Select>
       <Field
-        id="date"
         label="Gün"
         type="date"
         min={today}
@@ -69,7 +68,6 @@ export function BlockForm({
       />
       <div className="grid grid-cols-2 gap-3">
         <Field
-          id="from"
           label="Başlangıç"
           type="time"
           step={300}
@@ -77,7 +75,6 @@ export function BlockForm({
           onChange={setFrom}
         />
         <Field
-          id="to"
           label="Bitiş"
           type="time"
           step={300}
@@ -91,12 +88,7 @@ export function BlockForm({
       <button type="submit" disabled={pending} className={primaryButton}>
         {pending ? "Kapatılıyor…" : "Saatleri kapat"}
       </button>
-      <Link
-        href={back}
-        className="mt-3 flex min-h-12 items-center justify-center font-semibold text-accent underline-offset-4 hover:underline"
-      >
-        Takvime dön
-      </Link>
+      <BackLink href={back}>Takvime dön</BackLink>
     </form>
   );
 }

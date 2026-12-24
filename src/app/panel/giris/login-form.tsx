@@ -67,7 +67,6 @@ export function LoginForm() {
       <form onSubmit={askForCode} noValidate className="mt-8">
         <Field
           key="phone"
-          id="phone"
           label="Cep numaranız"
           type="tel"
           autoComplete="tel"
@@ -93,7 +92,6 @@ export function LoginForm() {
       </p>
       <Field
         key="code"
-        id="code"
         label="SMS kodu"
         inputMode="numeric"
         autoComplete="one-time-code"

@@ -6,7 +6,7 @@ import {
   istanbulInstant,
   toMinutes,
 } from "./istanbul-time";
-import { loadPanelSession } from "./panel-session";
+import { loadOwnedSalonId } from "./panel-session";
 import { normalizePhone } from "./phone";
 
 /**
@@ -47,11 +47,6 @@ const isClock = (value: unknown): value is string =>
 /** Exclusion constraint, or a deadlock between two writers for one hour. */
 const isConflict = (code: string) => code === "23P01" || code === "40P01";
 
-async function ownedSalonId(session: SupabaseClient): Promise<string | null> {
-  const member = (await loadPanelSession(session))?.member;
-  return member?.role === "owner" ? member.salon.id : null;
-}
-
 /** Today or later, so an earlier walk-in today can still be entered. */
 function isEnterableDate(date: unknown, now: Date): date is string {
   if (typeof date !== "string" || !isCalendarDate(date)) return false;
@@ -74,7 +69,7 @@ export async function addAppointment(
   input: NewAppointment,
   now = new Date(),
 ): Promise<OwnerResult> {
-  const salonId = await ownedSalonId(session);
+  const salonId = await loadOwnedSalonId(session);
   if (!salonId) return refuse("not_allowed");
 
   if (!isUuid(input.serviceId) || !isUuid(input.staffId)) {
@@ -120,7 +115,7 @@ export async function blockHours(
   input: NewBlock,
   now = new Date(),
 ): Promise<OwnerResult> {
-  const salonId = await ownedSalonId(session);
+  const salonId = await loadOwnedSalonId(session);
   if (!salonId) return refuse("not_allowed");
 
   if (input.staffId !== null && !isUuid(input.staffId)) {
@@ -167,7 +162,7 @@ export async function changeEntry(
   change: EntryChange,
   now = new Date(),
 ): Promise<OwnerResult> {
-  const salonId = await ownedSalonId(session);
+  const salonId = await loadOwnedSalonId(session);
   if (!salonId) return refuse("not_allowed");
   if (!isUuid(id)) return refuse("invalid_request");
 

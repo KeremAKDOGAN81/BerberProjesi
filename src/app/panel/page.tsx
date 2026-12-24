@@ -94,7 +94,17 @@ async function PanelHome({
             {member.name}, {member.role === "owner" ? "salon sahibi" : "çalışan"}
           </p>
         </div>
-        {signOutButton}
+        <div className="flex shrink-0 flex-col items-end">
+          {member.role === "owner" && (
+            <Link
+              href="/panel/ayarlar"
+              className="-mr-3 inline-flex min-h-12 items-center px-3 font-semibold text-accent underline-offset-4 hover:underline"
+            >
+              Ayarlar
+            </Link>
+          )}
+          {signOutButton}
+        </div>
       </header>
 
       <nav aria-label="Gün" className="mt-6 flex gap-2">

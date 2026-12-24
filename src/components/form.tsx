@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 
 export const primaryButton =
   "min-h-14 w-full rounded-xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-60";
@@ -9,21 +9,21 @@ type FieldProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "id" | "value" | "onChange" | "className"
 > & {
-  id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
 };
 
+// Ids are generated because a page kept in the background may hold the same form.
 export function Field({
-  id,
   label,
   value,
   onChange,
   error,
   ...input
 }: FieldProps) {
+  const id = useId();
   return (
     <div className="mb-5">
       <label htmlFor={id} className="mb-2 block font-semibold">
@@ -59,18 +59,17 @@ export function ErrorNote({ children }: { children: string }) {
 }
 
 export function Select({
-  id,
   label,
   value,
   onChange,
   children,
 }: {
-  id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   children: ReactNode;
 }) {
+  const id = useId();
   return (
     <div className="mb-5">
       <label htmlFor={id} className="mb-2 block font-semibold">

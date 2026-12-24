@@ -9,7 +9,7 @@ import {
 } from "@/components/form";
 import { MAX_DAYS_AHEAD } from "@/lib/availability";
 import type { BookingError } from "@/lib/create-appointment";
-import { formatClock, formatDay } from "@/lib/format";
+import { formatClock, formatDay, formatMoney } from "@/lib/format";
 import { addDays, istanbulDate, isoWeekday } from "@/lib/istanbul-time";
 import type { SalonPageData } from "@/lib/salon-page";
 import { bookAppointment } from "./actions";
@@ -27,13 +27,6 @@ const dayPart = (options: Intl.DateTimeFormatOptions) => {
 };
 const weekdayName = dayPart({ weekday: "short" });
 const monthName = dayPart({ month: "short" });
-
-// "TL" in letters: the typeface draws the lira sign much like a pound sign.
-const money = (amount: number) =>
-  `${new Intl.NumberFormat("tr-TR", {
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(amount)} TL`;
 
 const errorText: Record<BookingError | "failed", string> = {
   invalid_name: "Adınızı ve soyadınızı yazın.",
@@ -230,7 +223,7 @@ export function BookingFlow({
         {
           label: "Hizmet",
           value: service.name,
-          detail: `${service.durationMinutes} dakika, ${money(service.price)}`,
+          detail: `${service.durationMinutes} dakika, ${formatMoney(service.price)}`,
           onChange: () => goTo("service"),
         },
         ...(staffName && step !== "staff"
@@ -313,7 +306,7 @@ export function BookingFlow({
                         </span>
                       </span>
                       <span className="text-lg font-semibold whitespace-nowrap tabular-nums">
-                        {money(s.price)}
+                        {formatMoney(s.price)}
                       </span>
                     </button>
                   </li>
@@ -417,7 +410,6 @@ export function BookingFlow({
             <form onSubmit={submit} noValidate>
               {heading("Bilgilerinizi yazın")}
               <Field
-                id="customer-name"
                 label="Ad soyad"
                 value={name}
                 onChange={setName}
@@ -427,7 +419,6 @@ export function BookingFlow({
                 }
               />
               <Field
-                id="customer-phone"
                 label="Cep numarası"
                 value={phone}
                 onChange={setPhone}

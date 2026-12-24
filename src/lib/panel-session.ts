@@ -55,3 +55,11 @@ export async function loadPanelSession(
     },
   };
 }
+
+/** The salon the signed-in person owns, or null for everyone else. */
+export async function loadOwnedSalonId(
+  session: SupabaseClient,
+): Promise<string | null> {
+  const member = (await loadPanelSession(session))?.member;
+  return member?.role === "owner" ? member.salon.id : null;
+}

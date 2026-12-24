@@ -25,3 +25,15 @@ export function formatDay(date: string): string {
 export function formatPhone(phone: string): string {
   return phone.replace(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/, "0$1 $2 $3 $4");
 }
+
+/**
+ * 1500 as "1.500 TL". In letters, because the typeface draws the lira sign
+ * much like a pound sign.
+ */
+export function formatMoney(amount: number): string {
+  const digits = new Intl.NumberFormat("tr-TR", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+  return `${digits} TL`;
+}

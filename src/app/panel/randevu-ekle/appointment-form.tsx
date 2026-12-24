@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
+import { BackLink } from "@/components/back-link";
 import { ErrorNote, Field, primaryButton, Select } from "@/components/form";
 import type { BookingOptions } from "@/lib/owner-schedule";
 import { submitAppointment } from "../owner-actions";
@@ -79,7 +79,6 @@ export function AppointmentForm({
   return (
     <form onSubmit={submit} noValidate className="mt-8">
       <Select
-        id="service"
         label="Hizmet"
         value={serviceId}
         onChange={setServiceId}
@@ -91,7 +90,6 @@ export function AppointmentForm({
         ))}
       </Select>
       <Select
-        id="staff"
         label="Çalışan"
         value={staffId}
         onChange={setChosenStaff}
@@ -104,7 +102,6 @@ export function AppointmentForm({
       </Select>
       <div className="grid grid-cols-2 gap-3">
         <Field
-          id="date"
           label="Gün"
           type="date"
           min={today}
@@ -113,7 +110,6 @@ export function AppointmentForm({
           error={at("invalid_date")}
         />
         <Field
-          id="time"
           label="Saat"
           type="time"
           step={300}
@@ -123,7 +119,6 @@ export function AppointmentForm({
         />
       </div>
       <Field
-        id="name"
         label="Müşterinin adı"
         autoComplete="off"
         value={name}
@@ -131,7 +126,6 @@ export function AppointmentForm({
         error={at("invalid_name")}
       />
       <Field
-        id="phone"
         label="Cep numarası (isteğe bağlı)"
         type="tel"
         autoComplete="off"
@@ -144,12 +138,7 @@ export function AppointmentForm({
       <button type="submit" disabled={pending} className={primaryButton}>
         {pending ? "Ekleniyor…" : "Randevu ekle"}
       </button>
-      <Link
-        href={back}
-        className="mt-3 flex min-h-12 items-center justify-center font-semibold text-accent underline-offset-4 hover:underline"
-      >
-        Takvime dön
-      </Link>
+      <BackLink href={back}>Takvime dön</BackLink>
     </form>
   );
 }
