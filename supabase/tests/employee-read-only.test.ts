@@ -144,9 +144,11 @@ test("an employee cannot call any database function", async () => {
           name,
           format === "uuid"
             ? salon.id
-            : format?.startsWith("timestamp")
-              ? "2030-01-07T08:00:00Z"
-              : "x",
+            : format?.endsWith("[]")
+              ? [salon.id]
+              : format?.startsWith("timestamp")
+                ? "2030-01-07T08:00:00Z"
+                : "x",
         ]),
       );
       const { error } = await employee.client.rpc(

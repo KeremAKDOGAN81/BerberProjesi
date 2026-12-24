@@ -27,17 +27,30 @@ export function must<R extends { data: unknown; error: unknown }>(result: R) {
 
 export type TestUser = { id: string; client: SupabaseClient };
 
-/** Creates a real login and returns a client that talks to the API as them. */
-export async function createUser(createdIds: string[]): Promise<TestUser> {
+async function createAccount(createdIds: string[]) {
   const email = `test-${randomUUID()}@example.com`;
   const password = randomUUID();
   const { user } = must(
     await admin.auth.admin.createUser({ email, password, email_confirm: true }),
   );
   createdIds.push(user!.id);
+  return { id: user!.id, email, password };
+}
+
+/**
+ * A user nobody signs in as. Supabase allows about 30 sign-ins in five
+ * minutes, so tests that need no session should use this.
+ */
+export async function createUserId(createdIds: string[]): Promise<string> {
+  return (await createAccount(createdIds)).id;
+}
+
+/** Creates a real login and returns a client that talks to the API as them. */
+export async function createUser(createdIds: string[]): Promise<TestUser> {
+  const { id, email, password } = await createAccount(createdIds);
   const client = createClient(url, publishableKey, options);
   must(await client.auth.signInWithPassword({ email, password }));
-  return { id: user!.id, client };
+  return { id, client };
 }
 
 export type TestSalon = {

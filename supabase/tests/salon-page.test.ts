@@ -4,7 +4,7 @@ import {
   admin,
   cleanUp,
   createSalon,
-  createUser,
+  createUserId,
   must,
   type TestSalon,
 } from "./helpers";
@@ -16,10 +16,10 @@ let slug: string;
 
 beforeAll(async () => {
   const [owner, employee] = await Promise.all([
-    createUser(userIds),
-    createUser(userIds),
+    createUserId(userIds),
+    createUserId(userIds),
   ]);
-  salon = await createSalon(salonIds, owner.id, employee.id);
+  salon = await createSalon(salonIds, owner, employee);
   slug = must(
     await admin.from("salons").select("slug").eq("id", salon.id).single(),
   ).slug;

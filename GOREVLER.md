@@ -33,7 +33,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Değişiklikler boş saatlere yansıyor.
 - [x] **Görev 11.** Sahip: hizmet, fiyat ve süre ayarları
   - Bitti: Fiyat değişince eski randevular aynı kalıyor.
-- [ ] **Görev 12.** Sahip: ekip, çalışanın yaptığı hizmetler, çalışma saati (salon ve çalışana özel), mola ve izin ayarları
+- [x] **Görev 12.** Sahip: ekip, çalışanın yaptığı hizmetler, çalışma saati (salon ve çalışana özel), mola ve izin ayarları
   - Bitti: Boş saatler ayarlara uyuyor.
 - [ ] **Görev 13.** Randevu geliri: aylık toplam, hizmet ve çalışan filtresi, uyarı notu
   - Bitti: **İptal edilen ve gelinmeyen randevular sayılmıyor.**

@@ -20,11 +20,11 @@ Görüntülerdeki salon ve kişiler uydurmadır.
 - Salonların verilerini birbirinden ayıran erişim kuralları
 - Salon sahibi, çalışan ve site yöneticisi için telefon numarasıyla panele giriş
 - Panelde günlük randevu takvimi; sahip için randevu ekleme, iptal, "gelmedi" işaretleme ve saat kapatma
+- Sahip için ayarlar: hizmet ve fiyatlar, ekip, çalışma saatleri, mola ve izinler
 - Tek kullanımlık SMS kodu altyapısı (şimdilik gerçek SMS göndermez)
 
 **Sırada**
 
-- Panelden salon ayarları
 - Randevu geliri istatistikleri
 - Randevu alırken SMS doğrulaması, müşterinin randevusunu iptal etmesi ve bildirimler
 

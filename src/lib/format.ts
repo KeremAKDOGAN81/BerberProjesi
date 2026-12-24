@@ -37,3 +37,23 @@ export function formatMoney(amount: number): string {
   }).format(amount);
   return `${digits} TL`;
 }
+
+/** Index 0 is Monday, weekday 1 in the database. */
+export const weekdayNames = [
+  "Pazartesi",
+  "Salı",
+  "Çarşamba",
+  "Perşembe",
+  "Cuma",
+  "Cumartesi",
+  "Pazar",
+];
+export const shortWeekdayNames = [
+  "Pzt",
+  "Sal",
+  "Çar",
+  "Per",
+  "Cum",
+  "Cmt",
+  "Paz",
+];

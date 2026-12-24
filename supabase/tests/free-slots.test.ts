@@ -4,7 +4,7 @@ import {
   admin,
   cleanUp,
   createSalon,
-  createUser,
+  createUserId,
   must,
   type TestSalon,
 } from "./helpers";
@@ -38,10 +38,10 @@ const clock = (list: { startsAt: string }[]) =>
 
 beforeAll(async () => {
   const [owner, employee] = await Promise.all([
-    createUser(userIds),
-    createUser(userIds),
+    createUserId(userIds),
+    createUserId(userIds),
   ]);
-  salon = await createSalon(salonIds, owner.id, employee.id);
+  salon = await createSalon(salonIds, owner, employee);
 });
 
 afterAll(() => cleanUp(salonIds, userIds));

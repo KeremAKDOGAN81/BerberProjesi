@@ -4,6 +4,9 @@ import { normalizePhone } from "./phone.ts";
 
 export type PanelRole = { staffId: string } | { siteAdmin: true };
 
+/** Two people in one salon cannot share a login. */
+export class PhoneInUseError extends Error {}
+
 /**
  * Lets the owner of a phone number sign in to the panel in the given role.
  * Needs a server-side client; the caller must check who is asking.
@@ -25,6 +28,7 @@ export async function givePanelAccess(
       .update({ user_id: userId })
       .eq("id", role.staffId)
       .select("id");
+    if (error?.code === "23505") throw new PhoneInUseError();
     if (error) throw new Error(`Could not link staff (${error.code})`);
     if (!data.length) throw new Error("Staff member not found");
   } else {
