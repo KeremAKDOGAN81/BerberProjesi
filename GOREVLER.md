@@ -10,7 +10,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
 
 - [x] **Görev 1.** Proje kurulumu: Next.js, Tailwind, test aracı, yerel git
   - Bitti: Boş sayfa açılıyor, örnek test geçiyor.
-- [ ] **Görev 2.** Salon (abonelik durumu dahil), ekip, hizmet, çalışan-hizmet eşleşmesi, çalışma saati (salon varsayılanı ve çalışana özel), mola ve izin tabloları; Supabase Auth kullanıcılarına bağlı roller, RLS ve deneme verisi
+- [x] **Görev 2.** Salon (abonelik durumu dahil), ekip, hizmet, çalışan-hizmet eşleşmesi, çalışma saati (salon varsayılanı ve çalışana özel), mola ve izin tabloları; Supabase Auth kullanıcılarına bağlı roller, RLS ve deneme verisi
   - Bitti: **Bir salon başka salonun verisini okuyamıyor**; `panel` ve `yonetim` salon adresi olamıyor.
 - [ ] **Görev 3.** Randevu tablosu: kapatılan saatleri de kapsayan çakışma engeli, fiyat ve süre kopyası, iptal ve gelmedi durumları; müşteri telefonu için ayrı, sıkı RLS'li tablo
   - Bitti: **Aynı anda gelen iki randevudan yalnızca biri kabul ediliyor**; randevu ile saat kapatma çakışamıyor; iptal saati boşaltıyor; çalışan başkasının müşterisinin telefonunu doğrudan sorguyla da okuyamıyor.
