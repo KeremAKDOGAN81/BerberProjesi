@@ -18,11 +18,12 @@ Görüntülerdeki salon ve kişiler uydurmadır.
 - Çalışma saati, mola, izin ve hizmet süresine göre boş saat hesabı
 - Aynı çalışana üst üste randevu yazılmasını veritabanı düzeyinde engelleme
 - Salonların verilerini birbirinden ayıran erişim kuralları
+- Salon sahibi, çalışan ve site yöneticisi için telefon numarasıyla panele giriş
 - Tek kullanımlık SMS kodu altyapısı (şimdilik gerçek SMS göndermez)
 
 **Sırada**
 
-- Salon sahibi ve çalışan paneli
+- Panelde randevu takvimi, randevu ekleme ve salon ayarları
 - Randevu geliri istatistikleri
 - Randevu alırken SMS doğrulaması, müşterinin randevusunu iptal etmesi ve bildirimler
 
@@ -72,6 +73,12 @@ Node.js 24 ve bir Supabase projesi gerekir. Testler ve deneme verisi veritabanı
    npm run dev
    ```
 
+5. Panele girmek için bir numaraya yetki verin, sonra http://localhost:3000/panel adresini açın. Aşağıdaki kimlik, deneme verisindeki salon sahibinindir:
+
+   ```bash
+   npm run login:add -- 05000000011 --staff a0000000-0000-4000-8000-000000000011
+   ```
+
 Geliştirme sırasında SMS gönderilmez; mesajlar sunucunun terminaline yazılır.
 
 ## Komutlar
@@ -83,4 +90,5 @@ Geliştirme sırasında SMS gönderilmez; mesajlar sunucunun terminaline yazıl�
 | `npm run typecheck` | Tip kontrolü yapar |
 | `npm run lint` | Kod kurallarını denetler |
 | `npm run build` | Üretim sürümünü derler |
+| `npm run login:add` | Bir numaraya panel yetkisi verir (`--staff <kimlik>` ya da `--admin`) |
 | `npm run db:push` | Yeni tablo değişikliklerini veritabanına uygular |

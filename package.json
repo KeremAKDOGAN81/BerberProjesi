@@ -9,9 +9,11 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
-    "db:push": "node --env-file=.env.local scripts/db-push.mjs"
+    "db:push": "node --env-file=.env.local scripts/db-push.mjs",
+    "login:add": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/add-login.mts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "next": "16.5.3",
     "react": "19.3.1",

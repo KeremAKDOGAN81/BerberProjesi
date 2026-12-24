@@ -25,7 +25,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
 
 - [x] **Görev 7.** SMS modülü (sahte gönderici) ve kod üretme/doğrulama
   - Bitti: Süre, deneme ve gönderim sınırları testli.
-- [ ] **Görev 8.** Supabase Auth ile panele giriş (kod SMS modülünden gider); sahip, çalışan ve site yöneticisi yetkileri
+- [x] **Görev 8.** Supabase Auth ile panele giriş (kod SMS modülünden gider); sahip, çalışan ve site yöneticisi yetkileri
   - Bitti: **Çalışanın her yazma denemesi reddediliyor.**
 - [ ] **Görev 9.** Günlük randevu takvimi
   - Bitti: **Çalışana başkasının müşterisinin telefonu hiç gönderilmiyor.**

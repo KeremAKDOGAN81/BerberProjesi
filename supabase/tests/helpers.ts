@@ -15,7 +15,8 @@ export const admin = createClient(
 );
 
 /** A visitor who is not signed in. */
-export const visitor = createClient(url, publishableKey, options);
+export const newVisitor = () => createClient(url, publishableKey, options);
+export const visitor = newVisitor();
 
 export function must<R extends { data: unknown; error: unknown }>(result: R) {
   if (result.error) {

@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  ErrorNote,
+  Field,
+  primaryButton,
+  secondaryButton,
+} from "@/components/form";
 import { MAX_DAYS_AHEAD } from "@/lib/availability";
 import type { BookingError } from "@/lib/create-appointment";
 import { addDays, isoWeekday } from "@/lib/istanbul-time";
@@ -55,8 +61,6 @@ const errorText: Record<BookingError | "failed", string> = {
 
 const choiceClass =
   "flex min-h-16 w-full items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3 text-left ring-1 ring-line hover:ring-accent active:bg-accent-soft";
-const primaryClass =
-  "min-h-14 w-full rounded-xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-60";
 
 export function BookingFlow({
   slug,
@@ -289,7 +293,7 @@ export function BookingFlow({
           <button
             type="button"
             onClick={startOver}
-            className="mt-6 min-h-14 w-full rounded-xl px-6 text-lg font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft"
+            className={`mt-6 ${secondaryButton}`}
           >
             Yeni randevu al
           </button>
@@ -454,7 +458,7 @@ export function BookingFlow({
               <button
                 type="submit"
                 disabled={sending}
-                className={`mt-2 ${primaryClass}`}
+                className={`mt-2 ${primaryButton}`}
               >
                 {sending ? "Randevu alınıyor…" : "Randevuyu al"}
               </button>
@@ -568,56 +572,5 @@ function DayPicker({
         );
       })}
     </ul>
-  );
-}
-
-function Field({
-  id,
-  label,
-  value,
-  onChange,
-  error,
-  ...input
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  error?: string;
-  type?: string;
-  autoComplete: string;
-  placeholder?: string;
-}) {
-  return (
-    <div className="mb-5">
-      <label htmlFor={id} className="mb-2 block font-semibold">
-        {label}
-      </label>
-      <input
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={!!error}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className="min-h-14 w-full rounded-xl bg-surface px-4 text-lg ring-1 ring-line placeholder:text-muted aria-invalid:ring-2 aria-invalid:ring-danger"
-        {...input}
-      />
-      {error && (
-        <p id={`${id}-error`} role="alert" className="mt-2 text-danger">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function ErrorNote({ children }: { children: string }) {
-  return (
-    <p
-      role="alert"
-      className="mb-4 rounded-xl bg-surface px-4 py-3 text-danger ring-1 ring-danger"
-    >
-      {children}
-    </p>
   );
 }
