@@ -1,6 +1,9 @@
 "use server";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { after } from "next/server";
 import type { BookingRequest } from "@/lib/create-appointment";
+import { notifyAppointment } from "@/lib/notifications";
 import { proofCookie } from "@/lib/proof-cookie";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -15,10 +18,14 @@ import { visitorAddress } from "@/lib/visitor-address";
 export async function submitBooking(
   request: BookingRequest,
 ): Promise<VerifiedBookingResult> {
-  return requestBooking(
-    { db: createAdminClient(), proofs: await proofCookie("booking") },
-    request,
-    await visitorAddress(),
+  const db = createAdminClient();
+  return announce(
+    db,
+    await requestBooking(
+      { db, proofs: await proofCookie("booking") },
+      request,
+      await visitorAddress(),
+    ),
   );
 }
 
@@ -26,9 +33,28 @@ export async function submitBookingCode(
   request: BookingRequest,
   code: string,
 ): Promise<VerifiedBookingResult> {
-  return confirmBooking(
-    { db: createAdminClient(), proofs: await proofCookie("booking") },
-    request,
-    code,
+  const db = createAdminClient();
+  return announce(
+    db,
+    await confirmBooking(
+      { db, proofs: await proofCookie("booking") },
+      request,
+      code,
+    ),
   );
+}
+
+/** Tells the salon once the customer has their answer. */
+function announce(db: SupabaseClient, result: VerifiedBookingResult) {
+  if (result.ok) {
+    const { staffId, startsAt } = result;
+    after(() =>
+      notifyAppointment(db, {
+        event: "booked",
+        by: "customer",
+        appointment: { staffId, startsAt },
+      }),
+    );
+  }
+  return result;
 }

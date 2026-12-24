@@ -1,6 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { istanbulInstant, toMinutes } from "@/lib/istanbul-time";
+import { notifyAppointment } from "@/lib/notifications";
 import {
   addAppointment,
   blockHours,
@@ -21,8 +24,22 @@ async function clients() {
 export async function submitAppointment(
   input: NewAppointment,
 ): Promise<OwnerResult> {
-  const result = await addAppointment(await clients(), input);
-  if (result.ok) revalidatePath("/panel");
+  const { session, db } = await clients();
+  const result = await addAppointment({ session, db }, input);
+  if (result.ok) {
+    const startsAt = istanbulInstant(input.date, toMinutes(input.time));
+    after(() =>
+      notifyAppointment(db, {
+        event: "booked",
+        by: "owner",
+        appointment: {
+          staffId: input.staffId,
+          startsAt: startsAt.toISOString(),
+        },
+      }),
+    );
+    revalidatePath("/panel");
+  }
   return result;
 }
 
@@ -36,7 +53,17 @@ export async function submitEntryChange(
   id: string,
   change: EntryChange,
 ): Promise<OwnerResult> {
-  const result = await changeEntry(await clients(), id, change);
+  const { session, db } = await clients();
+  const result = await changeEntry({ session, db }, id, change);
+  if (result.ok && change === "cancel") {
+    after(() =>
+      notifyAppointment(db, {
+        event: "cancelled",
+        by: "owner",
+        appointment: { id },
+      }),
+    );
+  }
   // Also after "changed", so the owner sees what the entry looks like now.
   revalidatePath("/panel");
   return result;

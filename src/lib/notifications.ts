@@ -1,0 +1,145 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { formatClock, formatDay } from "./format";
+import { istanbulDate } from "./istanbul-time";
+import { loadOwnedSalonId } from "./panel-session";
+import type { OwnerClients } from "./owner-schedule";
+import { refuse, type SettingsResult } from "./settings-result";
+import { sendSms } from "./sms";
+
+export type AppointmentNews = {
+  event: "booked" | "cancelled";
+  /** Nobody is told about what they did themselves. */
+  by: "customer" | "owner";
+  /** One person has one booked appointment at a time, so this names it too. */
+  appointment: { id: string } | { staffId: string; startsAt: string };
+};
+
+type Person = {
+  id: string;
+  name: string;
+  role: "owner" | "employee";
+  is_active: boolean;
+  user_id: string | null;
+};
+type Row = {
+  staff_id: string;
+  starts_at: string;
+  customer_name: string;
+  services: { name: string };
+  salons: { name: string; owner_sms: boolean; staff: Person[] };
+  appointment_contacts: { phone: string }[];
+};
+
+/**
+ * Tells the people concerned about an upcoming appointment: the employee it is
+ * with, the owner if they want to know, and the customer when the salon
+ * cancels. Needs server rights. Never throws: the appointment itself is
+ * already saved and must not seem to have failed.
+ */
+export async function notifyAppointment(
+  db: SupabaseClient,
+  news: AppointmentNews,
+  { now = new Date(), send = sendSms } = {},
+): Promise<void> {
+  try {
+    const messages = await prepare(db, news, now);
+    const results = await Promise.allSettled(
+      [...messages].map(([phone, text]) => send(phone, text)),
+    );
+    if (results.some(({ status }) => status === "rejected")) {
+      // The provider's error may quote the message, so keep it out of the log.
+      console.error("Notification SMS could not be sent");
+    }
+  } catch {
+    console.error("Notification could not be prepared");
+  }
+}
+
+async function prepare(
+  db: SupabaseClient,
+  { event, by, appointment }: AppointmentNews,
+  now: Date,
+): Promise<Map<string, string>> {
+  const messages = new Map<string, string>();
+  const query = db
+    .from("appointments")
+    .select(
+      `staff_id, starts_at, customer_name, services(name),
+       salons(name, owner_sms, staff(id, name, role, is_active, user_id)),
+       appointment_contacts(phone)`,
+    )
+    .eq("kind", "appointment")
+    .eq("status", event)
+    .gt("starts_at", now.toISOString());
+  const { data: row, error } = await (
+    "id" in appointment
+      ? query.eq("id", appointment.id)
+      : query
+          .eq("staff_id", appointment.staffId)
+          .eq("starts_at", appointment.startsAt)
+  ).maybeSingle<Row>();
+  if (error) throw new Error("Could not load appointment");
+  if (!row) return messages;
+
+  const { salons: salon } = row;
+  const assigned = salon.staff.find(({ id }) => id === row.staff_id);
+  const recipients = salon.staff.filter(
+    (person) =>
+      person.is_active &&
+      person.user_id &&
+      (person.role === "owner"
+        ? by === "customer" && salon.owner_sms
+        : person.id === row.staff_id),
+  );
+  const accounts = await db
+    .from("panel_accounts")
+    .select("user_id, phone")
+    .in(
+      "user_id",
+      recipients.map((person) => person.user_id),
+    );
+  if (accounts.error) throw new Error("Could not load phone numbers");
+
+  const when = `${formatDay(istanbulDate(new Date(row.starts_at)))} ${formatClock(row.starts_at)}`;
+  const title = event === "booked" ? "Yeni randevu" : "Randevu iptal edildi";
+  for (const person of recipients) {
+    const phone = accounts.data.find(
+      (a) => a.user_id === person.user_id,
+    )?.phone;
+    if (!phone) continue;
+    const details = [when, row.services.name, shorten(row.customer_name)];
+    if (assigned && person.id !== assigned.id) {
+      details.push(`çalışan ${assigned.name}`);
+    }
+    messages.set(phone, `${title}: ${details.join(", ")}`);
+  }
+
+  const customerPhone = row.appointment_contacts[0]?.phone;
+  if (event === "cancelled" && by === "owner" && customerPhone) {
+    messages.set(
+      customerPhone,
+      `${salon.name}: ${when} randevunuz salon tarafından iptal edildi.`,
+    );
+  }
+  return messages;
+}
+
+/** Keeps a long name from turning one SMS into several. */
+const shorten = (name: string) =>
+  name.length > 30 ? `${name.slice(0, 29).trimEnd()}…` : name;
+
+/** Turns the owner's own SMS on or off. */
+export async function setOwnerSms(
+  { session, db }: OwnerClients,
+  on: boolean,
+): Promise<SettingsResult> {
+  const salonId = await loadOwnedSalonId(session);
+  if (!salonId) return refuse("not_allowed");
+  if (typeof on !== "boolean") return refuse("invalid_request");
+  const { error } = await db
+    .from("salons")
+    .update({ owner_sms: on })
+    .eq("id", salonId);
+  if (error) throw new Error(`Could not save setting (${error.code})`);
+  return { ok: true };
+}
