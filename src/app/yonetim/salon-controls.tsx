@@ -1,11 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  SaveStatus,
-  settingsErrorText,
-  useSave,
-} from "@/app/panel/ayarlar/use-save";
+import { SaveStatus, settingsErrorText, useSave } from "@/components/use-save";
 import { Field, primaryButton, secondaryButton } from "@/components/form";
 import { formatPhone } from "@/lib/format";
 import { normalizePhone } from "@/lib/phone";

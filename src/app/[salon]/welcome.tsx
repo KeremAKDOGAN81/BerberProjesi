@@ -1,6 +1,12 @@
 "use client";
 
-import { Suspense, use, ViewTransition, type ReactNode } from "react";
+import {
+  Suspense,
+  use,
+  ViewTransition,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Scene } from "@/components/motion";
 import { formatClock, formatDay, weekdayNames } from "@/lib/format";
 import { addDays, istanbulDate } from "@/lib/istanbul-time";
@@ -37,20 +43,19 @@ export function Welcome({
     <header>
       <ViewTransition name="salon-name" share="morph-text" default="none">
         <h1
-          className="w-fit max-w-full font-display leading-none break-words"
-          // As large as the longest word allows on this screen.
-          style={{
-            fontSize: `clamp(2.25rem, calc((min(100vw, 32rem) - 2.5rem) / ${(longestWord * 0.68).toFixed(2)}), 4rem)`,
-          }}
+          className="shop-name w-fit max-w-full font-display leading-none break-words"
+          style={
+            { "--letters": (longestWord * 0.68).toFixed(2) } as CSSProperties
+          }
         >
           {name}
         </h1>
       </ViewTransition>
       <Scene>
-        <p className="mt-4 text-lg text-muted">
+        <p className="mt-4 text-lg text-muted lg:mt-6 lg:text-2xl">
           Sıra beklemeyin. Saatinizi seçin, gelin.
         </p>
-        <div className="mt-8 rounded-[28px] bg-accent p-6 text-white">
+        <div className="mt-8 rounded-[28px] bg-accent p-6 text-white lg:mt-12 lg:max-w-md lg:rounded-none lg:p-0">
           <div className="min-h-20">
             {times && (
               <Suspense>
@@ -79,7 +84,7 @@ function SoonestTime({ today, times }: { today: string; times: Times }) {
   return (
     <p>
       {label}
-      <strong className="late font-display block text-4xl leading-tight text-balance">
+      <strong className="late font-display block text-4xl lg:text-5xl leading-tight text-balance">
         {value}
       </strong>
     </p>
@@ -105,7 +110,7 @@ export function Team({
   return (
     <section className="mt-14">
       <h2 className="font-display text-2xl">Ekipten birini seçin</h2>
-      <ul className="strip -mx-5 mt-4 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 py-1">
+      <ul className="strip -mx-5 mt-4 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 py-1 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0">
         {team.map((person) => {
           const isChosen = person.id === chosenId;
           const button = (time?: string) => (
@@ -129,7 +134,7 @@ export function Team({
           return (
             <li
               key={person.id}
-              className={`flex min-h-60 w-56 shrink-0 snap-start flex-col rounded-3xl p-5 transition-colors only:w-full ${
+              className={`flex min-h-60 w-56 shrink-0 lg:w-auto lg:last:odd:col-span-2 snap-start flex-col rounded-3xl p-5 transition-colors only:w-full ${
                 isChosen ? "bg-accent text-white" : "bg-accent-soft"
               }`}
             >
@@ -178,10 +183,16 @@ function servicesOf(
     : own.map((s) => s.name).join(", ");
 }
 
-export function OpeningHours({ hours }: { hours: SalonPageData["hours"] }) {
+export function OpeningHours({
+  hours,
+  className,
+}: {
+  hours: SalonPageData["hours"];
+  className?: string;
+}) {
   if (hours.length === 0) return null;
   return (
-    <section className="mt-14">
+    <section className={className}>
       <h2 className="font-display text-2xl">Çalışma saatleri</h2>
       <dl className="mt-3">
         {groupDays(hours).map(({ label, text }) => (

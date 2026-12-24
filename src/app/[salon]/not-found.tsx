@@ -1,11 +1,12 @@
 import { Sign } from "@/components/sign";
+import { Stage } from "@/components/stage";
+
 export default function SalonNotFound() {
   return (
-    <main className="mx-auto w-full max-w-lg lg:max-w-5xl flex-1 px-5 pt-8 lg:pt-14 pb-16">
-      <Sign title="Salon bulunamadı" />
-      <p className="mt-4 text-lg">
+    <Stage aside={<Sign title="Salon bulunamadı" />}>
+      <p className="mt-4 text-lg lg:text-2xl">
         Bu adreste bir salon yok. Salonun size verdiği bağlantıyı kontrol edin.
       </p>
-    </main>
+    </Stage>
   );
 }

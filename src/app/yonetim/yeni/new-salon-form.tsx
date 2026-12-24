@@ -7,7 +7,7 @@ import {
   settingsErrorText,
   useSave,
   type SaveError,
-} from "@/app/panel/ayarlar/use-save";
+} from "@/components/use-save";
 import { BackLink } from "@/components/back-link";
 import { Field, primaryButton } from "@/components/form";
 import { toSlug } from "@/lib/slug";
@@ -37,7 +37,7 @@ export function NewSalonForm() {
   return (
     <form
       noValidate
-      className="mt-8"
+      className="desk mt-8"
       onChange={clear}
       onSubmit={(event) => {
         event.preventDefault();

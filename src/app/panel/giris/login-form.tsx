@@ -55,7 +55,7 @@ export function LoginForm() {
 
   if (step === "phone") {
     return (
-      <form onSubmit={askForCode} noValidate className="mt-8">
+      <form onSubmit={askForCode} noValidate className="mt-6">
         <Field
           label="Cep numaranız"
           type="tel"
@@ -76,7 +76,7 @@ export function LoginForm() {
   }
 
   return (
-    <div className="mt-8">
+    <div className="mt-6">
       <CodeForm
         code={code}
         onCode={setCode}

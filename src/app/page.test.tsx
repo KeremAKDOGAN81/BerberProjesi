@@ -6,6 +6,10 @@ beforeEach(() => {
   // Browsers have this and React's transitions use it; jsdom lacks it.
   vi.stubGlobal("CSS", { escape: (name: string) => name });
 });
+vi.mock("./panel/(salon)/owner-actions", () => ({
+  submitEntryChange: vi.fn(),
+}));
+
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
@@ -26,7 +30,7 @@ test("a salon owner can try a booking on the page", async () => {
   click("14:30");
   await screen.findByRole("heading", { name: "Randevu alındı" });
   expect(screen.getByText("Yarın 14:30")).toBeTruthy();
-  expect(screen.getByText("Usta İki")).toBeTruthy();
+  expect(screen.getByText("Usta İki", { selector: "dd" })).toBeTruthy();
   click("Baştan dene");
   await screen.findByRole("heading", { name: "Hizmet seçin" });
 });

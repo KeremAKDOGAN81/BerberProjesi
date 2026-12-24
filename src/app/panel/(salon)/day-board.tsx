@@ -1,0 +1,236 @@
+"use client";
+
+import { useState } from "react";
+import type { DaySchedule, ScheduleEntry } from "@/lib/day-schedule";
+import { formatClock, formatPhone } from "@/lib/format";
+import { istanbulDate, istanbulInstant } from "@/lib/istanbul-time";
+import { Initials } from "@/components/icons";
+import { EntryActions } from "./entry-actions";
+
+const PIXELS_PER_MINUTE = 1.6;
+const DAY = 24 * 60;
+
+export type OpenHours = { from: number; to: number };
+
+/**
+ * The day on a computer: a column for each person, so free time shows as
+ * empty space. Phones get the list instead.
+ */
+export function DayBoard({
+  schedule: { staff, entries },
+  date,
+  hours,
+  canEdit,
+  now,
+}: {
+  schedule: DaySchedule;
+  date: string;
+  /** When the salon is open, in minutes of the day. */
+  hours: OpenHours;
+  /** Only hides the buttons; the server checks the owner again. */
+  canEdit: boolean;
+  now: Date;
+}) {
+  const [openId, setOpenId] = useState<string>();
+  const midnight = istanbulInstant(date, 0).getTime();
+  const minute = (instant: string) =>
+    Math.min(Math.max((Date.parse(instant) - midnight) / 60_000, 0), DAY);
+
+  // Whole hours that hold everything on this day.
+  const first =
+    Math.floor(
+      Math.min(hours.from, ...entries.map((e) => minute(e.startsAt))) / 60,
+    ) * 60;
+  const last =
+    Math.ceil(
+      Math.max(hours.to, ...entries.map((e) => minute(e.endsAt))) / 60,
+    ) * 60;
+  const place = (at: number) => (at - first) * PIXELS_PER_MINUTE;
+  const lines = Array.from(
+    { length: (last - first) / 60 + 1 },
+    (_, i) => first + i * 60,
+  );
+  const current = (now.getTime() - midnight) / 60_000;
+  const isCrowded = staff.length > 3;
+  const minWidth = `${staff.length * 9 + 4}rem`;
+
+  const countFor = (staffId: string) => {
+    const count = entries.filter(
+      (e) => e.staffId === staffId && e.kind === "appointment",
+    ).length;
+    return count ? `${count} randevu` : "Randevu yok";
+  };
+
+  return (
+    <div className={isCrowded ? "overflow-x-auto pb-48" : undefined}>
+      <div className="flex border-b border-line pb-4" style={{ minWidth }}>
+        <div className="w-14 shrink-0" />
+        {staff.map((person) => (
+          <div
+            key={person.id}
+            className="flex min-w-0 flex-1 items-center gap-3 px-2"
+          >
+            <Initials name={person.name} />
+            <div className="min-w-0">
+              <h4 className="text-lg leading-tight font-bold break-words">
+                {person.name}
+              </h4>
+              <p className="text-muted">{countFor(person.id)}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div
+        className="relative mt-5 flex"
+        style={{ height: place(last), minWidth }}
+      >
+        {lines.map((at) => (
+          <div
+            key={at}
+            aria-hidden
+            className="absolute inset-x-0 border-t border-line"
+            style={{ top: place(at) }}
+          >
+            <span className="absolute -top-3 bg-surface pr-3 text-muted">
+              {String(at / 60).padStart(2, "0")}:00
+            </span>
+          </div>
+        ))}
+        {/* Before the entries, so it passes behind them. */}
+        {date === istanbulDate(now) && current >= first && current <= last && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute right-0 left-14 border-t-2 border-accent"
+            style={{ top: place(current) }}
+          >
+            <span className="absolute -top-[7px] -left-1.5 size-3 rounded-full bg-accent" />
+          </div>
+        )}
+        <div className="w-14 shrink-0" />
+        {staff.map((person) => (
+          <ol
+            key={person.id}
+            aria-label={person.name}
+            className="relative min-w-0 flex-1 border-l border-line"
+          >
+            {entries
+              .filter((entry) => entry.staffId === person.id)
+              .map((entry) => {
+                const top = place(minute(entry.startsAt));
+                return (
+                  <BoardEntry
+                    key={entry.id}
+                    entry={entry}
+                    top={top}
+                    height={place(minute(entry.endsAt)) - top}
+                    now={now}
+                    canEdit={canEdit}
+                    isOpen={entry.id === openId}
+                    onToggle={() =>
+                      setOpenId(entry.id === openId ? undefined : entry.id)
+                    }
+                  />
+                );
+              })}
+          </ol>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Opens in place to show the phone number and what can be done. */
+function BoardEntry({
+  entry,
+  top,
+  height,
+  now,
+  canEdit,
+  isOpen,
+  onToggle,
+}: {
+  entry: ScheduleEntry;
+  top: number;
+  height: number;
+  now: Date;
+  canEdit: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const isOver = new Date(entry.endsAt) <= now;
+  const isNow = !isOver && new Date(entry.startsAt) <= now;
+  const isBlock = entry.kind === "block";
+  const hasMore = canEdit || entry.phone !== null;
+  const color = isOpen
+    ? "z-10 bg-surface ring-2 ring-accent"
+    : isBlock
+      ? "hatched"
+      : isNow
+        ? "bg-accent text-white"
+        : isOver
+          ? "bg-accent-soft text-muted"
+          : "bg-accent-soft";
+  const summary = (
+    <span className="flex h-full flex-wrap content-start gap-x-2 overflow-hidden px-3 py-1 leading-5">
+      <span className="w-full truncate font-semibold">
+        {isBlock ? "Kapalı" : entry.customerName}
+      </span>
+      <span>
+        {formatClock(entry.startsAt)} - {formatClock(entry.endsAt)}
+      </span>
+      {entry.serviceName && <span>{entry.serviceName}</span>}
+      {entry.status === "no_show" && (
+        <span
+          className={`font-semibold ${isNow && !isOpen ? "" : "text-danger"}`}
+        >
+          Gelmedi
+        </span>
+      )}
+    </span>
+  );
+  return (
+    <li
+      aria-current={isNow ? "time" : undefined}
+      className={`absolute inset-x-1 rounded-xl transition-shadow ${color}`}
+      style={isOpen ? { top, minHeight: height } : { top, height }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && isOpen) onToggle();
+      }}
+    >
+      {hasMore ? (
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          onClick={onToggle}
+          className={`block w-full rounded-xl text-left ${
+            isOpen ? "" : "h-full hover:ring-2 hover:ring-accent"
+          }`}
+        >
+          {summary}
+        </button>
+      ) : (
+        summary
+      )}
+      {isOpen && (
+        <div className="arrive px-3 pb-3">
+          {entry.phone && (
+            <a
+              href={`tel:${entry.phone}`}
+              className="flex min-h-10 items-center font-semibold text-accent underline underline-offset-4"
+            >
+              {formatPhone(entry.phone)}
+            </a>
+          )}
+          {canEdit && (
+            <EntryActions
+              id={entry.id}
+              isBlock={isBlock}
+              isNoShow={entry.status === "no_show"}
+              hasStarted={isNow || isOver}
+            />
+          )}
+        </div>
+      )}
+    </li>
+  );
+}

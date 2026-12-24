@@ -1,11 +1,12 @@
 "use client";
 
 import { Sign } from "@/components/sign";
+import { Stage } from "@/components/stage";
+
 export default function SalonError({ retry }: { retry: () => void }) {
   return (
-    <main className="mx-auto w-full max-w-lg lg:max-w-5xl flex-1 px-5 pt-8 lg:pt-14 pb-16">
-      <Sign title="Sayfa açılamadı" />
-      <p className="mt-4 text-lg">
+    <Stage aside={<Sign title="Sayfa açılamadı" />}>
+      <p className="mt-4 text-lg lg:text-2xl">
         Salonun bilgilerine şu anda ulaşılamıyor. Biraz sonra yeniden deneyin.
       </p>
       <button
@@ -15,6 +16,6 @@ export default function SalonError({ retry }: { retry: () => void }) {
       >
         Yeniden dene
       </button>
-    </main>
+    </Stage>
   );
 }

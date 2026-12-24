@@ -134,7 +134,7 @@ export function MyAppointments({
     <h2
       ref={headingRef}
       tabIndex={-1}
-      className="mt-10 mb-4 font-display lg:mt-1 text-2xl outline-none"
+      className="mt-10 mb-4 font-display text-2xl outline-none lg:mt-0 lg:text-4xl"
     >
       {text}
     </h2>

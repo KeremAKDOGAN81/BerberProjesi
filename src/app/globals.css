@@ -3,6 +3,8 @@
 @theme inline {
   --color-background: #ffffff;
   --color-surface: #ffffff;
+  /* Behind the white cards of the panel, on a computer. */
+  --color-canvas: #f5f6ff;
   --color-foreground: #0e1330;
   --color-muted: #565c7c;
   --color-line: #dcdff0;
@@ -51,6 +53,65 @@ button:not(:disabled) {
 }
 .sheet :where(a, button, summary):focus-visible {
   outline-offset: -3px;
+}
+
+/* What stands on the blue side of a page, on a computer. */
+@media (width >= 64rem) {
+  .on-blue .text-muted {
+    color: #dfe2ff;
+  }
+  .on-blue :where(h1) {
+    font-size: 3.5rem;
+    line-height: 1.02;
+  }
+  .on-blue .slip {
+    background: #ffffff;
+    color: var(--color-foreground);
+  }
+  .on-blue :where(button, a):focus-visible {
+    outline-color: #ffffff;
+  }
+  .on-blue .slip :where(button, a):focus-visible {
+    outline-color: var(--color-accent);
+  }
+}
+
+/* A shop's name, as large as its longest word allows. */
+.shop-name {
+  font-size: clamp(
+    2.25rem,
+    calc((min(100vw, 32rem) - 2.5rem) / var(--letters)),
+    4rem
+  );
+}
+@media (width >= 64rem) {
+  .on-blue .shop-name {
+    font-size: clamp(2.25rem, calc((41vw - 8.5rem) / var(--letters)), 6.5rem);
+    line-height: 0.95;
+  }
+}
+
+@media (width >= 64rem) {
+  .hero-title {
+    font-size: clamp(3.75rem, 6vw, 6rem);
+    line-height: 0.95;
+  }
+}
+
+/* A form in the panel: its buttons are as wide as they need on a computer. */
+@media (width >= 64rem) {
+  .desk {
+    max-width: 56rem;
+    margin-top: 2rem;
+    padding: 2.5rem;
+    background: var(--color-surface);
+    border-radius: 28px;
+    box-shadow: 0 0 0 1px var(--color-line);
+  }
+  .desk :where(button, a).w-full.rounded-full {
+    width: fit-content;
+    min-width: 15rem;
+  }
 }
 
 /* A row to swipe. A finger needs no scrollbar; a mouse does. */

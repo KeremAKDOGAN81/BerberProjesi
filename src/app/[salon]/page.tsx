@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { secondaryButton } from "@/components/form";
 import { Sign } from "@/components/sign";
+import { Stage } from "@/components/stage";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { findNextFreeTimes } from "@/lib/next-free-times";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -24,13 +25,17 @@ export async function generateMetadata({
 
 export default function SalonPage({ params }: PageProps<"/[salon]">) {
   return (
-    <main className="mx-auto w-full max-w-lg lg:max-w-5xl flex-1 px-5 pt-8 lg:pt-14 pb-16">
-      <Suspense fallback={<p className="text-muted">Yükleniyor…</p>}>
-        {params.then(({ salon }) => (
-          <SalonContent slug={salon} />
-        ))}
-      </Suspense>
-    </main>
+    <Suspense
+      fallback={
+        <Stage>
+          <p className="text-muted">Yükleniyor…</p>
+        </Stage>
+      }
+    >
+      {params.then(({ salon }) => (
+        <SalonContent slug={salon} />
+      ))}
+    </Suspense>
   );
 }
 
@@ -40,9 +45,8 @@ async function SalonContent({ slug }: { slug: string }) {
 
   if (page.status === "closed") {
     return (
-      <div className="lg:max-w-lg">
-        <Sign title={page.name} />
-        <p className="mt-4 text-lg">
+      <Stage aside={<Sign title={page.name} morphName="salon-name" />}>
+        <p className="mt-4 text-lg lg:text-2xl">
           Bu salon şu anda internetten randevu almıyor. Randevu için salonla
           iletişime geçin.
         </p>
@@ -53,7 +57,7 @@ async function SalonContent({ slug }: { slug: string }) {
         >
           Randevumu gör
         </Link>
-      </div>
+      </Stage>
     );
   }
 
