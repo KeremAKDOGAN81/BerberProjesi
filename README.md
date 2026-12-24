@@ -2,7 +2,7 @@
 
 Berberler ve kuaförler için çok salonlu randevu sistemi. Her salonun kendi sayfası olur; müşteri üye olmadan, uygulama indirmeden telefonundan randevu alır.
 
-> Proje geliştirme aşamasında. Randevu alma, salon paneli, site yönetimi, müşterinin iptali ve bildirimler çalışıyor; yayına alma yapım aşamasında.
+> İlk sürümün bütün özellikleri çalışıyor. Gerçek müşteriye açılmadan önce SMS sağlayıcısı bağlanacak ve KVKK metni uzmana onaylatılacak.
 
 | Salon sayfası | Gün ve saat | Onay |
 | --- | --- | --- |
@@ -11,8 +11,6 @@ Berberler ve kuaförler için çok salonlu randevu sistemi. Her salonun kendi sa
 Görüntülerdeki salon ve kişiler uydurmadır.
 
 ## Özellikler
-
-**Hazır olanlar**
 
 - Hizmet, çalışan, gün ve saat seçerek randevu alma; isteyen "fark etmez" diyebilir
 - Çalışma saati, mola, izin ve hizmet süresine göre boş saat hesabı
@@ -26,12 +24,8 @@ Görüntülerdeki salon ve kişiler uydurmadır.
 - Müşterinin, numarasını doğrulayıp yaklaşan randevularını görmesi ve iptal etmesi
 - Yeni randevu ve iptallerde ilgili çalışana, isterse salon sahibine SMS bildirimi
 - Randevu alırken, iptal ederken ve panele girerken tek kullanımlık SMS kodu (şimdilik gerçek SMS göndermez)
-- Salon sahipleri için, randevu almayı denetebilen tanıtım sayfası
+- Salon sahipleri için, randevu almanın sayfada denenebildiği tanıtım sayfası
 - Telefon istenen formlarda KVKK aydınlatma metni (taslak; [uzman notları](docs/kvkk-uzman-notlari.md))
-
-**Sırada**
-
-- Yayına alma
 
 Ayrıntılı ilerleme [GOREVLER.md](GOREVLER.md) dosyasında.
 
@@ -86,6 +80,27 @@ Node.js 24 ve bir Supabase projesi gerekir. Testler ve deneme verisi veritabanı
    ```
 
 Geliştirme sırasında SMS gönderilmez; mesajlar sunucunun terminaline yazılır.
+
+## Yayına alma
+
+Vercel'de GitHub deposundan yeni bir proje açın ve şu ortam değişkenlerini girin. `DATABASE_URL` yalnızca bilgisayarınızda gerekir, Vercel'e eklemeyin.
+
+| Değişken | Değer |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` dosyasındakiyle aynı |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `.env.local` dosyasındakiyle aynı |
+| `SUPABASE_SECRET_KEY` | `.env.local` dosyasındakiyle aynı; gizli değer olarak işaretleyin |
+| `SMS_PROVIDER` | `fake` (mesajlar yalnızca Vercel'in sunucu kaydına yazılır) |
+| `CONTACT_PHONE` | İsteğe bağlı; tanıtım sayfasında "Bizi arayın" düğmesini açar |
+
+Sunucu, veritabanına yakın olması için [vercel.json](vercel.json) ile Frankfurt'ta çalışır.
+
+Gerçek müşteriye açmadan önce:
+
+- `src/lib/sms.ts` içine gerçek SMS sağlayıcısını ekleyin. `fake` ile kimseye kod ulaşmaz.
+- KVKK metnini uzmana onaylatın: [uzman notları](docs/kvkk-uzman-notlari.md).
+- Deneme verisi bulunmayan ayrı bir Supabase projesi açın ve orada e-posta ile üye olmayı kapatın.
+- Vercel'in ücretli planına geçin; ücretsiz plan ticari kullanıma kapalıdır.
 
 ## Komutlar
 
