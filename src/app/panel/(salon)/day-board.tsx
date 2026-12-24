@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import type { DaySchedule, ScheduleEntry } from "@/lib/day-schedule";
 import { formatClock, formatPhone } from "@/lib/format";
 import { istanbulDate, istanbulInstant } from "@/lib/istanbul-time";
@@ -103,7 +103,7 @@ export function DayBoard({
             className="pointer-events-none absolute right-0 left-14 border-t-2 border-accent"
             style={{ top: place(current) }}
           >
-            <span className="absolute -top-[7px] -left-1.5 size-3 rounded-full bg-accent" />
+            <span className="absolute -top-[7px] -left-1.5 live size-3 rounded-full bg-accent" />
           </div>
         )}
         <div className="w-14 shrink-0" />
@@ -115,12 +115,13 @@ export function DayBoard({
           >
             {entries
               .filter((entry) => entry.staffId === person.id)
-              .map((entry) => {
+              .map((entry, index) => {
                 const top = place(minute(entry.startsAt));
                 return (
                   <BoardEntry
                     key={entry.id}
                     entry={entry}
+                    index={index}
                     top={top}
                     height={place(minute(entry.endsAt)) - top}
                     now={now}
@@ -142,6 +143,7 @@ export function DayBoard({
 /** Opens in place to show the phone number and what can be done. */
 function BoardEntry({
   entry,
+  index,
   top,
   height,
   now,
@@ -150,6 +152,8 @@ function BoardEntry({
   onToggle,
 }: {
   entry: ScheduleEntry;
+  /** Its place in the column. */
+  index: number;
   top: number;
   height: number;
   now: Date;
@@ -191,8 +195,14 @@ function BoardEntry({
   return (
     <li
       aria-current={isNow ? "time" : undefined}
-      className={`absolute inset-x-1 rounded-xl transition-shadow ${color}`}
-      style={isOpen ? { top, minHeight: height } : { top, height }}
+      className={`board-entry absolute inset-x-1 rounded-xl transition-shadow ${color}`}
+      style={
+        {
+          top,
+          [isOpen ? "minHeight" : "height"]: height,
+          "--n": index,
+        } as CSSProperties
+      }
       onKeyDown={(event) => {
         if (event.key === "Escape" && isOpen) onToggle();
       }}

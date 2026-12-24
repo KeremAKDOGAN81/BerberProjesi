@@ -68,7 +68,7 @@ const errorText: Record<BookingProblem, string> = {
 };
 
 const choiceClass =
-  "flex min-h-18 w-full items-center justify-between gap-4 px-5 py-3 text-left hover:bg-accent-soft active:bg-accent-soft";
+  "slide-on flex min-h-18 w-full items-center justify-between gap-4 px-5 py-3 text-left hover:bg-accent-soft active:bg-accent-soft";
 
 export function BookingFlow({
   slug,
@@ -443,7 +443,7 @@ export function BookingFlow({
       {step !== "done" && <Progress step={step} />}
       {step === "done" ? (
         <Scene>
-          <span className="mb-6 flex size-16 items-center justify-center rounded-full bg-accent text-white lg:mb-8 lg:size-20">
+          <span className="pop mb-6 flex size-16 items-center justify-center rounded-full bg-accent text-white lg:mb-8 lg:size-20">
             <Icon name="check" className="size-10" />
           </span>
           <p className="text-lg">
@@ -505,7 +505,9 @@ export function BookingFlow({
               )}
               <ul
                 key={`services ${preferredId} ${invited}`}
-                className={preferred || invited ? "ready" : undefined}
+                className={
+                  preferred || invited ? "ready" : "stagger [--wait:0.1s]"
+                }
               >
                 {(preferred
                   ? salon.services.filter((s) =>
@@ -518,7 +520,7 @@ export function BookingFlow({
                       <button
                         type="button"
                         onClick={() => chooseService(s.id)}
-                        className={`flex w-full items-center gap-4 border-b-2 py-4 text-left hover:border-accent hover:text-accent active:bg-accent-soft ${
+                        className={`slide-on flex w-full items-center gap-4 border-b-2 py-4 text-left hover:border-accent hover:text-accent active:bg-accent-soft ${
                           preferred ? "border-accent" : "border-foreground"
                         }`}
                       >
@@ -563,7 +565,7 @@ export function BookingFlow({
           {step === "staff" && (
             <Scene>
               {heading("Çalışan seçin")}
-              <ul className="sheet">
+              <ul className="sheet stagger">
                 <li>
                   <button
                     type="button"
@@ -649,7 +651,7 @@ export function BookingFlow({
                   partsOfDay(currentSlots.times).map(({ name, times }) => (
                     <section key={name} className="arrive mb-6">
                       <h4 className="mb-2 text-muted">{name}</h4>
-                      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                      <ul className="stagger grid grid-cols-3 gap-3 sm:grid-cols-4">
                         {times.map((time) => (
                           <li key={time}>
                             <button
@@ -771,12 +773,16 @@ function Progress({ step }: { step: Step }) {
         <li
           key={label}
           aria-current={index === current ? "step" : undefined}
-          className={`border-t-4 pt-2 text-sm font-semibold lg:pt-3 lg:text-base transition-colors ${
-            index <= current
-              ? "border-accent text-accent"
-              : "border-line text-muted"
+          className={`relative border-t-4 border-line pt-2 text-sm font-semibold transition-colors duration-300 lg:pt-3 lg:text-base ${
+            index <= current ? "text-accent" : "text-muted"
           }`}
         >
+          {/* Fills up from the left as the step is reached. */}
+          <span
+            className={`absolute inset-x-0 -top-1 h-1 origin-left bg-accent transition-transform duration-500 ease-out motion-reduce:transition-none ${
+              index <= current ? "" : "scale-x-0"
+            }`}
+          />
           {label}
         </li>
       ))}

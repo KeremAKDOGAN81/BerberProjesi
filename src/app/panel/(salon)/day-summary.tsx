@@ -20,7 +20,7 @@ export function DaySummary({
     ? todayCards(booked, now)
     : dayCards(booked);
   return (
-    <dl className="mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
+    <dl className="stagger mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
       {[count, ...times].map(({ title, value, detail }, index) => (
         <div
           key={title}

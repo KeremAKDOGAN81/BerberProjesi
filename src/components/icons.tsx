@@ -31,7 +31,7 @@ export function Icon({
       strokeLinejoin="round"
       className={`shrink-0 fill-none stroke-current stroke-2 ${className}`}
     >
-      <path d={paths[name]} />
+      <path d={paths[name]} pathLength={1} />
     </svg>
   );
 }

@@ -215,7 +215,7 @@ export function MyAppointments({
               {prettyPhone} numarasıyla bu salonda yaklaşan randevu yok.
             </p>
           )}
-          <ul className="grid gap-4">
+          <ul className="stagger grid gap-4">
             {appointments.map((appointment) => (
               <li key={appointment.id} className="slip px-6 py-5">
                 <Details appointment={appointment} />

@@ -52,10 +52,10 @@ export function Welcome({
         </h1>
       </ViewTransition>
       <Scene>
-        <p className="mt-4 text-lg text-muted lg:mt-6 lg:text-2xl">
+        <p className="rise-in mt-4 text-lg text-muted lg:mt-6 lg:text-2xl">
           Sıra beklemeyin. Saatinizi seçin, gelin.
         </p>
-        <div className="mt-8 lg:mt-12 lg:max-w-md">
+        <div className="rise-in mt-8 [--wait:0.1s] lg:mt-12 lg:max-w-md">
           <div className="min-h-20">
             {times && (
               <Suspense>
@@ -110,7 +110,7 @@ export function Team({
   return (
     <section className="mt-14">
       <h2 className="font-display text-2xl">Ekipten birini seçin</h2>
-      <ul className="strip -mx-5 mt-4 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 py-1 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0">
+      <ul className="stagger strip -mx-5 mt-4 [--wait:0.3s] flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 py-1 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0">
         {team.map((person) => {
           const isChosen = person.id === chosenId;
           const button = (time?: string) => (

@@ -42,7 +42,7 @@ async function Content() {
         <Icon name="plus" className="size-5" />
         Salon ekle
       </Link>
-      <dl className="mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
+      <dl className="stagger mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
         <Count label="Toplam" value={salons.length} isMain />
         <Count label="Randevu alan" value={active.length} />
         <Count label="Kapalı" value={closed.length} />
@@ -70,7 +70,7 @@ function SalonList({
         {title}
         <span className="font-plain text-lg text-muted">{salons.length}</span>
       </h2>
-      <div className="sheet mt-4">
+      <div className="sheet stagger mt-4 [--wait:0.15s]">
         {salons.map((salon) => (
           <Section
             key={salon.id}

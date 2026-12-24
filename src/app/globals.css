@@ -152,7 +152,7 @@ button:not(:disabled) {
  * Motion answers what someone did: it shows where a choice went and which way
  * a page moved. Without a wish for less motion only.
  */
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   /* A new line unrolls on the ticket when a choice is made. */
   .slip-row + .slip-row {
     animation: feed 0.35s ease-out;
@@ -164,6 +164,117 @@ button:not(:disabled) {
   .ready > li {
     animation: light-up 0.7s ease-out calc(0.4s + var(--row) * 0.09s);
   }
+  /* Things on a page come in one after the other, from top to bottom. */
+  .stagger > * {
+    --n: 12;
+    animation: rise-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)
+      calc(var(--wait, 0s) + var(--n) * 0.05s) backwards;
+  }
+  .stagger > :nth-child(1) {
+    --n: 0;
+  }
+  .stagger > :nth-child(2) {
+    --n: 1;
+  }
+  .stagger > :nth-child(3) {
+    --n: 2;
+  }
+  .stagger > :nth-child(4) {
+    --n: 3;
+  }
+  .stagger > :nth-child(5) {
+    --n: 4;
+  }
+  .stagger > :nth-child(6) {
+    --n: 5;
+  }
+  .stagger > :nth-child(7) {
+    --n: 6;
+  }
+  .stagger > :nth-child(8) {
+    --n: 7;
+  }
+  .stagger > :nth-child(9) {
+    --n: 8;
+  }
+  .stagger > :nth-child(10) {
+    --n: 9;
+  }
+  .stagger > :nth-child(11) {
+    --n: 10;
+  }
+  .stagger > :nth-child(12) {
+    --n: 11;
+  }
+  /* One piece of a page. */
+  .rise-in {
+    animation: rise-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--wait, 0s)
+      backwards;
+  }
+  .word {
+    display: inline-block;
+    animation: word 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--n) * 0.07s)
+      backwards;
+  }
+  /* Icons draw themselves. */
+  .draw path {
+    animation: draw 0.9s ease-in-out calc(var(--wait, 0s) + 0.15s) backwards;
+  }
+  /* The appointment is made. */
+  .pop {
+    animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s backwards;
+  }
+  .pop path {
+    animation: draw 0.4s ease-out 0.45s backwards;
+  }
+  /* Bars grow from their start, appointments from the hour they begin. */
+  .grow {
+    transform-origin: left;
+    animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1)
+      calc(0.25s + var(--n, 0) * 0.08s) backwards;
+  }
+  .board-entry {
+    animation: unroll 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)
+      calc(0.15s + var(--n) * 0.045s) backwards;
+  }
+  /* What is happening right now. */
+  .live {
+    animation: live 2s ease-out infinite;
+  }
+  [role="alert"] {
+    animation: nudge 0.35s ease-out;
+  }
+
+  /* Further down a long page the same starts when it scrolls into view. */
+  @supports (animation-timeline: view()) {
+    .on-scroll :is(.stagger > *, .rise-in, .board-entry) {
+      animation-delay: 0s;
+      animation-duration: auto;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+
+  .lift {
+    transition:
+      translate 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.2s;
+  }
+  .lift .draw,
+  .slide-on svg,
+  .slide-on .slide-part {
+    transition: translate 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (hover: hover) {
+    .lift:hover {
+      translate: 0 -3px;
+    }
+    .slide-on:hover svg,
+    .slide-on:hover .slide-part {
+      translate: 4px;
+    }
+  }
+
   /* Short waits pass without a flash of text. */
   .late {
     animation: fade 0.25s ease-out 0.2s backwards;
@@ -183,11 +294,30 @@ button:not(:disabled) {
     scale: 0.97;
   }
 
-  .drawer[open] {
-    animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  .drawer,
+  .drawer::backdrop {
+    transition:
+      translate 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.25s ease-out,
+      display 0.32s allow-discrete,
+      overlay 0.32s allow-discrete;
+  }
+  .drawer:not([open]) {
+    translate: 0 100%;
+  }
+  .drawer::backdrop {
+    opacity: 0;
   }
   .drawer[open]::backdrop {
-    animation: fade 0.25s ease-out;
+    opacity: 1;
+  }
+  @starting-style {
+    .drawer[open] {
+      translate: 0 100%;
+    }
+    .drawer[open]::backdrop {
+      opacity: 0;
+    }
   }
 
   .unfold {
@@ -281,9 +411,63 @@ button:not(:disabled) {
     opacity: 0;
   }
 }
-@keyframes rise {
+@keyframes rise-in {
   from {
-    transform: translateY(100%);
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+@keyframes word {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(2deg);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes unroll {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0 round 0.75rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0.75rem);
+  }
+}
+@keyframes live {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 0.6rem transparent;
+  }
+}
+@keyframes nudge {
+  25% {
+    transform: translateX(-5px);
+  }
+  60% {
+    transform: translateX(4px);
   }
 }
 @keyframes light-up {

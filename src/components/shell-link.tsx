@@ -25,8 +25,10 @@ export function ShellLink({ icon, children, ...place }: Place) {
     <Link
       href={place.href}
       aria-current={useIsOpen(place) ? "page" : undefined}
-      className={`${shellItem} aria-[current]:bg-white aria-[current]:text-accent`}
+      className={`group slide-on relative isolate ${shellItem} aria-[current]:text-accent`}
     >
+      {/* Grows out of the edge of the screen when its page opens. */}
+      <span className="absolute inset-0 -z-10 origin-left scale-x-75 rounded-2xl bg-white opacity-0 transition duration-300 ease-out group-aria-[current]:scale-x-100 group-aria-[current]:opacity-100 motion-reduce:transition-none" />
       <Icon name={icon} />
       {children}
     </Link>
@@ -41,7 +43,8 @@ export function ShellTab({ icon, children, ...place }: Place) {
       aria-current={useIsOpen(place) ? "page" : undefined}
       className="group flex flex-1 flex-col items-center gap-1 rounded-xl pt-2 pb-2.5 text-sm font-semibold text-muted focus-visible:outline-offset-[-3px] aria-[current]:text-accent"
     >
-      <span className="flex h-9 w-16 items-center justify-center rounded-full transition-colors group-aria-[current]:bg-accent group-aria-[current]:text-white">
+      <span className="relative isolate flex h-9 w-16 items-center justify-center transition-colors duration-300 group-aria-[current]:text-white">
+        <span className="absolute inset-0 -z-10 scale-x-40 rounded-full bg-accent opacity-0 transition duration-300 ease-out group-aria-[current]:scale-x-100 group-aria-[current]:opacity-100 motion-reduce:transition-none" />
         <Icon name={icon} />
       </span>
       {children}

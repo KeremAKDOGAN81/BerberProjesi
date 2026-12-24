@@ -63,7 +63,7 @@ function TeamList({
   countServices: (person: StaffSetting) => number;
 }) {
   return (
-    <ul className="sheet mt-6">
+    <ul className="sheet stagger mt-6">
       {team.map((person) => {
         const count = countServices(person);
         return (

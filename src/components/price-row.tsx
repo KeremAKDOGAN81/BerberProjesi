@@ -10,7 +10,7 @@ export function PriceRow({
 }) {
   return (
     <span className="flex w-full items-center justify-between gap-4">
-      <span className="min-w-0">
+      <span className="slide-part min-w-0">
         <span className="block text-xl font-bold break-words">{name}</span>
         <span className="text-muted">{detail}</span>
       </span>

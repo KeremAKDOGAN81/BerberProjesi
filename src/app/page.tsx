@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Scene } from "@/components/motion";
 import { formatPhone } from "@/lib/format";
 import { normalizePhone } from "@/lib/phone";
+import { Words } from "@/components/words";
 import { BoardDemo } from "./board-demo";
 import { BookingDemo } from "./booking-demo";
 
@@ -61,9 +62,9 @@ export default function Home() {
         <div className="mx-auto w-full max-w-7xl gap-16 px-5 pt-10 pb-10 lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-center lg:px-10 lg:pt-14 lg:pb-24">
           <div>
             <h1 className="hero-title font-display text-5xl leading-none text-balance sm:text-6xl">
-              Elinizde makas varken de randevu alın
+              <Words>Elinizde makas varken de randevu alın</Words>
             </h1>
-            <p className="mt-6 max-w-md text-xl text-pretty lg:mt-8 lg:max-w-xl lg:text-2xl">
+            <p className="rise-in mt-6 max-w-md text-xl [--wait:0.35s] text-pretty lg:mt-8 lg:max-w-xl lg:text-2xl">
               Berber ve kuaförler için randevu sayfası. Müşteriniz boş saati
               telefonundan seçer, randevu takviminize düşer. Uygulama indirmez,
               üye olmaz.
@@ -77,7 +78,7 @@ export default function Home() {
               </a>
             )}
           </div>
-          <section className="mt-10 rounded-[28px] bg-surface p-5 text-foreground lg:mt-0 lg:p-9">
+          <section className="rise-in mt-10 rounded-[28px] bg-surface p-5 [--wait:0.25s] text-foreground lg:mt-0 lg:p-9">
             <h2 className="mb-5 text-muted">
               Müşteriniz böyle randevu alır. Dokunup deneyin:
             </h2>
@@ -86,9 +87,9 @@ export default function Home() {
         </div>
       </div>
 
-      <main className="mx-auto w-full max-w-7xl px-5 pb-20 lg:px-10">
+      <main className="on-scroll mx-auto w-full max-w-7xl px-5 pb-20 lg:px-10">
         <section className="mt-16 lg:mt-24">
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl">
+          <h2 className="rise-in font-display text-3xl sm:text-4xl lg:text-5xl">
             Bütün ekip, bütün gün, tek ekranda
           </h2>
           <p className="mt-3 max-w-2xl text-lg text-muted lg:mt-4 lg:text-xl">
@@ -104,10 +105,10 @@ export default function Home() {
         </section>
 
         <section className="mt-16 lg:mt-28">
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl">
+          <h2 className="rise-in font-display text-3xl sm:text-4xl lg:text-5xl">
             Defterin yaptığını yapar, telefonu susturur
           </h2>
-          <dl className="mt-6 border-t-2 border-foreground lg:mt-10">
+          <dl className="stagger mt-6 border-t-2 border-foreground lg:mt-10">
             {facts.map(({ title, text }) => (
               <div
                 key={title}
@@ -126,7 +127,7 @@ export default function Home() {
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl">
             Nasıl başlanır?
           </h2>
-          <ol className="mt-6 grid gap-6 lg:mt-10 lg:grid-cols-3 lg:gap-12">
+          <ol className="stagger mt-6 grid gap-6 lg:mt-10 lg:grid-cols-3 lg:gap-12">
             {start.map((text, index) => (
               <li key={text} className="flex gap-4 text-lg lg:block">
                 <span

@@ -1,8 +1,15 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import {
+  addTransitionType,
+  startTransition as animate,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { CodeForm, codeErrorText } from "@/components/code-form";
 import { ErrorNote, Field, primaryButton } from "@/components/form";
+import { Scene } from "@/components/motion";
 import { requestLoginCode, submitLoginCode } from "../actions";
 
 const errorText = {
@@ -18,6 +25,13 @@ export function LoginForm() {
   const [error, setError] = useState<LoginError>();
   const [pending, startTransition] = useTransition();
 
+  function show(next: typeof step) {
+    animate(() => {
+      addTransitionType(next === "code" ? "forward" : "back");
+      setStep(next);
+    });
+  }
+
   function askForCode(event?: FormEvent) {
     event?.preventDefault();
     if (pending) return;
@@ -28,7 +42,7 @@ export function LoginForm() {
         // "wait" means a code sent a moment ago is still usable.
         if (result.ok || result.error === "wait") {
           setCode("");
-          setStep("code");
+          show("code");
         }
         if (!result.ok) setError(result.error);
       } catch {
@@ -55,28 +69,30 @@ export function LoginForm() {
 
   if (step === "phone") {
     return (
-      <form onSubmit={askForCode} noValidate className="mt-6">
-        <Field
-          label="Cep numaranız"
-          type="tel"
-          autoComplete="tel"
-          placeholder="05XX XXX XX XX"
-          value={phone}
-          onChange={setPhone}
-          error={error === "invalid_phone" ? errorText[error] : undefined}
-        />
-        {error && error !== "invalid_phone" && (
-          <ErrorNote>{errorText[error]}</ErrorNote>
-        )}
-        <button type="submit" disabled={pending} className={primaryButton}>
-          {pending ? "Gönderiliyor…" : "Kod gönder"}
-        </button>
-      </form>
+      <Scene key="phone">
+        <form onSubmit={askForCode} noValidate className="mt-6">
+          <Field
+            label="Cep numaranız"
+            type="tel"
+            autoComplete="tel"
+            placeholder="05XX XXX XX XX"
+            value={phone}
+            onChange={setPhone}
+            error={error === "invalid_phone" ? errorText[error] : undefined}
+          />
+          {error && error !== "invalid_phone" && (
+            <ErrorNote>{errorText[error]}</ErrorNote>
+          )}
+          <button type="submit" disabled={pending} className={primaryButton}>
+            {pending ? "Gönderiliyor…" : "Kod gönder"}
+          </button>
+        </form>
+      </Scene>
     );
   }
 
   return (
-    <div className="mt-6">
+    <Scene key="code" className="mt-6">
       <CodeForm
         code={code}
         onCode={setCode}
@@ -88,12 +104,12 @@ export function LoginForm() {
         onNewCode={() => askForCode()}
         onChangePhone={() => {
           setError(undefined);
-          setStep("phone");
+          show("phone");
         }}
       >
         {phone} numarası bir salona kayıtlıysa SMS ile 6 haneli kod gönderildi.
       </CodeForm>
-    </div>
+    </Scene>
   );
 }
 

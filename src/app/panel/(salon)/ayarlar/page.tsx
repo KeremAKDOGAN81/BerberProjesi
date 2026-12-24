@@ -27,16 +27,16 @@ async function Content() {
   if (error) throw new Error("Could not load settings");
   return (
     <>
-      <ul className="mt-5 grid gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
+      <ul className="stagger mt-5 grid gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
         {settingsSections.map(({ href, title, detail, icon }) => (
           <li key={href}>
             <Link
               href={href}
               transitionTypes={["forward"]}
-              className="flex h-full items-center gap-4 rounded-3xl bg-surface p-4 ring-1 ring-line hover:ring-2 hover:ring-accent lg:block lg:p-7"
+              className="lift flex h-full items-center gap-4 rounded-3xl bg-surface p-4 ring-1 ring-line hover:ring-2 hover:ring-accent lg:block lg:p-7"
             >
               <span className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent lg:mb-8">
-                <Icon name={icon} className="size-7" />
+                <Icon name={icon} className="draw size-7" />
               </span>
               <span>
                 <span className="block text-lg font-semibold lg:font-display lg:text-2xl">

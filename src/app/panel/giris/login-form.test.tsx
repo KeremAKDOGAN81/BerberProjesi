@@ -16,6 +16,8 @@ const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 beforeEach(() => {
+  // Browsers have this and React's transitions use it; jsdom lacks it.
+  vi.stubGlobal("CSS", { escape: (name: string) => name });
   request.mockReset().mockResolvedValue({ ok: true });
   submit.mockReset();
   render(<LoginForm />);

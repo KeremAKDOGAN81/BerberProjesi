@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FreshForm } from "@/components/fresh-form";
 import { Icon, type IconName } from "@/components/icons";
 import { Stage } from "@/components/stage";
+import { Words } from "@/components/words";
 import { LoginForm } from "./login-form";
 
 const places: { icon: IconName; title: string; text: string }[] = [
@@ -37,18 +38,18 @@ export default function LoginPage() {
           </Link>
           <div className="lg:my-auto lg:py-10">
             <h1 className="mt-3 font-display text-4xl leading-tight">
-              Salon paneli
+              <Words>Salon paneli</Words>
             </h1>
-            <p className="mt-2 max-w-md text-lg lg:mt-5 lg:text-2xl">
+            <p className="rise-in mt-2 [--wait:0.15s] max-w-md text-lg lg:mt-5 lg:text-2xl">
               Salon sahipleri ve çalışanlar buradan girer.
             </p>
-            <ul className="mt-12 hidden max-w-lg border-t border-white/35 lg:block">
+            <ul className="stagger mt-12 [--wait:0.25s] hidden max-w-lg border-t border-white/35 lg:block">
               {places.map(({ icon, title, text }) => (
                 <li
                   key={title}
                   className="flex gap-5 border-b border-white/35 py-5"
                 >
-                  <Icon name={icon} className="mt-0.5 size-7" />
+                  <Icon name={icon} className="draw mt-0.5 size-7" />
                   <div>
                     <p className="text-xl font-bold">{title}</p>
                     <p className="mt-1 text-muted">{text}</p>
@@ -60,14 +61,16 @@ export default function LoginPage() {
         </>
       }
     >
-      <div className="lg:mx-auto lg:max-w-md">
+      <div className="stagger [--wait:0.1s] lg:mx-auto lg:max-w-md">
         <h2 className="font-display text-2xl lg:text-4xl">Giriş yapın</h2>
         <p className="mt-2 text-lg text-muted">
           Şifre yok. Numaranıza SMS ile tek kullanımlık kod gelir.
         </p>
-        <FreshForm>
-          <LoginForm />
-        </FreshForm>
+        <div>
+          <FreshForm>
+            <LoginForm />
+          </FreshForm>
+        </div>
         <div className="mt-10 border-t border-line pt-6">
           <h3 className="font-bold">Kod gelmiyor mu?</h3>
           <p className="mt-1 text-muted">

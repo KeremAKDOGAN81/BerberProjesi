@@ -22,7 +22,7 @@ export function DayList({
     schedule.staff.find((s) => s.id === id)?.name;
 
   return (
-    <ol className="sheet">
+    <ol className="sheet stagger [--wait:0.1s]">
       {schedule.entries.map((entry) => {
         const isOver = new Date(entry.endsAt) <= now;
         const isNow = !isOver && new Date(entry.startsAt) <= now;
@@ -41,7 +41,10 @@ export function DayList({
               </span>
               <span className="text-muted">{formatClock(entry.endsAt)}</span>
               {isNow && (
-                <span className="block font-semibold text-accent">Şimdi</span>
+                <span className="flex items-center gap-2 font-semibold text-accent">
+                  Şimdi
+                  <span className="live size-2 rounded-full bg-accent" />
+                </span>
               )}
             </p>
             <div

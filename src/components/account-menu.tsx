@@ -47,7 +47,7 @@ export function AccountMenu({
             <p className="text-muted">{role}</p>
           </div>
         </div>
-        <div className="space-y-1">{children}</div>
+        <div className="stagger space-y-1 [--wait:0.08s]">{children}</div>
         <button
           type="button"
           onClick={close}

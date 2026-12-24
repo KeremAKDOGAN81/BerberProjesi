@@ -54,7 +54,7 @@ async function Content() {
 
 function ServiceList({ services }: { services: ServiceSetting[] }) {
   return (
-    <ul className="sheet mt-6">
+    <ul className="sheet stagger mt-6">
       {services.map((service) => (
         <li key={service.id}>
           <Link

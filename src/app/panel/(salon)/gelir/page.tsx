@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { CountUp } from "@/components/count-up";
 import { PriceRow } from "@/components/price-row";
 import { Loading, Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
@@ -79,11 +80,11 @@ async function Content({ searchParams }: Pick<Props, "searchParams">) {
       <Scene key={`${month} ${serviceId} ${staffId}`} className="lg:mt-8">
         <section
           aria-label="Toplam"
-          className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5"
+          className="stagger grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5"
         >
           <div className="rounded-3xl bg-accent p-6 text-white lg:col-span-2 lg:p-8">
             <p className="font-display text-5xl leading-none lg:text-7xl">
-              {formatMoney(report.total)}
+              <CountUp amount={report.total} />
             </p>
             <p className="mt-3 text-lg lg:mt-4 lg:text-xl">
               {report.visits > 0
@@ -141,7 +142,7 @@ function Share({ of }: { of: number }) {
     >
       <span className="h-2 flex-1 rounded-r-sm bg-accent-soft">
         <span
-          className="block h-full rounded-r-sm bg-accent"
+          className="grow block h-full rounded-r-sm bg-accent"
           style={{ width: `${of * 100}%` }}
         />
       </span>

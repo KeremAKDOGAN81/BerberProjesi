@@ -153,6 +153,8 @@ async function PanelHome({
         )}
       </div>
       <DaySummary
+        // Another day comes in anew.
+        key={date}
         entries={schedule.entries}
         isToday={date === today}
         now={now}
