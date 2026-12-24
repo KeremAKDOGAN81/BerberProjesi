@@ -1,0 +1,151 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { bookAppointment } from "./actions";
+import { BookingFlow } from "./booking-flow";
+
+vi.mock("./actions", () => ({ bookAppointment: vi.fn() }));
+const book = vi.mocked(bookAppointment);
+const fetchSlots = vi.fn();
+
+const salon = {
+  name: "Deneme Berber",
+  services: [
+    { id: "sac", name: "Saç", durationMinutes: 30, price: 300 },
+    { id: "boya", name: "Boya", durationMinutes: 120, price: 1500 },
+  ],
+  staff: [
+    { id: "bir", name: "Usta Bir", serviceIds: ["sac", "boya"] },
+    { id: "iki", name: "Usta İki", serviceIds: ["sac"] },
+  ],
+  openWeekdays: [1, 2, 3, 4, 5, 6],
+};
+const TEN = "2027-03-01T07:00:00.000Z"; // 10:00 in Istanbul
+
+const click = (name: string | RegExp) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+const slotCalls = () =>
+  fetchSlots.mock.calls.map(
+    ([url]) => new URL(url, "http://test").searchParams,
+  );
+
+beforeEach(() => {
+  window.scrollTo = vi.fn() as never;
+  book.mockReset();
+  fetchSlots.mockReset();
+  fetchSlots.mockImplementation(async () => Response.json({ times: [TEN] }));
+  vi.stubGlobal("fetch", fetchSlots);
+  // 28 February 2027 is a Sunday, so the salon is closed today.
+  render(<BookingFlow slug="deneme-berber" salon={salon} today="2027-02-28" />);
+});
+afterEach(cleanup);
+
+async function reachDetails() {
+  click(/^Saç/);
+  click(/Fark etmez/);
+  fireEvent.click(await screen.findByRole("button", { name: "10:00" }));
+}
+function fillAndSubmit() {
+  fireEvent.change(screen.getByLabelText("Ad soyad"), {
+    target: { value: "Ayşe Deneme" },
+  });
+  fireEvent.change(screen.getByLabelText("Cep numarası"), {
+    target: { value: "0500 111 22 33" },
+  });
+  click("Randevuyu al");
+}
+
+test("books from start to finish and shows who was assigned", async () => {
+  book.mockResolvedValue({ ok: true, startsAt: TEN, staffId: "iki" });
+  await reachDetails();
+  fillAndSubmit();
+
+  await screen.findByRole("heading", { name: "Randevunuz alındı" });
+  expect(book).toHaveBeenCalledExactlyOnceWith({
+    salonSlug: "deneme-berber",
+    serviceId: "sac",
+    staffId: null,
+    startsAt: TEN,
+    customerName: "Ayşe Deneme",
+    phone: "0500 111 22 33",
+  });
+  expect(screen.getByText("Usta İki")).toBeDefined();
+  expect(screen.getByText("30 dakika, 300 TL")).toBeDefined();
+  expect(screen.getByText("1 Mart Pazartesi, 10:00")).toBeDefined();
+  expect(screen.queryByRole("button", { name: /değiştir/ })).toBeNull();
+});
+
+test("opens on the first open day; closed days cannot be chosen", async () => {
+  click(/^Saç/);
+  click(/Fark etmez/);
+  await screen.findByRole("button", { name: "10:00" });
+  expect(slotCalls()[0].get("date")).toBe("2027-03-01");
+  expect(slotCalls()[0].has("staff")).toBe(false);
+  const sunday = screen.getByRole("button", { name: "28 Şubat Pazar, kapalı" });
+  expect((sunday as HTMLButtonElement).disabled).toBe(true);
+});
+
+test("skips the staff step when only one person does the service", async () => {
+  click(/^Boya/);
+  await screen.findByRole("button", { name: "10:00" });
+  expect(screen.getByText("Usta Bir")).toBeDefined();
+  expect(slotCalls()[0].get("staff")).toBe("bir");
+});
+
+test("a slot taken meanwhile sends the customer back to fresh times", async () => {
+  book.mockResolvedValue({ ok: false, error: "slot_taken" });
+  await reachDetails();
+  fetchSlots.mockImplementation(async () =>
+    Response.json({ times: ["2027-03-01T08:00:00.000Z"] }),
+  );
+  fillAndSubmit();
+  expect((await screen.findByRole("alert")).textContent).toMatch(/az önce doldu/);
+  fireEvent.click(await screen.findByRole("button", { name: "11:00" }));
+  // What they typed is still there.
+  expect((screen.getByLabelText("Ad soyad") as HTMLInputElement).value).toBe(
+    "Ayşe Deneme",
+  );
+});
+
+test("a wrong phone number is explained next to its field", async () => {
+  book.mockResolvedValue({ ok: false, error: "invalid_phone" });
+  await reachDetails();
+  fillAndSubmit();
+  await waitFor(() =>
+    expect(
+      screen.getByLabelText("Cep numarası").getAttribute("aria-invalid"),
+    ).toBe("true"),
+  );
+});
+
+test("says so when a day is full and when times cannot load", async () => {
+  fetchSlots.mockImplementationOnce(async () => Response.json({ times: [] }));
+  click(/^Boya/);
+  await screen.findByText(/Bu günde boş saat yok/);
+  fetchSlots.mockRejectedValueOnce(new Error("offline"));
+  click("2 Mart Salı");
+  await screen.findByText(/Saatler yüklenemedi/);
+  click("Yeniden dene");
+  await screen.findByRole("button", { name: "10:00" });
+});
+
+test("back returns to the previous step and keeps what was typed", async () => {
+  await reachDetails();
+  fireEvent.change(screen.getByLabelText("Ad soyad"), {
+    target: { value: "Ayşe" },
+  });
+  window.history.back();
+  await screen.findByRole("heading", { name: "Gün ve saat seçin" });
+  window.history.back();
+  await screen.findByRole("heading", { name: "Çalışan seçin" });
+  window.history.back();
+  await screen.findByRole("heading", { name: "Hizmet seçin" });
+  window.history.go(3);
+  const field = await screen.findByLabelText("Ad soyad");
+  expect((field as HTMLInputElement).value).toBe("Ayşe");
+});

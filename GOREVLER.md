@@ -18,7 +18,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Sınır durumlarının testleri geçiyor.
 - [x] **Görev 5.** Sunucuda randevu oluşturma, "fark etmez" ataması, abonelik kontrolü ve numara başına 2 aktif randevu sınırı
   - Bitti: Dolu saat, aboneliği kapalı salon ve 3. aktif randevu reddediliyor; müşteri bilgisi dışarı dönmüyor.
-- [ ] **Görev 6.** `/[salon]` sayfası: hizmet, çalışan, saat, ad ve telefon
+- [x] **Görev 6.** `/[salon]` sayfası: hizmet, çalışan, saat, ad ve telefon
   - Bitti: Telefon ekranında baştan sona randevu alınıyor.
 
 ## Aşama 2: Salon paneli
