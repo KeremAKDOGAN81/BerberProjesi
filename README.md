@@ -6,7 +6,7 @@ Berberler ve kuaförler için çok salonlu randevu sistemi. Her salonun kendi sa
 
 | Salon sayfası | Gün ve saat | Onay |
 | --- | --- | --- |
-| ![Salon sayfasının açılışı](docs/screenshots/hizmet.png) | ![Boş saatler](docs/screenshots/saat.png) | ![Randevu onayı](docs/screenshots/onay.png) |
+| <img src="docs/screenshots/hizmet.png" alt="Salon sayfasının açılışı" width="260"> | <img src="docs/screenshots/saat.png" alt="Boş saatler" width="260"> | <img src="docs/screenshots/onay.png" alt="Randevu onayı" width="260"> |
 
 Görüntülerdeki salon ve kişiler uydurmadır.
 
