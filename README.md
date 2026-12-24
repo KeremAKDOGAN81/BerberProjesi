@@ -1,0 +1,86 @@
+# Salon Randevu
+
+Berberler ve kuaförler için çok salonlu randevu sistemi. Her salonun kendi sayfası olur; müşteri üye olmadan, uygulama indirmeden telefonundan randevu alır.
+
+> Proje geliştirme aşamasında. Randevu alma akışı çalışıyor, salon paneli yapım aşamasında.
+
+| Hizmet seçimi | Gün ve saat | Onay |
+| --- | --- | --- |
+| ![Hizmet listesi](docs/screenshots/hizmet.png) | ![Boş saatler](docs/screenshots/saat.png) | ![Randevu onayı](docs/screenshots/onay.png) |
+
+Görüntülerdeki salon ve kişiler uydurmadır.
+
+## Özellikler
+
+**Hazır olanlar**
+
+- Hizmet, çalışan, gün ve saat seçerek randevu alma; isteyen "fark etmez" diyebilir
+- Çalışma saati, mola, izin ve hizmet süresine göre boş saat hesabı
+- Aynı çalışana üst üste randevu yazılmasını veritabanı düzeyinde engelleme
+- Salonların verilerini birbirinden ayıran erişim kuralları
+- Tek kullanımlık SMS kodu altyapısı (şimdilik gerçek SMS göndermez)
+
+**Sırada**
+
+- Salon sahibi ve çalışan paneli
+- Randevu geliri istatistikleri
+- Randevu alırken SMS doğrulaması, müşterinin randevusunu iptal etmesi ve bildirimler
+
+Ayrıntılı ilerleme [GOREVLER.md](GOREVLER.md) dosyasında.
+
+## Nasıl çalışıyor?
+
+- **Çakışma:** Randevular ve kapatılan saatler aynı tabloda durur. Bir Postgres exclusion constraint, aynı çalışan için kesişen iki kaydı reddeder; aynı anda gelen isteklerden yalnızca biri kabul edilir.
+- **Yetki:** Tüm tablolarda Row Level Security açıktır. Çalışan, başkasının müşterisinin telefonunu veritabanına doğrudan sorguyla da okuyamaz.
+- **Gizlilik:** Boş saat sorgusu yalnızca saatleri döndürür, müşteri bilgisi içermez.
+- **Zaman:** Randevular UTC saklanır, Europe/Istanbul saatiyle gösterilir.
+
+## Teknolojiler
+
+Next.js (App Router), TypeScript, Tailwind CSS, Supabase (Postgres), Vitest
+
+## Kurulum
+
+Node.js 24 ve bir Supabase projesi gerekir. Testler ve deneme verisi veritabanına yazdığı için gerçek verinin bulunmadığı, yalnızca geliştirmeye ayrılmış bir proje kullanın.
+
+1. Projeyi indirip paketleri kurun:
+
+   ```bash
+   git clone https://github.com/KeremAKDOGAN81/BerberProjesi.git
+   cd BerberProjesi
+   npm install
+   ```
+
+2. Ana dizinde `.env.local` dosyası oluşturun. Bu dosya git'e girmez:
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://PROJE.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   SUPABASE_SECRET_KEY=sb_secret_...
+   DATABASE_URL="postgresql://..."   # Session pooler adresi
+   ```
+
+3. Tabloları ve deneme verisini yükleyin:
+
+   ```bash
+   npm run db:push -- --include-seed
+   ```
+
+4. Siteyi başlatın ve http://localhost:3000/deneme-berber adresini açın:
+
+   ```bash
+   npm run dev
+   ```
+
+Geliştirme sırasında SMS gönderilmez; mesajlar sunucunun terminaline yazılır.
+
+## Komutlar
+
+| Komut | İşlevi |
+| --- | --- |
+| `npm run dev` | Geliştirme sunucusunu başlatır |
+| `npm test` | Tüm testleri çalıştırır (`.env.local` içindeki veritabanını kullanır) |
+| `npm run typecheck` | Tip kontrolü yapar |
+| `npm run lint` | Kod kurallarını denetler |
+| `npm run build` | Üretim sürümünü derler |
+| `npm run db:push` | Yeni tablo değişikliklerini veritabanına uygular |
