@@ -3,12 +3,13 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
-import { loadDaySchedule } from "@/lib/day-schedule";
+import { loadDaySchedule, loadOpenHours } from "@/lib/day-schedule";
 import { formatDay } from "@/lib/format";
 import { addDays, isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
 import { loadPanelSession } from "@/lib/panel-session";
 import { createSessionClient } from "@/lib/supabase/server";
 import { AutoRefresh, DateJump } from "./day-controls";
+import { DayBoard } from "./day-board";
 import { DayList } from "./day-list";
 import { EmptyDay } from "./empty-day";
 import { LastPanelHead, PanelHead, SignOutButton } from "./panel-head";
@@ -64,7 +65,10 @@ async function PanelHome({
     typeof query.gun === "string" && isCalendarDate(query.gun)
       ? query.gun
       : today;
-  const schedule = await loadDaySchedule(db, member.salon.id, date);
+  const [schedule, hours] = await Promise.all([
+    loadDaySchedule(db, member.salon.id, date),
+    loadOpenHours(db, member.salon.id, date),
+  ]);
 
   // Employees start with their own day, owners with everyone's.
   const chosen = typeof query.kisi === "string" ? query.kisi : undefined;
@@ -101,96 +105,118 @@ async function PanelHome({
           Aboneliğiniz kapalı, yeni randevu alınmıyor. Kayıtlarınız duruyor.
         </p>
       )}
-      <PeriodNav
-        title={dayAndMonth}
-        detail={
-          date === today
-            ? `Bugün, ${weekday}`
-            : date === addDays(today, 1)
-              ? `Yarın, ${weekday}`
-              : weekday
-        }
-        unit="gün"
-        previous={link(addDays(date, -1))}
-        next={link(addDays(date, 1))}
-      >
-        <div className="mt-4 flex flex-wrap gap-2">
-          <DateJump date={date} person={chosen} />
-          {date !== today && (
-            <Link
-              href={link(today)}
-              transitionTypes={[date < today ? "forward" : "back"]}
-              className="inline-flex min-h-12 flex-auto items-center justify-center rounded-full bg-white px-5 font-semibold whitespace-nowrap text-accent ring-1 ring-line hover:ring-accent"
-            >
-              Bugüne dön
-            </Link>
-          )}
-        </div>
-      </PeriodNav>
-
-      {isOwner && (
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <Link
-            href={`/panel/randevu-ekle?gun=${date}`}
-            transitionTypes={["forward"]}
-            className="inline-flex min-h-14 items-center justify-center rounded-full bg-accent px-2 text-lg font-semibold text-white hover:bg-accent-strong"
-          >
-            Randevu ekle
-          </Link>
-          <Link
-            href={`/panel/saat-kapat?gun=${date}`}
-            transitionTypes={["forward"]}
-            className="inline-flex min-h-14 items-center justify-center rounded-full px-2 text-lg font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft"
-          >
-            Saat kapat
-          </Link>
-        </div>
-      )}
-
-      {/* On an empty day there is nothing to filter or count. */}
-      {schedule.entries.length > 0 && (
-        <>
-          <h3 className="mt-10 font-display text-2xl">
-            {count === 0 ? "Randevu yok" : `${count} randevu`}
-          </h3>
-          {schedule.staff.length > 1 && (
-            <nav aria-label="Çalışan" className="mt-3 flex flex-wrap gap-2">
-              {[{ id: EVERYONE, name: "Herkes" }, ...schedule.staff].map(
-                (s) => (
-                  <Link
-                    key={s.id}
-                    href={link(date, s.id)}
-                    aria-current={s.id === person ? "true" : undefined}
-                    className="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-muted ring-1 ring-line hover:text-accent aria-[current]:bg-accent-soft aria-[current]:text-accent aria-[current]:ring-accent"
-                  >
-                    {s.name}
-                  </Link>
-                ),
-              )}
-            </nav>
-          )}
-        </>
-      )}
-
-      <Scene key={`${date} ${person}`} className="mt-5">
-        {schedule.entries.length === 0 ? (
-          <EmptyDay
-            isPast={date < today}
-            salon={
-              isOwner && member.salon.subscriptionActive
-                ? member.salon
-                : undefined
+      <div className="lg:grid lg:grid-cols-[20rem_1fr] lg:items-start lg:gap-10">
+        <div className="lg:sticky lg:top-4">
+          <PeriodNav
+            title={dayAndMonth}
+            detail={
+              date === today
+                ? `Bugün, ${weekday}`
+                : date === addDays(today, 1)
+                  ? `Yarın, ${weekday}`
+                  : weekday
             }
-          />
-        ) : (
-          <DayList
-            schedule={{ ...schedule, entries }}
-            showStaff={person === EVERYONE && schedule.staff.length > 1}
-            canEdit={isOwner}
-            now={now}
-          />
-        )}
-      </Scene>
+            unit="gün"
+            previous={link(addDays(date, -1))}
+            next={link(addDays(date, 1))}
+          >
+            <div className="mt-4 flex flex-wrap gap-2">
+              <DateJump date={date} person={chosen} />
+              {date !== today && (
+                <Link
+                  href={link(today)}
+                  transitionTypes={[date < today ? "forward" : "back"]}
+                  className="inline-flex min-h-12 flex-auto items-center justify-center rounded-full bg-white px-5 font-semibold whitespace-nowrap text-accent ring-1 ring-line hover:ring-accent"
+                >
+                  Bugüne dön
+                </Link>
+              )}
+            </div>
+          </PeriodNav>
+
+          {isOwner && (
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <Link
+                href={`/panel/randevu-ekle?gun=${date}`}
+                transitionTypes={["forward"]}
+                className="inline-flex min-h-14 items-center justify-center rounded-full bg-accent px-2 text-lg font-semibold text-white hover:bg-accent-strong"
+              >
+                Randevu ekle
+              </Link>
+              <Link
+                href={`/panel/saat-kapat?gun=${date}`}
+                transitionTypes={["forward"]}
+                className="inline-flex min-h-14 items-center justify-center rounded-full px-2 text-lg font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft"
+              >
+                Saat kapat
+              </Link>
+            </div>
+          )}
+
+          {/* On an empty day there is nothing to filter or count. */}
+          {schedule.entries.length > 0 && (
+            <>
+              <h3 className="mt-10 font-display text-2xl">
+                {count === 0 ? "Randevu yok" : `${count} randevu`}
+              </h3>
+              {schedule.staff.length > 1 && (
+                <nav aria-label="Çalışan" className="mt-3 flex flex-wrap gap-2">
+                  {[{ id: EVERYONE, name: "Herkes" }, ...schedule.staff].map(
+                    (s) => (
+                      <Link
+                        key={s.id}
+                        href={link(date, s.id)}
+                        aria-current={s.id === person ? "true" : undefined}
+                        className="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-muted ring-1 ring-line hover:text-accent aria-[current]:bg-accent-soft aria-[current]:text-accent aria-[current]:ring-accent"
+                      >
+                        {s.name}
+                      </Link>
+                    ),
+                  )}
+                </nav>
+              )}
+            </>
+          )}
+        </div>
+        <Scene key={`${date} ${person}`} className="mt-5 min-w-0 lg:mt-6">
+          {schedule.entries.length === 0 ? (
+            <EmptyDay
+              isPast={date < today}
+              salon={
+                isOwner && member.salon.subscriptionActive
+                  ? member.salon
+                  : undefined
+              }
+            />
+          ) : (
+            <>
+              <div className="lg:hidden">
+                <DayList
+                  schedule={{ ...schedule, entries }}
+                  showStaff={person === EVERYONE && schedule.staff.length > 1}
+                  canEdit={isOwner}
+                  now={now}
+                />
+              </div>
+              <div className="hidden lg:block">
+                <DayBoard
+                  schedule={{
+                    entries,
+                    staff:
+                      person === EVERYONE
+                        ? schedule.staff
+                        : schedule.staff.filter((s) => s.id === person),
+                  }}
+                  date={date}
+                  hours={hours}
+                  canEdit={isOwner}
+                  now={now}
+                />
+              </div>
+            </>
+          )}
+        </Scene>
+      </div>
     </>
   );
 }

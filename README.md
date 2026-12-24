@@ -1,6 +1,6 @@
 # Salon Randevu
 
-Berberler ve kuaförler için çok salonlu randevu sistemi. Her salonun kendi sayfası olur; müşteri üye olmadan, uygulama indirmeden telefonundan randevu alır.
+Berberler ve kuaförler için çok salonlu randevu sistemi. Her salonun kendi sayfası olur; müşteri üye olmadan, uygulama indirmeden randevu alır. Sayfalar hem telefona hem bilgisayara göre düzenlenir.
 
 > Deneme adresi: https://berber-projesi.vercel.app
 >
@@ -22,7 +22,7 @@ Görüntülerdeki salon ve kişiler uydurmadır.
 
 **Salon sahibi**
 
-- Günlük takvimi görür; randevu ekler, iptal eder, "gelmedi" işaretler, saat kapatır
+- Günlük takvimi görür (bilgisayarda her çalışana bir sütun); randevu ekler, iptal eder, "gelmedi" işaretler, saat kapatır
 - Hizmet, fiyat, ekip, çalışma saati, mola ve izinleri düzenler
 - Aylık randevu gelirini hizmete ve çalışana göre inceler
 - Yeni randevu ve iptallerde SMS alır; isterse kapatır

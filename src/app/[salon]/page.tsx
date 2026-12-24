@@ -24,7 +24,7 @@ export async function generateMetadata({
 
 export default function SalonPage({ params }: PageProps<"/[salon]">) {
   return (
-    <main className="mx-auto w-full max-w-lg flex-1 px-5 pt-8 pb-16">
+    <main className="mx-auto w-full max-w-lg lg:max-w-5xl flex-1 px-5 pt-8 lg:pt-14 pb-16">
       <Suspense fallback={<p className="text-muted">Yükleniyor…</p>}>
         {params.then(({ salon }) => (
           <SalonContent slug={salon} />
@@ -40,7 +40,7 @@ async function SalonContent({ slug }: { slug: string }) {
 
   if (page.status === "closed") {
     return (
-      <>
+      <div className="lg:max-w-lg">
         <Sign title={page.name} />
         <p className="mt-4 text-lg">
           Bu salon şu anda internetten randevu almıyor. Randevu için salonla
@@ -53,7 +53,7 @@ async function SalonContent({ slug }: { slug: string }) {
         >
           Randevumu gör
         </Link>
-      </>
+      </div>
     );
   }
 

@@ -59,25 +59,27 @@ async function Content({ searchParams }: Pick<Props, "searchParams">) {
     })}`;
 
   return (
-    <>
-      <PeriodNav
-        title={formatMonth(month)}
-        detail={month === thisMonth ? "Bu ay" : undefined}
-        unit="ay"
-        previous={link(addMonths(month, -1))}
-        next={month < thisMonth ? link(addMonths(month, 1)) : undefined}
-      />
+    <div className="lg:grid lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-12">
+      <div>
+        <PeriodNav
+          title={formatMonth(month)}
+          detail={month === thisMonth ? "Bu ay" : undefined}
+          unit="ay"
+          previous={link(addMonths(month, -1))}
+          next={month < thisMonth ? link(addMonths(month, 1)) : undefined}
+        />
 
-      <IncomeFilters
-        month={month}
-        services={report.services}
-        staff={report.staff}
-        serviceId={serviceId}
-        staffId={staffId}
-      />
+        <IncomeFilters
+          month={month}
+          services={report.services}
+          staff={report.staff}
+          serviceId={serviceId}
+          staffId={staffId}
+        />
+      </div>
 
-      <Scene key={`${month} ${serviceId} ${staffId}`}>
-        <section aria-label="Toplam" className="slip px-5 py-6">
+      <Scene key={`${month} ${serviceId} ${staffId}`} className="lg:mt-6">
+        <section aria-label="Toplam" className="slip px-5 py-6 lg:p-8">
           <p className="font-display text-4xl leading-none">
             {formatMoney(report.total)}
           </p>
@@ -86,12 +88,14 @@ async function Content({ searchParams }: Pick<Props, "searchParams">) {
               ? `${report.visits} randevudan`
               : "Bu seçimde henüz gelen randevu yok."}
           </p>
-          {!serviceId && (
-            <Lines title="Hizmete göre" lines={report.byService} />
-          )}
-          {!staffId && report.staff.length > 1 && (
-            <Lines title="Çalışana göre" lines={report.byStaff} />
-          )}
+          <div className="lg:flex lg:gap-12">
+            {!serviceId && (
+              <Lines title="Hizmete göre" lines={report.byService} />
+            )}
+            {!staffId && report.staff.length > 1 && (
+              <Lines title="Çalışana göre" lines={report.byStaff} />
+            )}
+          </div>
         </section>
 
         <p className="mt-4 text-muted">
@@ -100,14 +104,14 @@ async function Content({ searchParams }: Pick<Props, "searchParams">) {
           İptal edilen ve gelinmeyen randevular sayılmaz.
         </p>
       </Scene>
-    </>
+    </div>
   );
 }
 
 function Lines({ title, lines }: { title: string; lines: IncomeLine[] }) {
   if (lines.length === 0) return null;
   return (
-    <>
+    <div className="lg:flex-1">
       <h3 className="mt-5 border-t border-line pt-4 font-semibold text-accent">
         {title}
       </h3>
@@ -122,6 +126,6 @@ function Lines({ title, lines }: { title: string; lines: IncomeLine[] }) {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }

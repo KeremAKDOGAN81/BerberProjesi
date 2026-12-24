@@ -1,6 +1,7 @@
 import { FreshForm } from "@/components/fresh-form";
 import { Loading, Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
+import { Split } from "@/components/split";
 import { isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
 import { loadBookingOptions } from "@/lib/owner-schedule";
 import { requireOwner } from "@/lib/require-owner";
@@ -11,10 +12,11 @@ export default function AddAppointmentPage({
 }: PageProps<"/panel/randevu-ekle">) {
   return (
     <Scene>
-      <Sign title="Randevu ekle" />
-      <Loading>
-        <Content searchParams={searchParams} />
-      </Loading>
+      <Split aside={<Sign title="Randevu ekle" />}>
+        <Loading>
+          <Content searchParams={searchParams} />
+        </Loading>
+      </Split>
     </Scene>
   );
 }

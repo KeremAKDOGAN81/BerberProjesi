@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { istanbulInstant } from "./istanbul-time";
+import { istanbulInstant, isoWeekday, toMinutes } from "./istanbul-time";
 
 export type ScheduleEntry = {
   id: string;
@@ -82,5 +82,24 @@ export async function loadDaySchedule(
       serviceName: row.services?.name ?? null,
       phone: row.appointment_contacts[0]?.phone ?? null,
     })),
+  };
+}
+
+/** The salon's hours that day in minutes, or a usual day when it is closed. */
+export async function loadOpenHours(
+  session: SupabaseClient,
+  salonId: string,
+  date: string,
+): Promise<{ from: number; to: number }> {
+  const { data, error } = await session
+    .from("salon_hours")
+    .select("opens_at, closes_at")
+    .eq("salon_id", salonId)
+    .eq("weekday", isoWeekday(date))
+    .maybeSingle();
+  if (error) throw new Error("Could not load opening hours");
+  return {
+    from: toMinutes(data?.opens_at ?? "09:00"),
+    to: toMinutes(data?.closes_at ?? "19:00"),
   };
 }

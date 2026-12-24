@@ -5,6 +5,7 @@ import { Section } from "@/app/panel/ayarlar/section";
 import { secondaryButton } from "@/components/form";
 import { Loading, Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
+import { Split } from "@/components/split";
 import { formatDay } from "@/lib/format";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { loadSalons, type SalonRecord } from "@/lib/site-admin";
@@ -15,10 +16,11 @@ import { OwnerPhoneForm, SubscriptionControls } from "./salon-controls";
 export default function AdminPage() {
   return (
     <Scene>
-      <Sign title="Site yönetimi" />
-      <Loading>
-        <Content />
-      </Loading>
+      <Split aside={<Sign title="Site yönetimi" />}>
+        <Loading>
+          <Content />
+        </Loading>
+      </Split>
     </Scene>
   );
 }

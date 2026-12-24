@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { loadDaySchedule } from "@/lib/day-schedule";
+import { loadDaySchedule, loadOpenHours } from "@/lib/day-schedule";
 import {
   admin,
   cleanUp,
@@ -104,5 +104,24 @@ test("someone from another salon gets nothing, even with the salon's id", async 
   expect(await loadDaySchedule(otherOwner.client, salon.id, DAY)).toEqual({
     staff: [],
     entries: [],
+  });
+});
+
+test("opening hours come from the salon, with a usual day when closed", async () => {
+  must(
+    await admin
+      .from("salon_hours")
+      .update({ closes_at: "21:30" })
+      .eq("salon_id", salon.id)
+      .select(),
+  );
+  // Only Mondays are open here.
+  expect(await loadOpenHours(employee.client, salon.id, DAY)).toEqual({
+    from: 9 * 60,
+    to: 21 * 60 + 30,
+  });
+  expect(await loadOpenHours(employee.client, salon.id, "2030-06-04")).toEqual({
+    from: 9 * 60,
+    to: 19 * 60,
   });
 });

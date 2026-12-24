@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { FreshForm } from "@/components/fresh-form";
 import { Loading } from "@/components/motion";
+import { Split } from "@/components/split";
 import { Sign } from "@/components/sign";
 import { getSalonPage } from "../get-salon-page";
 import { MyAppointments } from "./my-appointments";
@@ -20,7 +21,7 @@ export default function MyAppointmentsPage({
   params,
 }: PageProps<"/[salon]/randevum">) {
   return (
-    <main className="mx-auto w-full max-w-lg flex-1 px-5 pt-8 pb-16">
+    <main className="mx-auto w-full max-w-lg lg:max-w-5xl flex-1 px-5 pt-8 lg:pt-14 pb-16">
       <Loading>
         {params.then(({ salon }) => (
           <Content slug={salon} />
@@ -36,14 +37,13 @@ async function Content({ slug }: { slug: string }) {
   const isOpen = page.status === "open";
   const name = isOpen ? page.salon.name : page.name;
   return (
-    <>
-      <Sign title={name} morphName="salon-name" />
+    <Split aside={<Sign title={name} morphName="salon-name" />}>
       <FreshForm>
         <MyAppointments slug={slug} salonName={name} canBook={isOpen} />
       </FreshForm>
       <div className="mt-6">
         <BackLink href={`/${slug}`}>Salon sayfasına dön</BackLink>
       </div>
-    </>
+    </Split>
   );
 }

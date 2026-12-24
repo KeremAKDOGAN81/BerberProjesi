@@ -2,31 +2,12 @@ import Link from "next/link";
 import { Loading, Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
 import { requireOwner } from "@/lib/require-owner";
-import { PanelTabs } from "../panel-tabs";
 import { OwnerSmsSwitch } from "./owner-sms-switch";
-
-const sections = [
-  {
-    href: "/panel/ayarlar/hizmetler",
-    title: "Hizmetler",
-    detail: "Ad, süre ve fiyat",
-  },
-  {
-    href: "/panel/ayarlar/ekip",
-    title: "Ekip",
-    detail: "Çalışanlar, yaptıkları hizmetler, saatleri ve izinleri",
-  },
-  {
-    href: "/panel/ayarlar/saatler",
-    title: "Salonun saatleri",
-    detail: "Açılış, kapanış, mola ve tatil günleri",
-  },
-];
+import { settingsSections } from "./settings-sections";
 
 export default function SettingsPage() {
   return (
     <Scene>
-      <PanelTabs current="/panel/ayarlar" />
       <Sign title="Ayarlar" />
       <Loading>
         <Content />
@@ -45,8 +26,8 @@ async function Content() {
   if (error) throw new Error("Could not load settings");
   return (
     <>
-      <ul className="sheet mt-6">
-        {sections.map(({ href, title, detail }) => (
+      <ul className="sheet mt-6 lg:hidden">
+        {settingsSections.map(({ href, title, detail }) => (
           <li key={href}>
             <Link
               href={href}
@@ -59,7 +40,7 @@ async function Content() {
           </li>
         ))}
       </ul>
-      <h2 className="mt-10 font-display text-2xl">Bildirimler</h2>
+      <h2 className="mt-10 font-display text-2xl lg:mt-6">Bildirimler</h2>
       <OwnerSmsSwitch isOn={data.owner_sms} />
       <p className="mt-3 text-muted">
         Çalışanlara yalnızca kendi randevuları için SMS gider. Siz bir randevuyu

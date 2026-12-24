@@ -1,6 +1,7 @@
 import { FreshForm } from "@/components/fresh-form";
 import { Loading, Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
+import { Split } from "@/components/split";
 import { isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
 import { loadBookingOptions } from "@/lib/owner-schedule";
 import { requireOwner } from "@/lib/require-owner";
@@ -11,14 +12,21 @@ export default function BlockHoursPage({
 }: PageProps<"/panel/saat-kapat">) {
   return (
     <Scene>
-      <Sign title="Saat kapat" />
-      <p className="mt-3 text-lg">
-        Kapattığınız saatlere randevu alınamaz. Takvimden yeniden
-        açabilirsiniz.
-      </p>
-      <Loading>
-        <Content searchParams={searchParams} />
-      </Loading>
+      <Split
+        aside={
+          <>
+            <Sign title="Saat kapat" />
+            <p className="mt-3 text-lg">
+              Kapattığınız saatlere randevu alınamaz. Takvimden yeniden
+              açabilirsiniz.
+            </p>
+          </>
+        }
+      >
+        <Loading>
+          <Content searchParams={searchParams} />
+        </Loading>
+      </Split>
     </Scene>
   );
 }

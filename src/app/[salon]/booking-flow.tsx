@@ -96,6 +96,8 @@ export function BookingFlow({
   /** The number a code went to, and the one already verified. */
   const [codeSentTo, setCodeSentTo] = useState<string>();
   const [verifiedPhone, setVerifiedPhone] = useState<string>();
+  /** Counts presses of "Randevu al", which light up the services. */
+  const [invited, setInvited] = useState(0);
   const [error, setError] = useState<BookingProblem>();
   const [sending, setSending] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -394,340 +396,350 @@ export function BookingFlow({
     <h2
       ref={headingRef}
       tabIndex={-1}
-      className="mt-10 mb-4 scroll-mt-6 font-display text-2xl outline-none"
+      className="mt-10 mb-4 scroll-mt-6 font-display lg:mt-1 text-2xl outline-none"
     >
       {text}
     </h2>
   );
 
+  // On a computer the shop and the choices stay on the left.
   return (
-    <>
-      {step === "service" ? (
-        <Welcome
-          name={salon.name}
-          today={today}
-          times={nextTimes}
-          onStart={showServices}
-        />
-      ) : (
-        <Sign title={salon.name} morphName="salon-name">
-          {step === "done" && (
-            <h2
-              ref={headingRef}
-              tabIndex={-1}
-              className="mt-1 text-xl font-semibold text-muted outline-none"
-            >
-              Randevunuz alındı
-            </h2>
-          )}
-        </Sign>
-      )}
-      {step !== "service" && slip}
-      {step === "done" ? (
-        <Scene>
-          <p className="mt-6 text-lg">
-            {salon.name} sizi bekliyor. Bu ekranın görüntüsünü alıp
-            saklayabilirsiniz.
-          </p>
-          <button
-            type="button"
-            onClick={saveToCalendar}
-            className={`mt-6 ${primaryButton}`}
-          >
-            Takvime ekle
-          </button>
-          <button
-            type="button"
-            onClick={startOver}
-            className={`mt-3 ${secondaryButton}`}
-          >
-            Yeni randevu al
-          </button>
-          <p className="mt-6 text-center">
-            Gelemeyecek olursanız{" "}
-            <Link
-              href={`/${slug}/randevum`}
-              transitionTypes={["forward"]}
-              className="inline-flex min-h-12 items-center font-semibold text-accent underline underline-offset-4"
-            >
-              randevunuzu iptal edin
-            </Link>
-          </p>
-        </Scene>
-      ) : (
-        <>
-          {step === "service" && (
-            <Scene>
-              {heading(preferred ? "Şimdi hizmet seçin" : "Hizmet seçin")}
-              {salon.services.length === 0 && (
-                <p>Bu salon henüz hizmet eklemedi. Daha sonra tekrar bakın.</p>
-              )}
-              {preferred && (
-                <div
-                  key={`picked ${preferred.id}`}
-                  className="slip arrive mb-2 flex items-center justify-between gap-4 px-6 py-4"
-                >
-                  <p className="min-w-0">
-                    <span className="block text-sm opacity-85">Çalışan</span>
-                    <strong className="block text-xl leading-snug break-words">
-                      {preferred.name}
-                    </strong>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setPreferredId(undefined)}
-                    className="-mr-3 min-h-12 shrink-0 px-3 font-semibold text-accent underline-offset-4 hover:underline"
-                  >
-                    Seçimi kaldır
-                  </button>
-                </div>
-              )}
-              <ul
-                key={`services ${preferredId}`}
-                className={preferred && "ready"}
+    <div className="lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-start lg:gap-16">
+      <div className="lg:sticky lg:top-14">
+        {step === "service" ? (
+          <Welcome
+            name={salon.name}
+            today={today}
+            times={nextTimes}
+            onStart={() => {
+              setInvited((n) => n + 1);
+              showServices();
+            }}
+          />
+        ) : (
+          <Sign title={salon.name} morphName="salon-name">
+            {step === "done" && (
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="mt-1 text-xl font-semibold text-muted outline-none"
               >
-                {(preferred
-                  ? salon.services.filter((s) =>
-                      preferred.serviceIds.includes(s.id),
-                    )
-                  : salon.services
-                ).map((s, row) => (
-                  <li key={s.id} style={{ "--row": row } as CSSProperties}>
-                    <SlipMorph isSlip={s.id === serviceId}>
-                      <button
-                        type="button"
-                        onClick={() => chooseService(s.id)}
-                        className={`flex w-full items-center gap-4 border-b-2 py-4 text-left hover:border-accent hover:text-accent active:bg-accent-soft ${
-                          preferred ? "border-accent" : "border-foreground"
-                        }`}
-                      >
-                        <span className="min-w-0 flex-1">
-                          <PriceRow
-                            name={s.name}
-                            detail={`${s.durationMinutes} dakika`}
-                            amount={formatMoney(s.price)}
-                          />
-                        </span>
-                        {preferred && <Chevron />}
-                      </button>
-                    </SlipMorph>
-                  </li>
-                ))}
-              </ul>
-              <Team
-                salon={salon}
-                today={today}
-                times={nextTimes}
-                chosenId={preferredId}
-                onChoose={choosePreferred}
-              />
-              <OpeningHours hours={salon.hours} />
-              <section className="mt-14">
-                <h2 className="font-display text-2xl">Randevunuz var mı?</h2>
-                <p className="mt-2 mb-5 text-lg">
-                  Cep numaranızla randevunuzu görebilir, isterseniz iptal
-                  edebilirsiniz.
-                </p>
-                <Link
-                  href={`/${slug}/randevum`}
-                  transitionTypes={["forward"]}
-                  className={`flex items-center justify-center ${secondaryButton}`}
-                >
-                  Randevumu gör
-                </Link>
-              </section>
-            </Scene>
-          )}
-
-          {step === "staff" && (
-            <Scene>
-              {heading("Çalışan seçin")}
-              <ul className="sheet">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => chooseStaff(null)}
-                    className={choiceClass}
-                  >
-                    <span>
-                      <span className="block text-lg font-semibold">
-                        Fark etmez
-                      </span>
-                      <span className="text-muted">
-                        Seçtiğiniz saatte boş olan biri atanır
-                      </span>
-                    </span>
-                    <Chevron />
-                  </button>
-                </li>
-                {staffFor(serviceId).map((s) => (
-                  <li key={s.id}>
-                    <button
-                      type="button"
-                      onClick={() => chooseStaff(s.id)}
-                      className={choiceClass}
-                    >
-                      <span className="text-lg font-semibold">{s.name}</span>
-                      <Chevron />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Scene>
-          )}
-
-          {step === "time" && (
-            <Scene>
-              {heading("Gün ve saat seçin")}
-              {error && <ErrorNote>{errorText[error]}</ErrorNote>}
-              <DayPicker
-                today={today}
-                selected={date}
-                openWeekdays={salon.openWeekdays}
-                onSelect={(day) => {
-                  setError(undefined);
-                  setDate(day);
-                }}
-              />
-              <h3 className="mt-6 mb-3 text-lg font-semibold">
-                {formatDay(date)}
-              </h3>
-              <div aria-live="polite" className="min-h-80">
-                {!currentSlots && (
-                  <p className="late text-muted">Boş saatlere bakılıyor…</p>
+                Randevunuz alındı
+              </h2>
+            )}
+          </Sign>
+        )}
+        {step !== "service" && slip}
+      </div>
+      <div className="min-w-0">
+        {step === "done" ? (
+          <Scene>
+            <p className="mt-6 text-lg lg:mt-1">
+              {salon.name} sizi bekliyor. Bu ekranın görüntüsünü alıp
+              saklayabilirsiniz.
+            </p>
+            <button
+              type="button"
+              onClick={saveToCalendar}
+              className={`mt-6 ${primaryButton}`}
+            >
+              Takvime ekle
+            </button>
+            <button
+              type="button"
+              onClick={startOver}
+              className={`mt-3 ${secondaryButton}`}
+            >
+              Yeni randevu al
+            </button>
+            <p className="mt-6 text-center">
+              Gelemeyecek olursanız{" "}
+              <Link
+                href={`/${slug}/randevum`}
+                transitionTypes={["forward"]}
+                className="inline-flex min-h-12 items-center font-semibold text-accent underline underline-offset-4"
+              >
+                randevunuzu iptal edin
+              </Link>
+            </p>
+          </Scene>
+        ) : (
+          <>
+            {step === "service" && (
+              <Scene>
+                {heading(preferred ? "Şimdi hizmet seçin" : "Hizmet seçin")}
+                {salon.services.length === 0 && (
+                  <p>
+                    Bu salon henüz hizmet eklemedi. Daha sonra tekrar bakın.
+                  </p>
                 )}
-                {currentSlots?.times === null && (
-                  <>
-                    <p>
-                      Saatler yüklenemedi. İnternet bağlantınızı kontrol edin.
+                {preferred && (
+                  <div
+                    key={`picked ${preferred.id}`}
+                    className="slip arrive mb-2 flex items-center justify-between gap-4 px-6 py-4"
+                  >
+                    <p className="min-w-0">
+                      <span className="block text-sm opacity-85">Çalışan</span>
+                      <strong className="block text-xl leading-snug break-words">
+                        {preferred.name}
+                      </strong>
                     </p>
                     <button
                       type="button"
-                      onClick={() => setAttempt((n) => n + 1)}
-                      className="mt-3 min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-accent"
+                      onClick={() => setPreferredId(undefined)}
+                      className="-mr-3 min-h-12 shrink-0 px-3 font-semibold text-accent underline-offset-4 hover:underline"
                     >
-                      Yeniden dene
+                      Seçimi kaldır
                     </button>
-                  </>
+                  </div>
                 )}
-                {currentSlots?.times?.length === 0 && (
-                  <>
-                    <p>Bu günde boş saat yok. Başka bir gün seçin.</p>
-                    {nextDay && (
+                <ul
+                  key={`services ${preferredId} ${invited}`}
+                  className={preferred || invited ? "ready" : undefined}
+                >
+                  {(preferred
+                    ? salon.services.filter((s) =>
+                        preferred.serviceIds.includes(s.id),
+                      )
+                    : salon.services
+                  ).map((s, row) => (
+                    <li key={s.id} style={{ "--row": row } as CSSProperties}>
+                      <SlipMorph isSlip={s.id === serviceId}>
+                        <button
+                          type="button"
+                          onClick={() => chooseService(s.id)}
+                          className={`flex w-full items-center gap-4 border-b-2 py-4 text-left hover:border-accent hover:text-accent active:bg-accent-soft ${
+                            preferred ? "border-accent" : "border-foreground"
+                          }`}
+                        >
+                          <span className="min-w-0 flex-1">
+                            <PriceRow
+                              name={s.name}
+                              detail={`${s.durationMinutes} dakika`}
+                              amount={formatMoney(s.price)}
+                            />
+                          </span>
+                          {preferred && <Chevron />}
+                        </button>
+                      </SlipMorph>
+                    </li>
+                  ))}
+                </ul>
+                <Team
+                  salon={salon}
+                  today={today}
+                  times={nextTimes}
+                  chosenId={preferredId}
+                  onChoose={choosePreferred}
+                />
+                <OpeningHours hours={salon.hours} />
+                <section className="mt-14">
+                  <h2 className="font-display text-2xl">Randevunuz var mı?</h2>
+                  <p className="mt-2 mb-5 text-lg">
+                    Cep numaranızla randevunuzu görebilir, isterseniz iptal
+                    edebilirsiniz.
+                  </p>
+                  <Link
+                    href={`/${slug}/randevum`}
+                    transitionTypes={["forward"]}
+                    className={`flex items-center justify-center ${secondaryButton}`}
+                  >
+                    Randevumu gör
+                  </Link>
+                </section>
+              </Scene>
+            )}
+
+            {step === "staff" && (
+              <Scene>
+                {heading("Çalışan seçin")}
+                <ul className="sheet">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => chooseStaff(null)}
+                      className={choiceClass}
+                    >
+                      <span>
+                        <span className="block text-lg font-semibold">
+                          Fark etmez
+                        </span>
+                        <span className="text-muted">
+                          Seçtiğiniz saatte boş olan biri atanır
+                        </span>
+                      </span>
+                      <Chevron />
+                    </button>
+                  </li>
+                  {staffFor(serviceId).map((s) => (
+                    <li key={s.id}>
                       <button
                         type="button"
-                        onClick={() => setDate(nextDay)}
-                        className="mt-3 min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft"
+                        onClick={() => chooseStaff(s.id)}
+                        className={choiceClass}
                       >
-                        {formatDay(nextDay)} gününe bak
+                        <span className="text-lg font-semibold">{s.name}</span>
+                        <Chevron />
                       </button>
-                    )}
-                  </>
-                )}
-                {currentSlots?.times &&
-                  partsOfDay(currentSlots.times).map(({ name, times }) => (
-                    <section key={name} className="arrive mb-6">
-                      <h4 className="mb-2 text-muted">{name}</h4>
-                      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-                        {times.map((time) => (
-                          <li key={time}>
-                            <button
-                              type="button"
-                              onClick={() => chooseTime(time)}
-                              className="min-h-13 w-full rounded-xl bg-surface text-lg font-semibold ring-1 ring-edge hover:ring-2 hover:ring-accent active:bg-accent-soft"
-                            >
-                              {formatClock(time)}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
+                    </li>
                   ))}
-              </div>
-            </Scene>
-          )}
+                </ul>
+              </Scene>
+            )}
 
-          {step === "details" && (
-            <Scene>
-              <form onSubmit={send} noValidate>
-                {heading("Bilgilerinizi yazın")}
-                <Field
-                  label="Ad soyad"
-                  value={name}
-                  onChange={setName}
-                  autoComplete="name"
-                  error={
-                    error === "invalid_name"
-                      ? errorText.invalid_name
-                      : undefined
-                  }
+            {step === "time" && (
+              <Scene>
+                {heading("Gün ve saat seçin")}
+                {error && <ErrorNote>{errorText[error]}</ErrorNote>}
+                <DayPicker
+                  today={today}
+                  selected={date}
+                  openWeekdays={salon.openWeekdays}
+                  onSelect={(day) => {
+                    setError(undefined);
+                    setDate(day);
+                  }}
                 />
-                <Field
-                  label="Cep numarası"
-                  value={phone}
-                  onChange={setPhone}
-                  type="tel"
-                  autoComplete="tel"
-                  placeholder="05XX XXX XX XX"
-                  error={
-                    error === "invalid_phone"
-                      ? errorText.invalid_phone
-                      : undefined
-                  }
-                />
-                {phone !== verifiedPhone && (
-                  <p className="mb-5 text-muted">
-                    Numaranızı doğrulamak için SMS ile 6 haneli kod
-                    göndereceğiz.
-                  </p>
-                )}
-                {error &&
-                  error !== "invalid_name" &&
-                  error !== "invalid_phone" && (
-                    <ErrorNote>{errorText[error]}</ErrorNote>
+                <h3 className="mt-6 mb-3 text-lg font-semibold">
+                  {formatDay(date)}
+                </h3>
+                <div aria-live="polite" className="min-h-80">
+                  {!currentSlots && (
+                    <p className="late text-muted">Boş saatlere bakılıyor…</p>
                   )}
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className={`mt-2 ${primaryButton}`}
-                >
-                  {phone === verifiedPhone
-                    ? sending
-                      ? "Randevu alınıyor…"
-                      : "Randevuyu al"
-                    : sending
-                      ? "Gönderiliyor…"
-                      : "Kod gönder"}
-                </button>
-                <PrivacyNote salonName={salon.name} />
-              </form>
-            </Scene>
-          )}
+                  {currentSlots?.times === null && (
+                    <>
+                      <p>
+                        Saatler yüklenemedi. İnternet bağlantınızı kontrol edin.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setAttempt((n) => n + 1)}
+                        className="mt-3 min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-accent"
+                      >
+                        Yeniden dene
+                      </button>
+                    </>
+                  )}
+                  {currentSlots?.times?.length === 0 && (
+                    <>
+                      <p>Bu günde boş saat yok. Başka bir gün seçin.</p>
+                      {nextDay && (
+                        <button
+                          type="button"
+                          onClick={() => setDate(nextDay)}
+                          className="mt-3 min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft"
+                        >
+                          {formatDay(nextDay)} gününe bak
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {currentSlots?.times &&
+                    partsOfDay(currentSlots.times).map(({ name, times }) => (
+                      <section key={name} className="arrive mb-6">
+                        <h4 className="mb-2 text-muted">{name}</h4>
+                        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                          {times.map((time) => (
+                            <li key={time}>
+                              <button
+                                type="button"
+                                onClick={() => chooseTime(time)}
+                                className="min-h-13 w-full rounded-xl bg-surface text-lg font-semibold ring-1 ring-edge hover:ring-2 hover:ring-accent active:bg-accent-soft"
+                              >
+                                {formatClock(time)}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ))}
+                </div>
+              </Scene>
+            )}
 
-          {step === "code" && (
-            <Scene>
-              {heading("Numaranızı doğrulayın")}
-              <CodeForm
-                code={code}
-                onCode={setCode}
-                wrong={error === "wrong"}
-                problem={error && errorText[error]}
-                pending={sending}
-                submitLabel="Randevuyu al"
-                onSubmit={send}
-                onNewCode={() => send()}
-                onChangePhone={() => goTo("details")}
-              >
-                <strong className="whitespace-nowrap">
-                  {formatPhone(normalizePhone(phone) ?? phone)}
-                </strong>{" "}
-                numarasına SMS ile gelen 6 haneli kodu yazın.
-              </CodeForm>
-            </Scene>
-          )}
-        </>
-      )}
-    </>
+            {step === "details" && (
+              <Scene>
+                <form onSubmit={send} noValidate>
+                  {heading("Bilgilerinizi yazın")}
+                  <Field
+                    label="Ad soyad"
+                    value={name}
+                    onChange={setName}
+                    autoComplete="name"
+                    error={
+                      error === "invalid_name"
+                        ? errorText.invalid_name
+                        : undefined
+                    }
+                  />
+                  <Field
+                    label="Cep numarası"
+                    value={phone}
+                    onChange={setPhone}
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="05XX XXX XX XX"
+                    error={
+                      error === "invalid_phone"
+                        ? errorText.invalid_phone
+                        : undefined
+                    }
+                  />
+                  {phone !== verifiedPhone && (
+                    <p className="mb-5 text-muted">
+                      Numaranızı doğrulamak için SMS ile 6 haneli kod
+                      göndereceğiz.
+                    </p>
+                  )}
+                  {error &&
+                    error !== "invalid_name" &&
+                    error !== "invalid_phone" && (
+                      <ErrorNote>{errorText[error]}</ErrorNote>
+                    )}
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className={`mt-2 ${primaryButton}`}
+                  >
+                    {phone === verifiedPhone
+                      ? sending
+                        ? "Randevu alınıyor…"
+                        : "Randevuyu al"
+                      : sending
+                        ? "Gönderiliyor…"
+                        : "Kod gönder"}
+                  </button>
+                  <PrivacyNote salonName={salon.name} />
+                </form>
+              </Scene>
+            )}
+
+            {step === "code" && (
+              <Scene>
+                {heading("Numaranızı doğrulayın")}
+                <CodeForm
+                  code={code}
+                  onCode={setCode}
+                  wrong={error === "wrong"}
+                  problem={error && errorText[error]}
+                  pending={sending}
+                  submitLabel="Randevuyu al"
+                  onSubmit={send}
+                  onNewCode={() => send()}
+                  onChangePhone={() => goTo("details")}
+                >
+                  <strong className="whitespace-nowrap">
+                    {formatPhone(normalizePhone(phone) ?? phone)}
+                  </strong>{" "}
+                  numarasına SMS ile gelen 6 haneli kodu yazın.
+                </CodeForm>
+              </Scene>
+            )}
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
