@@ -14,7 +14,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: **Bir salon başka salonun verisini okuyamıyor**; `panel` ve `yonetim` salon adresi olamıyor.
 - [x] **Görev 3.** Randevu tablosu: kapatılan saatleri de kapsayan çakışma engeli, fiyat ve süre kopyası, iptal ve gelmedi durumları; müşteri telefonu için ayrı, sıkı RLS'li tablo
   - Bitti: **Aynı anda gelen iki randevudan yalnızca biri kabul ediliyor**; randevu ile saat kapatma çakışamıyor; iptal saati boşaltıyor; çalışan başkasının müşterisinin telefonunu doğrudan sorguyla da okuyamıyor.
-- [ ] **Görev 4.** Boş saat hesabı: 30 dakikalık aralık, süre, hizmeti yapan çalışanlar, çalışma saati, mola, izin, 30 gün sınırı, İstanbul saati
+- [x] **Görev 4.** Boş saat hesabı: 30 dakikalık aralık, süre, hizmeti yapan çalışanlar, çalışma saati, mola, izin, 30 gün sınırı, İstanbul saati
   - Bitti: Sınır durumlarının testleri geçiyor.
 - [ ] **Görev 5.** Sunucuda randevu oluşturma, "fark etmez" ataması, abonelik kontrolü ve numara başına 2 aktif randevu sınırı
   - Bitti: Dolu saat, aboneliği kapalı salon ve 3. aktif randevu reddediliyor; müşteri bilgisi dışarı dönmüyor.
