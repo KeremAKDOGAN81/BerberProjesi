@@ -2,6 +2,8 @@
 
 Berberler ve kuaförler için çok salonlu randevu sistemi. Her salonun kendi sayfası olur; müşteri üye olmadan, uygulama indirmeden telefonundan randevu alır.
 
+> Deneme adresi: https://berber-projesi.vercel.app
+>
 > İlk sürümün bütün özellikleri çalışıyor. Gerçek müşteriye açılmadan önce SMS sağlayıcısı bağlanacak ve KVKK metni uzmana onaylatılacak.
 
 | Salon sayfası | Gün ve saat | Onay |

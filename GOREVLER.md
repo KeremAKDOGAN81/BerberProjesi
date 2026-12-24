@@ -53,7 +53,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
 
 - [x] **Görev 18.** `/` tanıtım sayfası, KVKK metni taslağı ve metnin randevu formunda gösterilmesi
   - Bitti: Taslak uzman kontrolüne hazır; formda metne ulaşılıyor.
-- [ ] **Görev 19.** Güvenlik kontrolü, tüm testler, GitHub ve Vercel
+- [x] **Görev 19.** Güvenlik kontrolü, tüm testler, GitHub ve Vercel
   - Bitti: Deneme adresi çalışıyor; sahte SMS kodları ekranda ya da API yanıtında görünmüyor.
 
 ## Notlar
