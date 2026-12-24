@@ -46,7 +46,7 @@ async function SalonContent({ slug }: { slug: string }) {
   if (page.status === "closed") {
     return (
       <Stage aside={<Sign title={page.name} morphName="salon-name" />}>
-        <p className="mt-4 text-lg lg:text-2xl">
+        <p className="text-lg lg:text-2xl">
           Bu salon şu anda internetten randevu almıyor. Randevu için salonla
           iletişime geçin.
         </p>

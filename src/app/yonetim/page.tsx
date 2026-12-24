@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { signOut } from "@/app/panel/actions";
 import { Section } from "@/components/section";
-import { secondaryButton } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { Loading, Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
@@ -39,12 +37,12 @@ async function Content() {
       <Link
         href="/yonetim/yeni"
         transitionTypes={["forward"]}
-        className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong lg:absolute lg:-top-1 lg:right-0 lg:mt-0"
+        className="hidden min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong lg:absolute lg:-top-1 lg:right-0 lg:flex"
       >
-        <Icon name="plus" className="hidden size-5 lg:block" />
+        <Icon name="plus" className="size-5" />
         Salon ekle
       </Link>
-      <dl className="mt-8 hidden grid-cols-3 gap-5 lg:grid">
+      <dl className="mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
         <Count label="Toplam" value={salons.length} isMain />
         <Count label="Randevu alan" value={active.length} />
         <Count label="Kapalı" value={closed.length} />
@@ -54,11 +52,6 @@ async function Content() {
       )}
       <SalonList title="Aboneliği açık" salons={active} />
       <SalonList title="Aboneliği kapalı" salons={closed} />
-      <form action={signOut} className="mt-10 lg:hidden">
-        <button type="submit" className={secondaryButton}>
-          Çıkış yap
-        </button>
-      </form>
     </>
   );
 }
@@ -122,10 +115,10 @@ function Count({
 }) {
   return (
     <div
-      className={`rounded-3xl p-6 ${isMain ? "bg-accent text-white" : "bg-surface ring-1 ring-line"}`}
+      className={`rounded-3xl p-4 lg:p-6 ${isMain ? "col-span-2 bg-accent text-white lg:col-span-1" : "bg-surface ring-1 ring-line"}`}
     >
       <dt className={isMain ? "" : "text-muted"}>{label}</dt>
-      <dd className="mt-1 font-display text-4xl leading-tight">
+      <dd className="mt-1 font-display text-2xl leading-tight lg:text-4xl">
         {value} salon
       </dd>
     </div>

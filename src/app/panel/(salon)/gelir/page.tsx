@@ -7,7 +7,6 @@ import { addMonths, isMonth, loadIncome, type IncomeLine } from "@/lib/income";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
-import { PanelTabs } from "../panel-tabs";
 import { PeriodNav } from "../period-nav";
 import { IncomeFilters } from "./income-filters";
 
@@ -16,7 +15,6 @@ type Props = PageProps<"/panel/gelir">;
 export default function IncomePage({ searchParams }: Props) {
   return (
     <Scene>
-      <PanelTabs current="/panel/gelir" />
       <Sign title="Randevu geliri">
         <p className="mt-2 max-w-prose text-muted">
           Bu tutar kesin geliri belirtmez; yalnızca randevuyla gelen
@@ -60,7 +58,7 @@ async function Content({ searchParams }: Pick<Props, "searchParams">) {
 
   return (
     <>
-      <div className="lg:mt-10 lg:flex lg:flex-wrap lg:items-end lg:justify-between lg:gap-x-8 lg:gap-y-5">
+      <div className="mt-6 lg:mt-10 lg:flex lg:flex-wrap lg:items-end lg:justify-between lg:gap-x-8 lg:gap-y-5">
         <PeriodNav
           title={formatMonth(month)}
           detail={month === thisMonth ? "Bu ay" : undefined}
@@ -81,13 +79,13 @@ async function Content({ searchParams }: Pick<Props, "searchParams">) {
       <Scene key={`${month} ${serviceId} ${staffId}`} className="lg:mt-8">
         <section
           aria-label="Toplam"
-          className="rounded-[28px] bg-accent-soft px-5 py-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:rounded-none lg:bg-transparent lg:p-0"
+          className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5"
         >
-          <div className="lg:col-span-2 lg:rounded-3xl lg:bg-accent lg:p-8 lg:text-white">
-            <p className="font-display text-4xl leading-none lg:text-7xl">
+          <div className="rounded-3xl bg-accent p-6 text-white lg:col-span-2 lg:p-8">
+            <p className="font-display text-5xl leading-none lg:text-7xl">
               {formatMoney(report.total)}
             </p>
-            <p className="mt-2 text-lg text-muted lg:mt-4 lg:text-xl lg:text-white">
+            <p className="mt-3 text-lg lg:mt-4 lg:text-xl">
               {report.visits > 0
                 ? `${report.visits} randevudan`
                 : "Bu seçimde henüz gelen randevu yok."}
@@ -115,11 +113,9 @@ function Lines({ title, lines }: { title: string; lines: IncomeLine[] }) {
   if (lines.length === 0) return null;
   const total = lines.reduce((sum, line) => sum + line.income, 0);
   return (
-    <div className="lg:rounded-3xl lg:bg-surface lg:p-8 lg:ring-1 lg:ring-line lg:nth-2:last:col-span-2">
-      <h3 className="mt-5 border-t border-line pt-4 font-semibold text-accent lg:mt-0 lg:border-0 lg:pt-0 lg:font-display lg:text-2xl lg:text-foreground">
-        {title}
-      </h3>
-      <ul className="mt-2 space-y-3 lg:mt-5 lg:space-y-6">
+    <div className="rounded-3xl bg-surface p-6 ring-1 ring-line lg:p-8 lg:nth-2:last:col-span-2">
+      <h3 className="font-display text-2xl">{title}</h3>
+      <ul className="mt-4 space-y-5 lg:mt-5 lg:space-y-6">
         {lines.map((line) => (
           <li key={line.id}>
             <PriceRow
@@ -135,13 +131,13 @@ function Lines({ title, lines }: { title: string; lines: IncomeLine[] }) {
   );
 }
 
-/** How much of the total one line brings in, on a computer. */
+/** How much of the total one line brings in. */
 function Share({ of }: { of: number }) {
   const percent = Math.round(of * 100);
   return (
     <span
       title={`Toplamın %${percent} kadarı`}
-      className="mt-2 hidden items-center gap-3 lg:flex"
+      className="mt-2 flex items-center gap-3"
     >
       <span className="h-2 flex-1 rounded-r-sm bg-accent-soft">
         <span

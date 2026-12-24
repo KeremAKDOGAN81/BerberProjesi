@@ -31,7 +31,7 @@ export function EmptyDay({
   }
 
   return (
-    <div className="rounded-[28px] border-2 border-dashed border-line px-6 py-8 text-center lg:mb-8 lg:flex lg:flex-wrap lg:items-center lg:gap-x-6 lg:rounded-2xl lg:border-0 lg:bg-accent-soft lg:py-4 lg:text-left">
+    <div className="rounded-[28px] border-2 border-dashed border-line bg-surface px-6 py-8 text-center lg:mb-8 lg:flex lg:flex-wrap lg:items-center lg:gap-x-6 lg:rounded-2xl lg:border-0 lg:bg-accent-soft lg:py-4 lg:text-left">
       <h3 className="font-display text-2xl">
         {isPast ? "Bu gün randevu yoktu" : "Henüz randevu yok"}
       </h3>

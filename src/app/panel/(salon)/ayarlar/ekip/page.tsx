@@ -37,7 +37,7 @@ async function Content() {
         transitionTypes={["forward"]}
         className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong lg:absolute lg:-top-1 lg:right-0 lg:mt-0"
       >
-        <Icon name="plus" className="hidden size-5 lg:block" />
+        <Icon name="plus" className="size-5" />
         Çalışan ekle
       </Link>
       <TeamList
@@ -73,10 +73,8 @@ function TeamList({
               transitionTypes={["forward"]}
               className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-accent-soft lg:px-7 lg:py-5"
             >
-              <span className="hidden lg:block">
-                <Initials name={person.name} />
-              </span>
-              <span className="min-w-0 lg:flex-1">
+              <Initials name={person.name} />
+              <span className="min-w-0 flex-1">
                 <span className="block text-lg font-semibold break-words">
                   {person.name}
                 </span>

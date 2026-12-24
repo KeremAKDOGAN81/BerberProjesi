@@ -398,7 +398,7 @@ export function BookingFlow({
     <h2
       ref={headingRef}
       tabIndex={-1}
-      className="mt-10 mb-4 scroll-mt-6 font-display text-2xl outline-none lg:mt-0 lg:mb-6 lg:scroll-mt-32 lg:text-4xl"
+      className="mb-4 scroll-mt-24 font-display text-2xl outline-none lg:mb-6 lg:scroll-mt-32 lg:text-4xl"
     >
       {text}
     </h2>
@@ -443,10 +443,10 @@ export function BookingFlow({
       {step !== "done" && <Progress step={step} />}
       {step === "done" ? (
         <Scene>
-          <span className="mb-8 hidden size-20 items-center justify-center rounded-full bg-accent text-white lg:flex">
+          <span className="mb-6 flex size-16 items-center justify-center rounded-full bg-accent text-white lg:mb-8 lg:size-20">
             <Icon name="check" className="size-10" />
           </span>
-          <p className="mt-6 text-lg lg:mt-1">
+          <p className="text-lg">
             {salon.name} sizi bekliyor. Bu ekranın görüntüsünü alıp
             saklayabilirsiniz.
           </p>
@@ -543,7 +543,7 @@ export function BookingFlow({
                 onChoose={choosePreferred}
               />
               <OpeningHours hours={salon.hours} className="mt-14 lg:hidden" />
-              <section className="mt-14 lg:rounded-3xl lg:p-8 lg:ring-1 lg:ring-line">
+              <section className="mt-14 rounded-3xl p-6 ring-1 ring-line lg:p-8">
                 <h2 className="font-display text-2xl">Randevunuz var mı?</h2>
                 <p className="mt-2 mb-5 text-lg">
                   Cep numaranızla randevunuzu görebilir, isterseniz iptal
@@ -759,16 +759,19 @@ const stops: { label: string; steps: Step[] }[] = [
   { label: "Bilgiler", steps: ["details", "code"] },
 ];
 
-/** How far the booking is. A computer has room for it. */
+/** How far the booking is. */
 function Progress({ step }: { step: Step }) {
   const current = stops.findIndex((stop) => stop.steps.includes(step));
   return (
-    <ol aria-label="Adımlar" className="mb-12 hidden grid-cols-4 gap-3 lg:grid">
+    <ol
+      aria-label="Adımlar"
+      className="mb-8 grid grid-cols-4 gap-2 lg:mb-12 lg:gap-3"
+    >
       {stops.map(({ label }, index) => (
         <li
           key={label}
           aria-current={index === current ? "step" : undefined}
-          className={`border-t-4 pt-3 font-semibold transition-colors ${
+          className={`border-t-4 pt-2 text-sm font-semibold lg:pt-3 lg:text-base transition-colors ${
             index <= current
               ? "border-accent text-accent"
               : "border-line text-muted"

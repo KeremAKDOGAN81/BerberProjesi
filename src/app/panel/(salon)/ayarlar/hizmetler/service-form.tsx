@@ -68,7 +68,6 @@ export function ServiceForm({ service }: { service?: ServiceSetting }) {
     <div className="desk">
       <form
         noValidate
-        className="mt-8 lg:mt-0"
         onSubmit={(event) => {
           event.preventDefault();
           run(() =>

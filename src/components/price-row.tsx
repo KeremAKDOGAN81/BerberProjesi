@@ -14,9 +14,7 @@ export function PriceRow({
         <span className="block text-xl font-bold break-words">{name}</span>
         <span className="text-muted">{detail}</span>
       </span>
-      <span className="text-xl font-bold whitespace-nowrap">
-        {amount}
-      </span>
+      <span className="text-xl font-bold whitespace-nowrap">{amount}</span>
     </span>
   );
 }

@@ -30,7 +30,7 @@ async function Content() {
         transitionTypes={["forward"]}
         className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong lg:absolute lg:-top-1 lg:right-0 lg:mt-0"
       >
-        <Icon name="plus" className="hidden size-5 lg:block" />
+        <Icon name="plus" className="size-5" />
         Hizmet ekle
       </Link>
       {active.length === 0 ? (

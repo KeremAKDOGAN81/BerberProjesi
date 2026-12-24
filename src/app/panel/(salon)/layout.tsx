@@ -1,47 +1,53 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { signOut } from "@/app/panel/actions";
-import { Icon } from "@/components/icons";
-import { Shell, ShellTitle } from "@/components/shell";
-import { ShellLink, shellItem } from "@/components/shell-link";
+import { AccountMenu } from "@/components/account-menu";
+import { Icon, type IconName } from "@/components/icons";
+import { Shell, ShellHead, ShellTabs, ShellTitle } from "@/components/shell";
+import {
+  drawerItem,
+  ShellLink,
+  shellItem,
+  ShellTab,
+} from "@/components/shell-link";
 import { openPanel } from "@/lib/open-panel";
 import { settingsSections } from "./ayarlar/settings-sections";
 
 export default function SalonPanelLayout({ children }: LayoutProps<"/panel">) {
   return (
-    <Shell
-      menu={
-        <Suspense>
-          <Menu />
-        </Suspense>
-      }
-    >
+    <Shell menu={<Menu />} head={<Head />} tabs={<Tabs />}>
       {children}
     </Shell>
   );
 }
 
-/** Only shows the way; every page checks for itself who may open it. */
-async function Menu() {
+// These only show the way; every page checks for itself who may open it.
+
+const calendar: { href: string; icon: IconName; within: string[] } = {
+  href: "/panel",
+  icon: "calendar",
+  within: ["/panel/randevu-ekle", "/panel/saat-kapat"],
+};
+
+async function loadViewer() {
   const { session } = await openPanel();
   const member = session?.member;
   if (!member) return null;
   const isOwner = member.role === "owner";
+  return { ...member, isOwner, job: isOwner ? "Salon sahibi" : "Çalışan" };
+}
+
+async function Menu() {
+  const viewer = await loadViewer();
+  if (!viewer) return null;
   return (
     <>
       <ShellTitle
-        title={member.salon.name}
-        who={`${member.name}, ${isOwner ? "salon sahibi" : "çalışan"}`}
+        title={viewer.salon.name}
+        who={`${viewer.name}, ${viewer.job.toLocaleLowerCase("tr")}`}
       />
       <nav aria-label="Menü" className="space-y-1">
-        <ShellLink
-          href="/panel"
-          icon="calendar"
-          within={["/panel/randevu-ekle", "/panel/saat-kapat"]}
-        >
-          Takvim
-        </ShellLink>
-        {isOwner && (
+        <ShellLink {...calendar}>Takvim</ShellLink>
+        {viewer.isOwner && (
           <>
             <ShellLink href="/panel/gelir" icon="income">
               Gelir
@@ -60,17 +66,71 @@ async function Menu() {
         )}
       </nav>
       <div className="mt-auto space-y-1 pt-8">
-        <Link href={`/${member.salon.slug}`} className={shellItem}>
-          <Icon name="shop" />
-          Salon sayfası
-        </Link>
-        <form action={signOut}>
-          <button type="submit" className={shellItem}>
-            <Icon name="exit" />
-            Çıkış yap
-          </button>
-        </form>
+        <AccountLinks slug={viewer.salon.slug} className={shellItem} />
       </div>
+    </>
+  );
+}
+
+async function Head() {
+  const viewer = await loadViewer();
+  if (!viewer) return null;
+  return (
+    <ShellHead
+      title={viewer.salon.name}
+      who={`${viewer.name}, ${viewer.job.toLocaleLowerCase("tr")}`}
+      account={
+        <AccountMenu
+          name={viewer.name}
+          role={`${viewer.job}, ${viewer.salon.name}`}
+        >
+          <AccountLinks slug={viewer.salon.slug} className={drawerItem} />
+        </AccountMenu>
+      }
+    />
+  );
+}
+
+/** Employees have the calendar only, so nothing to switch between. */
+async function Tabs() {
+  const viewer = await loadViewer();
+  if (!viewer?.isOwner) return null;
+  return (
+    <ShellTabs>
+      <ShellTab {...calendar}>Takvim</ShellTab>
+      <ShellTab href="/panel/gelir" icon="income">
+        Gelir
+      </ShellTab>
+      <ShellTab
+        href="/panel/ayarlar"
+        icon="settings"
+        within={["/panel/ayarlar"]}
+      >
+        Ayarlar
+      </ShellTab>
+    </ShellTabs>
+  );
+}
+
+function AccountLinks({
+  slug,
+  className,
+}: {
+  slug: string;
+  className: string;
+}) {
+  return (
+    <>
+      <Link href={`/${slug}`} className={className}>
+        <Icon name="shop" />
+        Salon sayfası
+      </Link>
+      <form action={signOut}>
+        <button type="submit" className={className}>
+          <Icon name="exit" />
+          Çıkış yap
+        </button>
+      </form>
     </>
   );
 }

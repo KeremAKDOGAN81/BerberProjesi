@@ -57,7 +57,7 @@ export function BookingDemo() {
   }
 
   return (
-    <div className="flex min-h-120 flex-col">
+    <div className="flex min-h-108 lg:min-h-120 flex-col">
       <h3
         ref={headingRef}
         tabIndex={-1}

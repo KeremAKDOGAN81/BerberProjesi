@@ -16,13 +16,7 @@ type FieldProps = Omit<
 };
 
 // Ids are generated because a page kept in the background may hold the same form.
-export function Field({
-  label,
-  value,
-  onChange,
-  error,
-  ...input
-}: FieldProps) {
+export function Field({ label, value, onChange, error, ...input }: FieldProps) {
   const id = useId();
   return (
     <div className="mb-5">
@@ -35,7 +29,7 @@ export function Field({
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={!!error}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="min-h-14 w-full rounded-xl bg-surface px-4 text-lg ring-1 ring-edge placeholder:text-muted aria-invalid:ring-2 aria-invalid:ring-danger"
+        className="min-h-14 w-full rounded-xl bg-surface px-4 text-lg ring-1 ring-edge placeholder:text-muted [&:is([type=date],[type=time])]:px-3 aria-invalid:ring-2 aria-invalid:ring-danger"
         {...input}
       />
       {error && (

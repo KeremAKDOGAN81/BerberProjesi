@@ -3,7 +3,7 @@ import { formatClock } from "@/lib/format";
 
 type Card = { title: string; value: string; detail?: string };
 
-/** The day in three cards, on a computer. */
+/** The day in three cards. */
 export function DaySummary({
   entries,
   isToday,
@@ -20,16 +20,20 @@ export function DaySummary({
     ? todayCards(booked, now)
     : dayCards(booked);
   return (
-    <dl className="mt-8 hidden grid-cols-3 gap-5 lg:grid">
+    <dl className="mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
       {[count, ...times].map(({ title, value, detail }, index) => (
         <div
           key={title}
-          className={`rounded-3xl p-6 ${
-            index === 0 ? "bg-accent text-white" : "bg-surface ring-1 ring-line"
+          className={`rounded-3xl p-4 lg:p-6 ${
+            index === 0
+              ? "col-span-2 flex flex-wrap items-baseline justify-between gap-x-4 bg-accent px-5 text-white lg:col-span-1 lg:block"
+              : "bg-surface ring-1 ring-line"
           }`}
         >
-          <dt className={index === 0 ? "" : "text-muted"}>{title}</dt>
-          <dd className="mt-1 font-display text-3xl leading-tight break-words">
+          <dt className={index === 0 ? "sr-only lg:not-sr-only" : "text-muted"}>
+            {title}
+          </dt>
+          <dd className="font-display lg:mt-1 text-2xl leading-tight lg:text-3xl break-words">
             {value}
           </dd>
           {detail && (

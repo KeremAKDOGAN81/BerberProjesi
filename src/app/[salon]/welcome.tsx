@@ -55,7 +55,7 @@ export function Welcome({
         <p className="mt-4 text-lg text-muted lg:mt-6 lg:text-2xl">
           Sıra beklemeyin. Saatinizi seçin, gelin.
         </p>
-        <div className="mt-8 rounded-[28px] bg-accent p-6 text-white lg:mt-12 lg:max-w-md lg:rounded-none lg:p-0">
+        <div className="mt-8 lg:mt-12 lg:max-w-md">
           <div className="min-h-20">
             {times && (
               <Suspense>
@@ -66,7 +66,7 @@ export function Welcome({
           <button
             type="button"
             onClick={onStart}
-            className="mt-8 min-h-14 w-full rounded-full bg-white px-6 text-lg font-bold text-accent hover:bg-accent-soft focus-visible:outline-white"
+            className="mt-5 min-h-14 w-full rounded-full bg-white px-6 text-lg font-bold text-accent hover:bg-accent-soft lg:mt-8"
           >
             Randevu al
           </button>

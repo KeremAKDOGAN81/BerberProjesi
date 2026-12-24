@@ -9,7 +9,7 @@ const onest = Onest({
 });
 
 // Colours the phone's address bar like the page.
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#2b3bff" };
 
 export const metadata: Metadata = {
   title: "Salon Randevu",

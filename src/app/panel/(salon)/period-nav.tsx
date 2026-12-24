@@ -22,7 +22,7 @@ export function PeriodNav({
   return (
     <section
       aria-label={title}
-      className="mt-6 rounded-[28px] bg-accent-soft p-4 lg:mt-0 lg:flex lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-3 lg:rounded-none lg:bg-transparent lg:p-0"
+      className="rounded-[28px] bg-surface p-4 ring-1 ring-line lg:flex lg:flex-wrap lg:items-center lg:gap-x-6 lg:gap-y-3 lg:rounded-none lg:bg-transparent lg:p-0 lg:ring-0"
     >
       <div className="grid grid-cols-[3rem_1fr_3rem] items-center gap-2 lg:flex">
         <Arrow href={previous} label={`Önceki ${unit}`} direction="back" />

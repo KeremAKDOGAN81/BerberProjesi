@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { signOut } from "@/app/panel/actions";
+import { AccountMenu } from "@/components/account-menu";
 import { Icon } from "@/components/icons";
-import { Shell, ShellTitle } from "@/components/shell";
-import { ShellLink, shellItem } from "@/components/shell-link";
+import { Shell, ShellHead, ShellTabs, ShellTitle } from "@/components/shell";
+import {
+  drawerItem,
+  ShellLink,
+  shellItem,
+  ShellTab,
+} from "@/components/shell-link";
 
 export const metadata: Metadata = {
   title: "Site yönetimi",
@@ -23,16 +29,45 @@ export default function AdminLayout({ children }: LayoutProps<"/yonetim">) {
               Salon ekle
             </ShellLink>
           </nav>
-          <form action={signOut} className="mt-auto pt-8">
-            <button type="submit" className={shellItem}>
-              <Icon name="exit" />
-              Çıkış yap
-            </button>
-          </form>
+          <div className="mt-auto pt-8">
+            <SignOut className={shellItem} />
+          </div>
         </>
+      }
+      head={
+        <ShellHead
+          title="Site yönetimi"
+          who="Salon Randevu"
+          account={
+            <AccountMenu name="Site yöneticisi" role="Salon Randevu">
+              <SignOut className={drawerItem} />
+            </AccountMenu>
+          }
+        />
+      }
+      tabs={
+        <ShellTabs>
+          <ShellTab href="/yonetim" icon="shop">
+            Salonlar
+          </ShellTab>
+          <ShellTab href="/yonetim/yeni" icon="plus">
+            Salon ekle
+          </ShellTab>
+        </ShellTabs>
       }
     >
       {children}
     </Shell>
+  );
+}
+
+function SignOut({ className }: { className: string }) {
+  return (
+    <form action={signOut}>
+      <button type="submit" className={className}>
+        <Icon name="exit" />
+        Çıkış yap
+      </button>
+    </form>
   );
 }

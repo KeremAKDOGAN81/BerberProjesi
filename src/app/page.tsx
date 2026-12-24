@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { primaryButton } from "@/components/form";
 import { Scene } from "@/components/motion";
 import { formatPhone } from "@/lib/format";
 import { normalizePhone } from "@/lib/phone";
@@ -47,20 +46,19 @@ export default function Home() {
   const contact = normalizePhone(process.env.CONTACT_PHONE ?? "");
   return (
     <Scene className="flex-1">
-      {/* On a computer the opening is blue from edge to edge. */}
-      <div className="lg:bg-accent lg:text-white">
+      <div className="bg-accent text-white">
         <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 pt-5 lg:px-10 lg:pt-7">
           <p className="font-display text-xl lg:text-2xl">Salon Randevu</p>
           <Link
             href="/panel"
             transitionTypes={["forward"]}
-            className="flex min-h-12 items-center font-semibold text-accent underline-offset-4 hover:underline lg:rounded-full lg:bg-white lg:px-7 lg:hover:bg-accent-soft lg:hover:no-underline lg:focus-visible:outline-white"
+            className="flex min-h-12 items-center rounded-full bg-white px-5 font-semibold text-accent hover:bg-accent-soft focus-visible:outline-white lg:px-7"
           >
             Panele gir
           </Link>
         </header>
 
-        <div className="mx-auto w-full max-w-7xl gap-16 px-5 pt-10 lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-center lg:px-10 lg:pt-14 lg:pb-24">
+        <div className="mx-auto w-full max-w-7xl gap-16 px-5 pt-10 pb-10 lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-center lg:px-10 lg:pt-14 lg:pb-24">
           <div>
             <h1 className="hero-title font-display text-5xl leading-none text-balance sm:text-6xl">
               Elinizde makas varken de randevu alın
@@ -73,14 +71,14 @@ export default function Home() {
             {contact && (
               <a
                 href={`tel:${contact}`}
-                className={`mt-8 flex items-center justify-center sm:w-fit lg:bg-white lg:text-accent lg:hover:bg-accent-soft ${primaryButton}`}
+                className="mt-8 flex min-h-14 items-center justify-center rounded-full bg-white px-6 text-lg font-semibold text-accent hover:bg-accent-soft focus-visible:outline-white sm:w-fit"
               >
                 Bizi arayın: {formatPhone(contact)}
               </a>
             )}
           </div>
-          <section className="mt-14 lg:mt-0 lg:rounded-[28px] lg:bg-surface lg:p-9 lg:text-foreground">
-            <h2 className="mb-6 text-lg text-muted lg:mb-5 lg:text-base">
+          <section className="mt-10 rounded-[28px] bg-surface p-5 text-foreground lg:mt-0 lg:p-9">
+            <h2 className="mb-5 text-muted">
               Müşteriniz böyle randevu alır. Dokunup deneyin:
             </h2>
             <BookingDemo />
@@ -89,19 +87,17 @@ export default function Home() {
       </div>
 
       <main className="mx-auto w-full max-w-7xl px-5 pb-20 lg:px-10">
-        <section className="mt-24 hidden lg:block">
-          <h2 className="font-display text-5xl">
+        <section className="mt-16 lg:mt-24">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl">
             Bütün ekip, bütün gün, tek ekranda
           </h2>
-          <p className="mt-4 max-w-2xl text-xl text-muted">
+          <p className="mt-3 max-w-2xl text-lg text-muted lg:mt-4 lg:text-xl">
             Kim dolu, kim boş, sırada kim var; panelinizdeki takvim gösterir.
             Kapattığınız saatler çizgili görünür.
           </p>
-          <figure className="mt-10 rounded-[28px] bg-canvas p-8">
-            <div className="rounded-3xl bg-surface p-7 ring-1 ring-line">
-              <BoardDemo />
-            </div>
-            <figcaption className="mt-5 text-muted">
+          <figure className="mt-6 rounded-[28px] bg-canvas p-4 lg:mt-10 lg:p-8">
+            <BoardDemo />
+            <figcaption className="mt-4 text-muted lg:mt-5">
               Örnek bir gün. Adlar gerçek değildir.
             </figcaption>
           </figure>

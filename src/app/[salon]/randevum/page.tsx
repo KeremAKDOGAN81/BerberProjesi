@@ -25,7 +25,7 @@ export default function MyAppointmentsPage({
     <Suspense
       fallback={
         <Stage>
-          <p className="late mt-8 text-muted">Yükleniyor…</p>
+          <p className="late text-muted">Yükleniyor…</p>
         </Stage>
       }
     >
@@ -47,7 +47,7 @@ async function Content({ slug }: { slug: string }) {
       aside={
         <>
           <Sign title={name} morphName="salon-name" />
-          <p className="mt-6 hidden max-w-md text-2xl text-muted lg:block">
+          <p className="mt-3 max-w-md text-lg text-muted lg:mt-6 lg:text-2xl">
             Gelemeyecekseniz randevunuzu buradan iptal edin. Saat hemen
             başkasına açılır.
           </p>

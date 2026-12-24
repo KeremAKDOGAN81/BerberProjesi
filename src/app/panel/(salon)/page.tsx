@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { signOut } from "@/app/panel/actions";
+import { secondaryButton } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
@@ -13,7 +15,6 @@ import { DayBoard } from "./day-board";
 import { DayList } from "./day-list";
 import { DaySummary } from "./day-summary";
 import { EmptyDay } from "./empty-day";
-import { LastPanelHead, PanelHead, SignOutButton } from "./panel-head";
 import { PeriodNav } from "./period-nav";
 
 const EVERYONE = "herkes";
@@ -23,8 +24,7 @@ export default function PanelPage({ searchParams }: PageProps<"/panel">) {
     <Suspense
       fallback={
         <Scene>
-          <LastPanelHead />
-          <p className="late mt-8 text-muted">Yükleniyor…</p>
+          <p className="late text-muted">Yükleniyor…</p>
         </Scene>
       }
     >
@@ -53,7 +53,11 @@ async function PanelHome({
         <p className="mt-6 text-lg">
           Hesabınız şu anda bir salona bağlı değil. Salon sahibiyle görüşün.
         </p>
-        <SignOutButton />
+        <form action={signOut} className="mt-8">
+          <button type="submit" className={secondaryButton}>
+            Çıkış yap
+          </button>
+        </form>
       </>
     );
   }
@@ -83,7 +87,6 @@ async function PanelHome({
     person === EVERYONE
       ? schedule.entries
       : schedule.entries.filter((entry) => entry.staffId === person);
-  const count = entries.filter((entry) => entry.kind === "appointment").length;
 
   // "24 Aralık Perşembe"
   const [, dayAndMonth, weekday] = formatDay(date).match(/^(.*) (\S+)$/)!;
@@ -94,14 +97,10 @@ async function PanelHome({
   return (
     <>
       <AutoRefresh />
-      <PanelHead
-        salonName={member.salon.name}
-        who={`${member.name}, ${isOwner ? "salon sahibi" : "çalışan"}`}
-        isOwner={isOwner}
-      />
+      <h1 className="sr-only">Takvim</h1>
 
       {isOwner && !member.salon.subscriptionActive && (
-        <p className="mt-6 rounded-xl px-4 py-3 text-danger ring-1 ring-danger">
+        <p className="mb-5 rounded-xl bg-surface px-4 py-3 text-danger ring-1 ring-danger">
           Aboneliğiniz kapalı, yeni randevu alınmıyor. Kayıtlarınız duruyor.
         </p>
       )}
@@ -140,13 +139,13 @@ async function PanelHome({
               transitionTypes={["forward"]}
               className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-2 text-lg font-semibold text-white hover:bg-accent-strong lg:order-last lg:pr-7 lg:pl-5"
             >
-              <Icon name="plus" className="hidden size-5 lg:block" />
+              <Icon name="plus" className="size-5" />
               Randevu ekle
             </Link>
             <Link
               href={`/panel/saat-kapat?gun=${date}`}
               transitionTypes={["forward"]}
-              className="inline-flex min-h-14 items-center justify-center rounded-full px-2 text-lg font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft lg:bg-surface lg:px-7"
+              className="inline-flex min-h-14 items-center justify-center rounded-full bg-surface px-2 text-lg font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft lg:px-7"
             >
               Saat kapat
             </Link>
@@ -159,17 +158,14 @@ async function PanelHome({
         now={now}
       />
 
-      <div className="lg:mt-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:ring-1 lg:ring-line">
+      <div className="mt-6 lg:mt-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:ring-1 lg:ring-line">
         {/* On an empty day there is nothing to filter or count. */}
         {schedule.entries.length > 0 && (
           <>
-            <h3 className="mt-10 font-display text-2xl lg:hidden">
-              {count === 0 ? "Randevu yok" : `${count} randevu`}
-            </h3>
             {schedule.staff.length > 1 && (
               <nav
                 aria-label="Çalışan"
-                className="mt-3 flex flex-wrap gap-2 lg:mt-0"
+                className="strip -mx-5 flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:p-0"
               >
                 {[{ id: EVERYONE, name: "Herkes" }, ...schedule.staff].map(
                   (s) => (
@@ -177,7 +173,7 @@ async function PanelHome({
                       key={s.id}
                       href={link(date, s.id)}
                       aria-current={s.id === person ? "true" : undefined}
-                      className="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-muted ring-1 ring-line hover:text-accent aria-[current]:bg-accent-soft aria-[current]:text-accent aria-[current]:ring-accent"
+                      className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-surface px-4 font-semibold text-muted ring-1 ring-line hover:text-accent aria-[current]:bg-accent aria-[current]:text-white aria-[current]:ring-accent"
                     >
                       {s.name}
                     </Link>
@@ -189,7 +185,7 @@ async function PanelHome({
         )}
         <Scene
           key={`${date} ${person}`}
-          className="mt-5 min-w-0 lg:mt-6 lg:first:mt-0"
+          className="mt-4 min-w-0 first:mt-0 lg:mt-6"
         >
           {schedule.entries.length === 0 ? (
             <EmptyDay

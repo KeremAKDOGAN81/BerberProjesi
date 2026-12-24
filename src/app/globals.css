@@ -55,25 +55,36 @@ button:not(:disabled) {
   outline-offset: -3px;
 }
 
-/* What stands on the blue side of a page, on a computer. */
+/* What stands on the blue part of a page. */
+.on-blue .text-muted {
+  color: #dfe2ff;
+}
+.on-blue .slip {
+  background: #ffffff;
+  color: var(--color-foreground);
+}
+.on-blue :where(button, a):focus-visible {
+  outline-color: #ffffff;
+}
+.on-blue .slip :where(button, a):focus-visible {
+  outline-color: var(--color-accent);
+}
 @media (width >= 64rem) {
-  .on-blue .text-muted {
-    color: #dfe2ff;
-  }
   .on-blue :where(h1) {
     font-size: 3.5rem;
     line-height: 1.02;
   }
-  .on-blue .slip {
-    background: #ffffff;
-    color: var(--color-foreground);
-  }
-  .on-blue :where(button, a):focus-visible {
-    outline-color: #ffffff;
-  }
-  .on-blue .slip :where(button, a):focus-visible {
-    outline-color: var(--color-accent);
-  }
+}
+
+/* What a button of the panel's head opens: it rises from the bottom. */
+.drawer::backdrop {
+  background: rgb(14 19 48 / 50%);
+}
+.on-blue .drawer .text-muted {
+  color: #565c7c;
+}
+.on-blue .drawer :where(button, a):focus-visible {
+  outline-color: var(--color-accent);
 }
 
 /* A shop's name, as large as its longest word allows. */
@@ -99,14 +110,18 @@ button:not(:disabled) {
 }
 
 /* A form in the panel: its buttons are as wide as they need on a computer. */
+.desk {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border-radius: 28px;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
 @media (width >= 64rem) {
   .desk {
     max-width: 56rem;
     margin-top: 2rem;
     padding: 2.5rem;
-    background: var(--color-surface);
-    border-radius: 28px;
-    box-shadow: 0 0 0 1px var(--color-line);
   }
   .desk :where(button, a).w-full.rounded-full {
     width: fit-content;
@@ -168,6 +183,13 @@ button:not(:disabled) {
     scale: 0.97;
   }
 
+  .drawer[open] {
+    animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .drawer[open]::backdrop {
+    animation: fade 0.25s ease-out;
+  }
+
   .unfold {
     interpolate-size: allow-keywords;
   }
@@ -224,6 +246,25 @@ button:not(:disabled) {
 ::view-transition-new(.slide-back) {
   --from: -3rem;
 }
+/* A phone's head and tabs stay put, above the pages that move. */
+.shell-head {
+  view-transition-name: shell-head;
+}
+.shell-tabs {
+  view-transition-name: shell-tabs;
+}
+::view-transition-group(shell-head),
+::view-transition-group(shell-tabs) {
+  z-index: 1;
+}
+::view-transition-old(shell-head),
+::view-transition-old(shell-tabs) {
+  display: none;
+}
+::view-transition-new(shell-head),
+::view-transition-new(shell-tabs) {
+  animation: none;
+}
 /* The card changes size without stretching its text. */
 ::view-transition-image-pair(.morph-card) {
   overflow: clip;
@@ -238,6 +279,11 @@ button:not(:disabled) {
 @keyframes fade {
   from {
     opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(100%);
   }
 }
 @keyframes light-up {

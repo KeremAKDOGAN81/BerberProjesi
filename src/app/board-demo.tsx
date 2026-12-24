@@ -1,5 +1,6 @@
 import type { ScheduleEntry } from "@/lib/day-schedule";
 import { DayBoard } from "./panel/(salon)/day-board";
+import { DayList } from "./panel/(salon)/day-list";
 
 const date = "2027-01-12";
 const staff = [
@@ -38,15 +39,34 @@ const entries = [
   entry("3", "15:00", "15:30", "Müşteri H", "Saç"),
 ];
 
+/** A phone shows the day in order of time; a part of it is enough here. */
+const morning = entries
+  .filter((e) => e.kind === "appointment" || e.staffId === "1")
+  .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+  .slice(0, 6);
+
 /** The panel's own calendar, filled with a made-up day. */
 export function BoardDemo() {
+  const now = new Date(`${date}T11:20:00+03:00`);
   return (
-    <DayBoard
-      schedule={{ staff, entries }}
-      date={date}
-      hours={{ from: 10 * 60, to: 16 * 60 }}
-      canEdit={false}
-      now={new Date(`${date}T11:20:00+03:00`)}
-    />
+    <>
+      <div className="lg:hidden">
+        <DayList
+          schedule={{ staff, entries: morning }}
+          showStaff
+          canEdit={false}
+          now={now}
+        />
+      </div>
+      <div className="hidden rounded-3xl bg-surface p-7 ring-1 ring-line lg:block">
+        <DayBoard
+          schedule={{ staff, entries }}
+          date={date}
+          hours={{ from: 10 * 60, to: 16 * 60 }}
+          canEdit={false}
+          now={now}
+        />
+      </div>
+    </>
   );
 }

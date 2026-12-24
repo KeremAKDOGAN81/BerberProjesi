@@ -3,14 +3,12 @@ import { Loading, Scene } from "@/components/motion";
 import { Icon } from "@/components/icons";
 import { Sign } from "@/components/sign";
 import { requireOwner } from "@/lib/require-owner";
-import { PanelTabs } from "../panel-tabs";
 import { OwnerSmsSwitch } from "./owner-sms-switch";
 import { settingsSections } from "./settings-sections";
 
 export default function SettingsPage() {
   return (
     <Scene>
-      <PanelTabs current="/panel/ayarlar" />
       <Sign title="Ayarlar" />
       <Loading>
         <Content />
@@ -29,21 +27,23 @@ async function Content() {
   if (error) throw new Error("Could not load settings");
   return (
     <>
-      <ul className="mt-6 divide-y divide-line overflow-clip rounded-[20px] ring-1 ring-line lg:mt-8 lg:grid lg:grid-cols-3 lg:gap-5 lg:divide-y-0 lg:overflow-visible lg:rounded-none lg:ring-0">
+      <ul className="mt-5 grid gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
         {settingsSections.map(({ href, title, detail, icon }) => (
           <li key={href}>
             <Link
               href={href}
               transitionTypes={["forward"]}
-              className="block px-4 py-4 hover:bg-accent-soft lg:h-full lg:rounded-3xl lg:bg-surface lg:p-7 lg:ring-1 lg:ring-line lg:hover:bg-surface lg:hover:ring-2 lg:hover:ring-accent"
+              className="flex h-full items-center gap-4 rounded-3xl bg-surface p-4 ring-1 ring-line hover:ring-2 hover:ring-accent lg:block lg:p-7"
             >
-              <span className="mb-8 hidden size-13 items-center justify-center rounded-2xl bg-accent-soft text-accent lg:flex">
+              <span className="flex size-13 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent lg:mb-8">
                 <Icon name={icon} className="size-7" />
               </span>
-              <span className="block text-lg font-semibold lg:font-display lg:text-2xl">
-                {title}
+              <span>
+                <span className="block text-lg font-semibold lg:font-display lg:text-2xl">
+                  {title}
+                </span>
+                <span className="text-muted">{detail}</span>
               </span>
-              <span className="text-muted">{detail}</span>
             </Link>
           </li>
         ))}

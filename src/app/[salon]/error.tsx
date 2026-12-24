@@ -6,7 +6,7 @@ import { Stage } from "@/components/stage";
 export default function SalonError({ retry }: { retry: () => void }) {
   return (
     <Stage aside={<Sign title="Sayfa açılamadı" />}>
-      <p className="mt-4 text-lg lg:text-2xl">
+      <p className="text-lg lg:text-2xl">
         Salonun bilgilerine şu anda ulaşılamıyor. Biraz sonra yeniden deneyin.
       </p>
       <button
