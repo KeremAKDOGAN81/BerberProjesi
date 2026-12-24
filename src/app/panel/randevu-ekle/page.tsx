@@ -1,5 +1,6 @@
-import { Suspense } from "react";
 import { FreshForm } from "@/components/fresh-form";
+import { Loading, Scene } from "@/components/motion";
+import { Sign } from "@/components/sign";
 import { isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
 import { loadBookingOptions } from "@/lib/owner-schedule";
 import { requireOwner } from "@/lib/require-owner";
@@ -9,12 +10,12 @@ export default function AddAppointmentPage({
   searchParams,
 }: PageProps<"/panel/randevu-ekle">) {
   return (
-    <>
-      <h1 className="text-3xl font-bold tracking-tight">Randevu ekle</h1>
-      <Suspense fallback={<p className="mt-8 text-muted">Yükleniyor…</p>}>
+    <Scene>
+      <Sign title="Randevu ekle" />
+      <Loading>
         <Content searchParams={searchParams} />
-      </Suspense>
-    </>
+      </Loading>
+    </Scene>
   );
 }
 

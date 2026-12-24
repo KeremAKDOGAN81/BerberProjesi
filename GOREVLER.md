@@ -35,7 +35,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Fiyat değişince eski randevular aynı kalıyor.
 - [x] **Görev 12.** Sahip: ekip, çalışanın yaptığı hizmetler, çalışma saati (salon ve çalışana özel), mola ve izin ayarları
   - Bitti: Boş saatler ayarlara uyuyor.
-- [ ] **Görev 13.** Randevu geliri: aylık toplam, hizmet ve çalışan filtresi, uyarı notu
+- [x] **Görev 13.** Randevu geliri: aylık toplam, hizmet ve çalışan filtresi, uyarı notu
   - Bitti: **İptal edilen ve gelinmeyen randevular sayılmıyor.**
 - [ ] **Görev 14.** `/yonetim`: salon ekleme, abonelik açma/kapatma
   - Bitti: Yalnızca site yöneticisi girebiliyor; kapatılan salon yeni randevu almıyor, eski kayıtları duruyor.

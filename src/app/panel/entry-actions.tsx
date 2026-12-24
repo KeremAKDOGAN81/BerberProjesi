@@ -6,7 +6,7 @@ import { submitEntryChange } from "./owner-actions";
 import { ownerErrorText } from "./owner-errors";
 
 const actionButton =
-  "min-h-12 rounded-xl px-4 font-semibold ring-1 ring-line hover:ring-accent disabled:opacity-60";
+  "min-h-12 rounded-xl px-4 font-semibold ring-1 ring-edge hover:ring-accent disabled:opacity-60";
 
 /** The owner's buttons under one calendar entry. */
 export function EntryActions({

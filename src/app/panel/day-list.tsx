@@ -16,13 +16,13 @@ export function DayList({
   now: Date;
 }) {
   if (schedule.entries.length === 0) {
-    return <p className="text-lg">Bu günde randevu yok.</p>;
+    return <p className="text-lg text-muted">Bu kişinin randevusu yok.</p>;
   }
   const staffName = (id: string) =>
     schedule.staff.find((s) => s.id === id)?.name;
 
   return (
-    <ol className="space-y-3">
+    <ol className="sheet">
       {schedule.entries.map((entry) => {
         const isOver = new Date(entry.endsAt) <= now;
         const isNow = !isOver && new Date(entry.startsAt) <= now;
@@ -31,19 +31,26 @@ export function DayList({
           <li
             key={entry.id}
             aria-current={isNow ? "time" : undefined}
-            className={`flex gap-4 rounded-xl px-4 py-3 ${
-              isBlock ? "ring-1 ring-line" : "bg-surface"
-            } ${isNow ? "ring-2 ring-accent" : isBlock ? "" : "ring-1 ring-line"} ${
+            className={`flex ${isBlock ? "hatched" : isNow ? "bg-accent-soft" : ""} ${
               isOver ? "text-muted" : ""
             }`}
           >
-            <p className="w-14 shrink-0">
+            <p className="w-20 shrink-0 py-3 pl-4">
               <span className="block text-lg font-semibold">
                 {formatClock(entry.startsAt)}
               </span>
-              <span className="text-muted">{formatClock(entry.endsAt)}</span>
+              <span className="text-muted">
+                {formatClock(entry.endsAt)}
+              </span>
+              {isNow && (
+                <span className="block font-semibold text-accent">Şimdi</span>
+              )}
             </p>
-            <div className="min-w-0 flex-1">
+            <div
+              className={`min-w-0 flex-1 border-l-2 px-4 py-3 ${
+                isNow ? "border-accent" : "border-accent/30"
+              }`}
+            >
               <p className="text-lg font-semibold break-words">
                 {isBlock ? "Kapalı" : entry.customerName}
               </p>

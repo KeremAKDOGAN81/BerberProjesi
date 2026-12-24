@@ -1,6 +1,7 @@
-import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
 import { FreshForm } from "@/components/fresh-form";
+import { Loading, Scene } from "@/components/motion";
+import { Sign } from "@/components/sign";
 import { loadHoursSettings } from "@/lib/hours-settings";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { requireOwner } from "@/lib/require-owner";
@@ -8,12 +9,12 @@ import { HoursSections } from "../hours-sections";
 
 export default function SalonHoursPage() {
   return (
-    <>
-      <h1 className="text-3xl font-bold tracking-tight">Salonun saatleri</h1>
-      <Suspense fallback={<p className="mt-8 text-muted">Yükleniyor…</p>}>
+    <Scene>
+      <Sign title="Salonun saatleri" />
+      <Loading>
         <Content />
-      </Suspense>
-    </>
+      </Loading>
+    </Scene>
   );
 }
 
@@ -22,12 +23,12 @@ async function Content() {
   const hours = await loadHoursSettings(db, member.salon.id, null);
   return (
     <>
-      <p className="mt-3 text-muted">
+      <p className="mt-6 text-muted">
         Bütün çalışanlar için geçerlidir. Bir çalışanın saati farklıysa onu Ekip
         sayfasından ayarlayın.
       </p>
       <FreshForm>
-        <div className="mt-6 space-y-3">
+        <div className="sheet mt-6">
           <HoursSections
             staffId={null}
             hours={hours}

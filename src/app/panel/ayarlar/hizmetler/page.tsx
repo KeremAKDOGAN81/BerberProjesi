@@ -1,18 +1,19 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
+import { Loading, Scene } from "@/components/motion";
+import { Sign } from "@/components/sign";
 import { formatMoney } from "@/lib/format";
 import { requireOwner } from "@/lib/require-owner";
 import { loadServices, type ServiceSetting } from "@/lib/service-settings";
 
 export default function ServicesPage() {
   return (
-    <>
-      <h1 className="text-3xl font-bold tracking-tight">Hizmetler</h1>
-      <Suspense fallback={<p className="mt-8 text-muted">Yükleniyor…</p>}>
+    <Scene>
+      <Sign title="Hizmetler" />
+      <Loading>
         <Content />
-      </Suspense>
-    </>
+      </Loading>
+    </Scene>
   );
 }
 
@@ -25,7 +26,8 @@ async function Content() {
     <>
       <Link
         href="/panel/ayarlar/hizmetler/yeni"
-        className="mt-6 flex min-h-14 items-center justify-center rounded-xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong"
+        transitionTypes={["forward"]}
+        className="mt-6 flex min-h-14 items-center justify-center rounded-full bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong"
       >
         Hizmet ekle
       </Link>
@@ -50,12 +52,13 @@ async function Content() {
 
 function ServiceList({ services }: { services: ServiceSetting[] }) {
   return (
-    <ul className="mt-6 space-y-3">
+    <ul className="sheet mt-6">
       {services.map((service) => (
         <li key={service.id}>
           <Link
             href={`/panel/ayarlar/hizmetler/${service.id}`}
-            className="flex items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3 ring-1 ring-line hover:ring-accent"
+            transitionTypes={["forward"]}
+            className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-accent-soft"
           >
             <span className="min-w-0">
               <span className="block text-lg font-semibold break-words">

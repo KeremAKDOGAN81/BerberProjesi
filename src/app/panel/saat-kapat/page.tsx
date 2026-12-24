@@ -1,5 +1,6 @@
-import { Suspense } from "react";
 import { FreshForm } from "@/components/fresh-form";
+import { Loading, Scene } from "@/components/motion";
+import { Sign } from "@/components/sign";
 import { isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
 import { loadBookingOptions } from "@/lib/owner-schedule";
 import { requireOwner } from "@/lib/require-owner";
@@ -9,16 +10,16 @@ export default function BlockHoursPage({
   searchParams,
 }: PageProps<"/panel/saat-kapat">) {
   return (
-    <>
-      <h1 className="text-3xl font-bold tracking-tight">Saat kapat</h1>
+    <Scene>
+      <Sign title="Saat kapat" />
       <p className="mt-3 text-lg">
         Kapattığınız saatlere randevu alınamaz. Takvimden yeniden
         açabilirsiniz.
       </p>
-      <Suspense fallback={<p className="mt-8 text-muted">Yükleniyor…</p>}>
+      <Loading>
         <Content searchParams={searchParams} />
-      </Suspense>
-    </>
+      </Loading>
+    </Scene>
   );
 }
 

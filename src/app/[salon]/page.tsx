@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
+import { Sign } from "@/components/sign";
 import { istanbulDate } from "@/lib/istanbul-time";
+import { findNextFreeTimes } from "@/lib/next-free-times";
 import { loadSalonPage } from "@/lib/salon-page";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BookingFlow } from "./booking-flow";
@@ -38,7 +40,7 @@ async function SalonContent({ slug }: { slug: string }) {
   if (page.status === "closed") {
     return (
       <>
-        <h1 className="text-3xl font-bold">{page.name}</h1>
+        <Sign title={page.name} />
         <p className="mt-4 text-lg">
           Bu salon şu anda internetten randevu almıyor. Randevu için salonla
           iletişime geçin.
@@ -47,11 +49,23 @@ async function SalonContent({ slug }: { slug: string }) {
     );
   }
 
+  // Not awaited: the page shows at once and the times follow. They are only an
+  // extra, so the page works without them.
+  const nextTimes = findNextFreeTimes(
+    createAdminClient(),
+    slug,
+    page.salon,
+  ).catch((cause) => {
+    console.error("Could not find the next free times", cause);
+    return {};
+  });
+
   return (
     <BookingFlow
       slug={slug}
       salon={page.salon}
       today={istanbulDate(new Date())}
+      nextTimes={nextTimes}
     />
   );
 }

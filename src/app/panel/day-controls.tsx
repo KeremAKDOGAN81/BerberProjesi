@@ -19,9 +19,11 @@ export function DateJump({ date, person }: { date: string; person?: string }) {
         if (day < "2020-01-01" || day === date) return;
         const query = new URLSearchParams({ gun: day });
         if (person) query.set("kisi", person);
-        router.push(`/panel?${query}`);
+        router.push(`/panel?${query}`, {
+          transitionTypes: [day > date ? "forward" : "back"],
+        });
       }}
-      className="min-h-12 min-w-0 flex-1 rounded-xl bg-surface px-3 text-center font-semibold ring-1 ring-line"
+      className="min-h-12 min-w-40 flex-1 rounded-full bg-white px-5 text-center font-semibold ring-1 ring-line hover:ring-accent"
     />
   );
 }

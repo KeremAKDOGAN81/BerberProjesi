@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Suspense } from "react";
-import { BackLink } from "@/components/back-link";
+import { Loading, Scene } from "@/components/motion";
+import { Sign } from "@/components/sign";
 import { requireOwner } from "@/lib/require-owner";
+import { PanelTabs } from "../panel-tabs";
 
 const sections = [
   {
@@ -23,33 +24,32 @@ const sections = [
 
 export default function SettingsPage() {
   return (
-    <>
-      <h1 className="text-3xl font-bold tracking-tight">Ayarlar</h1>
-      <Suspense fallback={<p className="mt-8 text-muted">Yükleniyor…</p>}>
+    <Scene>
+      <PanelTabs current="/panel/ayarlar" />
+      <Sign title="Ayarlar" />
+      <Loading>
         <Content />
-      </Suspense>
-    </>
+      </Loading>
+    </Scene>
   );
 }
 
 async function Content() {
   await requireOwner();
   return (
-    <>
-      <ul className="mt-8 space-y-3">
-        {sections.map(({ href, title, detail }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              className="block rounded-xl bg-surface px-4 py-3 ring-1 ring-line hover:ring-accent"
-            >
-              <span className="block text-lg font-semibold">{title}</span>
-              <span className="text-muted">{detail}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <BackLink href="/panel">Takvime dön</BackLink>
-    </>
+    <ul className="sheet mt-6">
+      {sections.map(({ href, title, detail }) => (
+        <li key={href}>
+          <Link
+            href={href}
+            transitionTypes={["forward"]}
+            className="block px-4 py-4 hover:bg-accent-soft"
+          >
+            <span className="block text-lg font-semibold">{title}</span>
+            <span className="text-muted">{detail}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

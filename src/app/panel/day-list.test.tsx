@@ -61,14 +61,14 @@ test("shows Istanbul times, the current customer and a callable number", () => {
   expect(second.textContent).toContain("Gelmedi");
 });
 
-test("blocked hours and empty days are named", () => {
+test("blocked hours and an empty list are named", () => {
   show([
     entry({ kind: "block", customerName: null, serviceName: null }),
   ]);
   expect(screen.getByText("Kapalı")).toBeDefined();
   cleanup();
   show([]);
-  expect(screen.getByText("Bu günde randevu yok.")).toBeDefined();
+  expect(screen.getByText("Bu kişinin randevusu yok.")).toBeDefined();
 });
 
 test("employees get no buttons; owners get the ones that fit", () => {

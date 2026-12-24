@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { findNextFreeTimes } from "@/lib/next-free-times";
 import { loadSalonPage } from "@/lib/salon-page";
 import {
   admin,
@@ -47,16 +48,46 @@ test("shows only services someone performs, and no private fields", async () => 
         { id: salon.serviceId, name: "Saç", durationMinutes: 30, price: 300 },
       ],
       staff: [
-        { id: salon.employeeStaffId, name: "Çalışan", serviceIds: [] },
         {
           id: salon.ownerStaffId,
           name: "Sahip",
           serviceIds: [salon.serviceId],
         },
+        { id: salon.employeeStaffId, name: "Çalışan", serviceIds: [] },
       ],
       openWeekdays: [1],
+      hours: [{ weekday: 1, from: "09:00", to: "19:00" }],
     },
   });
+});
+
+test("finds everyone's next free time, skipping closed days and taken hours", async () => {
+  const page = await loadSalonPage(admin, slug);
+  if (page.status !== "open") throw new Error("Salon should be open");
+  const next = () =>
+    findNextFreeTimes(
+      admin,
+      slug,
+      page.salon,
+      new Date("2030-06-01T09:00:00Z"),
+    );
+  const owner = salon.ownerStaffId;
+  // From Saturday to Monday 09:00 in Istanbul.
+  // The employee performs nothing, so has no time to offer.
+  expect(await next()).toEqual({ [owner]: "2030-06-03T06:00:00.000Z" });
+  must(
+    await admin
+      .from("appointments")
+      .insert({
+        salon_id: salon.id,
+        staff_id: salon.ownerStaffId,
+        service_id: salon.serviceId,
+        starts_at: "2030-06-03T06:00:00Z",
+        customer_name: "Ayşe Deneme",
+      })
+      .select("id"),
+  );
+  expect(await next()).toEqual({ [owner]: "2030-06-03T06:30:00.000Z" });
 });
 
 test("unknown and closed salons are told apart", async () => {

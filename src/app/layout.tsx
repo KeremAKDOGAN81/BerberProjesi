@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Onest } from "next/font/google";
 import "./globals.css";
 
 // latin-ext covers Turkish letters such as ğ, ş and İ.
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
+const onest = Onest({
+  variable: "--font-onest",
   subsets: ["latin", "latin-ext"],
 });
+
+// Colours the phone's address bar like the page.
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export const metadata: Metadata = {
   title: "Salon Randevu",
@@ -15,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr" className={`${schibsted.variable} h-full antialiased`}>
+    <html lang="tr" className={`${onest.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );

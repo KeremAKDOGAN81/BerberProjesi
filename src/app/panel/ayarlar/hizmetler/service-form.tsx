@@ -47,7 +47,7 @@ export function ServiceForm({ service }: { service?: ServiceSetting }) {
       setError(undefined);
       try {
         const result = await change();
-        if (result.ok) router.push(LIST);
+        if (result.ok) router.push(LIST, { transitionTypes: ["back"] });
         else setError(result.error);
       } catch {
         setError("failed");

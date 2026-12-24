@@ -23,7 +23,10 @@ export function NewStaffForm() {
         event.preventDefault();
         run(
           () => submitNewStaff({ name, phone }),
-          ({ id }) => router.push(`/panel/ayarlar/ekip/${id}`),
+          ({ id }) =>
+            router.push(`/panel/ayarlar/ekip/${id}`, {
+              transitionTypes: ["forward"],
+            }),
         );
       }}
     >

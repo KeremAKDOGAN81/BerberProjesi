@@ -40,7 +40,7 @@ export function BlockForm({
           from,
           to,
         });
-        if (result.ok) router.push(back);
+        if (result.ok) router.push(back, { transitionTypes: ["back"] });
         else setError(result.error);
       } catch {
         setError("failed");

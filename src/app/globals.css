@@ -1,16 +1,28 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #f2f6f5;
+  --color-background: #ffffff;
   --color-surface: #ffffff;
-  --color-foreground: #12231f;
-  --color-muted: #556762;
-  --color-line: #cbd8d4;
-  --color-accent: #0a6350;
-  --color-accent-strong: #074a3c;
-  --color-accent-soft: #e0efeb;
-  --color-danger: #a8231b;
-  --font-sans: var(--font-schibsted);
+  --color-foreground: #0e1330;
+  --color-muted: #565c7c;
+  --color-line: #dcdff0;
+  /* Outline of things to press or fill in; 3:1 against white. */
+  --color-edge: #858baa;
+  --color-accent: #2b3bff;
+  --color-accent-strong: #1a27c9;
+  --color-accent-soft: #eef0ff;
+  --color-danger: #b3261e;
+  --font-sans: var(--font-onest);
+}
+
+@utility font-display {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+/* Ordinary text inside a title. */
+@utility font-plain {
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 body {
@@ -27,22 +39,181 @@ button:not(:disabled) {
   outline-offset: 2px;
 }
 
-/* Paper slip with a torn lower edge. */
-.slip {
-  --tooth: 12px;
+/* A list whose lines share one card. */
+.sheet {
   background: var(--color-surface);
-  border-radius: 12px 12px 0 0;
-  mask:
-    conic-gradient(
-        from -45deg at bottom,
-        #0000,
-        #000 1deg 89deg,
-        #0000 90deg
-      )
-      bottom / var(--tooth) calc(var(--tooth) / 2) repeat-x,
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2) no-repeat;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--color-line);
+  overflow: clip;
+}
+.sheet > * + * {
+  border-top: 1px solid var(--color-line);
+}
+.sheet :where(a, button, summary):focus-visible {
+  outline-offset: -3px;
 }
 
+/* A row to swipe. A finger needs no scrollbar; a mouse does. */
+.strip {
+  scrollbar-width: thin;
+}
+@media (pointer: coarse) {
+  .strip {
+    scrollbar-width: none;
+  }
+}
+
+/* Hours nobody can book. */
+.hatched {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-accent-soft) 0 8px,
+    var(--color-surface) 8px 16px
+  );
+}
+
+/*
+ * Motion answers what someone did: it shows where a choice went and which way
+ * a page moved. Without a wish for less motion only.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* A new line unrolls on the ticket when a choice is made. */
+  .slip-row + .slip-row {
+    animation: feed 0.35s ease-out;
+  }
+  .arrive {
+    animation: fade 0.25s ease-out;
+  }
+  /* Once someone is picked, the services light up one by one: your turn. */
+  .ready > li {
+    animation: light-up 0.7s ease-out calc(0.4s + var(--row) * 0.09s);
+  }
+  /* Short waits pass without a flash of text. */
+  .late {
+    animation: fade 0.25s ease-out 0.2s backwards;
+  }
+
+  a,
+  button,
+  summary {
+    transition:
+      color 0.15s,
+      background-color 0.15s,
+      border-color 0.15s,
+      box-shadow 0.15s,
+      scale 0.15s;
+  }
+  :is(a, button):is(.rounded-full, .rounded-xl):active:not(:disabled) {
+    scale: 0.97;
+  }
+
+  .unfold {
+    interpolate-size: allow-keywords;
+  }
+  .unfold::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      content-visibility 0.3s allow-discrete;
+  }
+  .unfold[open]::details-content {
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* What is underneath can be used before the movement ends. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(.fade) {
+  animation: fade 0.09s ease-in reverse both;
+}
+::view-transition-new(.fade) {
+  animation: fade 0.22s ease-out 0.08s both;
+}
+::view-transition-old(.slide-forward),
+::view-transition-old(.slide-back) {
+  animation:
+    fade 0.09s ease-in reverse both,
+    slide 0.32s ease-in reverse both;
+}
+::view-transition-new(.slide-forward),
+::view-transition-new(.slide-back) {
+  animation:
+    fade 0.22s ease-out 0.08s both,
+    slide 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-new(.slide-forward),
+::view-transition-old(.slide-back) {
+  --from: 3rem;
+}
+::view-transition-old(.slide-forward),
+::view-transition-new(.slide-back) {
+  --from: -3rem;
+}
+/* The card changes size without stretching its text. */
+::view-transition-image-pair(.morph-card) {
+  overflow: clip;
+  border-radius: 28px;
+}
+::view-transition-old(.morph-card),
+::view-transition-new(.morph-card) {
+  height: 100%;
+  object-fit: none;
+  object-position: top;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes light-up {
+  from,
+  to {
+    box-shadow:
+      -0.75rem 0 transparent,
+      0.75rem 0 transparent;
+  }
+  30% {
+    --light: color-mix(in srgb, var(--color-accent) 16%, white);
+    background-color: var(--light);
+    box-shadow:
+      -0.75rem 0 var(--light),
+      0.75rem 0 var(--light);
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+@keyframes feed {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-0.75rem);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The ticket: what has been chosen so far, and in the end the receipt. */
+.slip {
+  background: var(--color-accent-soft);
+  border-radius: 28px;
+}
 .slip-done {
   background: var(--color-accent);
   color: #ffffff;

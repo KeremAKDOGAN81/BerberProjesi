@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import { FreshForm } from "@/components/fresh-form";
+import { Loading, Scene } from "@/components/motion";
+import { Sign } from "@/components/sign";
 import { requireOwner } from "@/lib/require-owner";
 import { loadServices } from "@/lib/service-settings";
 import { ServiceForm } from "../service-form";
@@ -9,12 +10,12 @@ type Props = PageProps<"/panel/ayarlar/hizmetler/[id]">;
 
 export default function EditServicePage({ params }: Props) {
   return (
-    <>
-      <h1 className="text-3xl font-bold tracking-tight">Hizmeti düzenle</h1>
-      <Suspense fallback={<p className="mt-8 text-muted">Yükleniyor…</p>}>
+    <Scene>
+      <Sign title="Hizmeti düzenle" />
+      <Loading>
         <Content params={params} />
-      </Suspense>
-    </>
+      </Loading>
+    </Scene>
   );
 }
 

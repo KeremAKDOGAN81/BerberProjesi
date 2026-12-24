@@ -57,3 +57,14 @@ export const shortWeekdayNames = [
   "Cmt",
   "Paz",
 ];
+
+const longMonth = new Intl.DateTimeFormat("tr-TR", {
+  timeZone: "UTC",
+  month: "long",
+  year: "numeric",
+});
+
+/** A YYYY-MM month as "Aralık 2026". */
+export function formatMonth(month: string): string {
+  return longMonth.format(new Date(`${month}-01T00:00:00Z`));
+}

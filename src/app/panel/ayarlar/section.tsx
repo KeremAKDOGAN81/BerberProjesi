@@ -11,8 +11,8 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <details className="group rounded-xl bg-surface ring-1 ring-line">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 py-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+    <details className="unfold group">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 hover:bg-accent-soft focus-visible:outline-3 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="block text-lg font-semibold">{title}</span>
           <span className="text-muted">{detail}</span>
@@ -22,7 +22,7 @@ export function Section({
           Kapat
         </span>
       </summary>
-      <div className="border-t border-line px-4 pt-5 pb-4">{children}</div>
+      <div className="px-4 pt-2 pb-4">{children}</div>
     </details>
   );
 }

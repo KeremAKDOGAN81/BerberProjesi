@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { Sign } from "@/components/sign";
 import { signOut } from "@/app/panel/actions";
 import { secondaryButton } from "@/components/form";
 import { loadPanelSession } from "@/lib/panel-session";
@@ -28,7 +29,7 @@ async function AdminHome() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight">Site yönetimi</h1>
+      <Sign title="Site yönetimi" />
       <p className="mt-8 text-lg">Salonlar ve abonelikler burada görünecek.</p>
       <form action={signOut} className="mt-8">
         <button type="submit" className={secondaryButton}>

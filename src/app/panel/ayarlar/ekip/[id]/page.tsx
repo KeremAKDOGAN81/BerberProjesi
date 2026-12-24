@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import { BackLink } from "@/components/back-link";
 import { FreshForm } from "@/components/fresh-form";
+import { Loading, Scene } from "@/components/motion";
+import { Sign } from "@/components/sign";
 import { formatPhone } from "@/lib/format";
 import { loadHoursSettings } from "@/lib/hours-settings";
 import { istanbulDate } from "@/lib/istanbul-time";
@@ -22,9 +23,11 @@ type Props = PageProps<"/panel/ayarlar/ekip/[id]">;
 
 export default function StaffPage({ params }: Props) {
   return (
-    <Suspense fallback={<p className="mt-8 text-muted">Yükleniyor…</p>}>
-      <Content params={params} />
-    </Suspense>
+    <Scene>
+      <Loading>
+        <Content params={params} />
+      </Loading>
+    </Scene>
   );
 }
 
@@ -51,16 +54,14 @@ async function Content({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight break-words">
-        {person.name}
-      </h1>
+      <Sign title={person.name} />
       {!person.isActive && (
-        <p className="mt-3 text-lg">
+        <p className="mt-6 text-lg">
           Ekipten çıkarıldı. Müşteriler göremez, panele giremez.
         </p>
       )}
       <FreshForm>
-        <div className="mt-6 space-y-3">
+        <div className="sheet mt-6 empty:hidden">
           {person.isActive && (
             <>
               <Section

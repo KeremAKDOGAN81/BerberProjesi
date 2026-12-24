@@ -1,9 +1,9 @@
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 
 export const primaryButton =
-  "min-h-14 w-full rounded-xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-60";
+  "min-h-14 w-full rounded-full bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-60";
 export const secondaryButton =
-  "min-h-14 w-full rounded-xl px-6 text-lg font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft disabled:opacity-60";
+  "min-h-14 w-full rounded-full px-6 text-lg font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft disabled:opacity-60";
 
 type FieldProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -35,7 +35,7 @@ export function Field({
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={!!error}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="min-h-14 w-full rounded-xl bg-surface px-4 text-lg ring-1 ring-line placeholder:text-muted aria-invalid:ring-2 aria-invalid:ring-danger"
+        className="min-h-14 w-full rounded-xl bg-surface px-4 text-lg ring-1 ring-edge placeholder:text-muted aria-invalid:ring-2 aria-invalid:ring-danger"
         {...input}
       />
       {error && (
@@ -79,7 +79,7 @@ export function Select({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-14 w-full rounded-xl bg-surface px-4 text-lg ring-1 ring-line"
+        className="min-h-14 w-full rounded-xl bg-surface px-4 text-lg ring-1 ring-edge"
       >
         {children}
       </select>

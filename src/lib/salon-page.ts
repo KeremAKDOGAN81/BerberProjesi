@@ -11,6 +11,8 @@ export type SalonPageData = {
   staff: { id: string; name: string; serviceIds: string[] }[];
   /** Weekdays (1 = Monday) on which at least someone may work. */
   openWeekdays: number[];
+  /** The salon's own opening hours. */
+  hours: { weekday: number; from: string; to: string }[];
 };
 
 type SalonRow = {
@@ -26,12 +28,13 @@ type SalonRow = {
   staff: {
     id: string;
     name: string;
+    role: "owner" | "employee";
     is_active: boolean;
     is_bookable: boolean;
     staff_services: { service_id: string }[];
     staff_hours: { weekday: number; is_off: boolean }[];
   }[];
-  salon_hours: { weekday: number }[];
+  salon_hours: { weekday: number; opens_at: string; closes_at: string }[];
 };
 
 export type SalonPage =
@@ -51,9 +54,9 @@ export async function loadSalonPage(
     .select(
       `name, subscription_active,
        services(id, name, duration_minutes, price, is_active),
-       staff(id, name, is_active, is_bookable,
+       staff(id, name, role, is_active, is_bookable,
          staff_services(service_id), staff_hours(weekday, is_off)),
-       salon_hours(weekday)`,
+       salon_hours(weekday, opens_at, closes_at)`,
     )
     .eq("slug", slug)
     .maybeSingle<SalonRow>();
@@ -63,7 +66,13 @@ export async function loadSalonPage(
 
   const byName = (a: { name: string }, b: { name: string }) =>
     a.name.localeCompare(b.name, "tr");
-  const staff = data.staff.filter((s) => s.is_active && s.is_bookable);
+  // The owner comes first; the page is not told why.
+  const staff = data.staff
+    .filter((s) => s.is_active && s.is_bookable)
+    .sort(
+      (a, b) =>
+        Number(b.role === "owner") - Number(a.role === "owner") || byName(a, b),
+    );
   const offered = new Set(
     staff.flatMap((s) => s.staff_services.map((row) => row.service_id)),
   );
@@ -87,12 +96,20 @@ export async function loadSalonPage(
           durationMinutes: s.duration_minutes,
           price: s.price,
         })),
-      staff: staff.sort(byName).map((s) => ({
+      staff: staff.map((s) => ({
         id: s.id,
         name: s.name,
         serviceIds: s.staff_services.map((row) => row.service_id),
       })),
       openWeekdays: [...openWeekdays].sort(),
+      hours: data.salon_hours
+        .sort((a, b) => a.weekday - b.weekday)
+        .map((h) => ({
+          weekday: h.weekday,
+          from: h.opens_at.slice(0, 5),
+          // Midnight is stored as 24:00.
+          to: h.closes_at.slice(0, 5).replace("24:00", "00:00"),
+        })),
     },
   };
 }

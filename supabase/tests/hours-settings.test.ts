@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 import { addBreak, addTimeOff, loadHoursSettings, removeHoursEntries, saveWeek } from "@/lib/hours-settings";
 import { saveStaffDetails, saveStaffServices, setStaffActive } from "@/lib/team-settings";
 import { admin, must } from "./helpers";
-import { as, free, MONDAY, now, ok, open, owner, salon, TUESDAY, week } from "./settings-salon";
+import { as, free, MONDAY, now, ok, open, owner, salon, TUESDAY, week, setUpSettingsSalon } from "./settings-salon";
+
+setUpSettingsSalon({ everyone: false });
 
 describe("free times follow the settings", () => {
   test("salon hours, including a day that was closed", async () => {

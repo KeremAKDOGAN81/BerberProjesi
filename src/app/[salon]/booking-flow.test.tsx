@@ -5,13 +5,21 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  test,
+  vi,
+  type MockInstance,
+} from "vitest";
 import { bookAppointment } from "./actions";
 import { BookingFlow } from "./booking-flow";
 
 vi.mock("./actions", () => ({ bookAppointment: vi.fn() }));
 const book = vi.mocked(bookAppointment);
 const fetchSlots = vi.fn();
+let problems: MockInstance<typeof console.error>;
 
 const salon = {
   name: "Deneme Berber",
@@ -24,6 +32,7 @@ const salon = {
     { id: "iki", name: "Usta İki", serviceIds: ["sac"] },
   ],
   openWeekdays: [1, 2, 3, 4, 5, 6],
+  hours: [{ weekday: 1, from: "09:00", to: "19:00" }],
 };
 const TEN = "2027-03-01T07:00:00.000Z"; // 10:00 in Istanbul
 
@@ -36,14 +45,22 @@ const slotCalls = () =>
 
 beforeEach(() => {
   window.scrollTo = vi.fn() as never;
+  // Browsers have this and React's transitions use it; jsdom lacks it.
+  vi.stubGlobal("CSS", { escape: (name: string) => name });
   book.mockReset();
   fetchSlots.mockReset();
   fetchSlots.mockImplementation(async () => Response.json({ times: [TEN] }));
   vi.stubGlobal("fetch", fetchSlots);
   // 28 February 2027 is a Sunday, so the salon is closed today.
+  problems = vi.spyOn(console, "error");
   render(<BookingFlow slug="deneme-berber" salon={salon} today="2027-02-28" />);
 });
-afterEach(cleanup);
+afterEach(() => {
+  // React reports mistakes such as repeated keys here.
+  expect(problems).not.toHaveBeenCalled();
+  problems.mockRestore();
+  cleanup();
+});
 
 async function reachDetails() {
   click(/^Saç/);
@@ -104,7 +121,9 @@ test("a slot taken meanwhile sends the customer back to fresh times", async () =
     Response.json({ times: ["2027-03-01T08:00:00.000Z"] }),
   );
   fillAndSubmit();
-  expect((await screen.findByRole("alert")).textContent).toMatch(/az önce doldu/);
+  expect((await screen.findByRole("alert")).textContent).toMatch(
+    /az önce doldu/,
+  );
   fireEvent.click(await screen.findByRole("button", { name: "11:00" }));
   // What they typed is still there.
   expect((screen.getByLabelText("Ad soyad") as HTMLInputElement).value).toBe(
@@ -127,6 +146,9 @@ test("says so when a day is full and when times cannot load", async () => {
   fetchSlots.mockImplementationOnce(async () => Response.json({ times: [] }));
   click(/^Boya/);
   await screen.findByText(/Bu günde boş saat yok/);
+  expect(
+    screen.getByRole("button", { name: "2 Mart Salı gününe bak" }),
+  ).toBeDefined();
   fetchSlots.mockRejectedValueOnce(new Error("offline"));
   click("2 Mart Salı");
   await screen.findByText(/Saatler yüklenemedi/);
@@ -148,4 +170,14 @@ test("back returns to the previous step and keeps what was typed", async () => {
   window.history.go(3);
   const field = await screen.findByLabelText("Ad soyad");
   expect((field as HTMLInputElement).value).toBe("Ayşe");
+});
+
+test("someone picked from the team is kept, with only their services", async () => {
+  click("Usta İki ile randevu al");
+  const heading = screen.getByRole("heading", { name: "Şimdi hizmet seçin" });
+  expect(document.activeElement).toBe(heading);
+  expect(screen.queryByRole("button", { name: /^Boya/ })).toBeNull();
+  click(/^Saç/);
+  await screen.findByRole("button", { name: "10:00" });
+  expect(slotCalls().at(-1)?.get("staff")).toBe("iki");
 });

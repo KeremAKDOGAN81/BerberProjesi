@@ -1,20 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  addTransitionType,
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  ViewTransition,
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { flushSync } from "react-dom";
 import {
   ErrorNote,
   Field,
   primaryButton,
   secondaryButton,
 } from "@/components/form";
+import { Scene, type Direction } from "@/components/motion";
+import { PriceRow } from "@/components/price-row";
+import { Sign } from "@/components/sign";
 import { MAX_DAYS_AHEAD } from "@/lib/availability";
+import { calendarFile } from "@/lib/calendar-file";
 import type { BookingError } from "@/lib/create-appointment";
 import { formatClock, formatDay, formatMoney } from "@/lib/format";
 import { addDays, istanbulDate, isoWeekday } from "@/lib/istanbul-time";
+import type { NextFreeTimes } from "@/lib/next-free-times";
 import type { SalonPageData } from "@/lib/salon-page";
 import { bookAppointment } from "./actions";
+import { OpeningHours, Team, Welcome } from "./welcome";
 
-type Step = "service" | "staff" | "time" | "details" | "done";
+const steps = ["service", "staff", "time", "details", "done"] as const;
+type Step = (typeof steps)[number];
 type Slots = { key: string; times: string[] | null };
 
 // Plain calendar days are handled as UTC midnights.
@@ -41,21 +60,26 @@ const errorText: Record<BookingError | "failed", string> = {
 };
 
 const choiceClass =
-  "flex min-h-16 w-full items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3 text-left ring-1 ring-line hover:ring-accent active:bg-accent-soft";
+  "flex min-h-18 w-full items-center justify-between gap-4 px-5 py-3 text-left hover:bg-accent-soft active:bg-accent-soft";
 
 export function BookingFlow({
   slug,
   salon,
   today,
+  nextTimes,
 }: {
   slug: string;
   salon: SalonPageData;
   today: string;
+  /** May arrive later than the page. */
+  nextTimes?: Promise<NextFreeTimes>;
 }) {
   const [step, setStep] = useState<Step>("service");
   const [serviceId, setServiceId] = useState<string>();
   /** Null means "fark etmez"; undefined means not chosen yet. */
   const [staffId, setStaffId] = useState<string | null>();
+  /** Someone picked from the team before any service. */
+  const [preferredId, setPreferredId] = useState<string>();
   const [date, setDate] = useState(() => firstOpenDay(today, salon));
   const [startsAt, setStartsAt] = useState<string>();
   const [slots, setSlots] = useState<Slots>();
@@ -68,10 +92,12 @@ export function BookingFlow({
   const previousStep = useRef(step);
   /** How many history entries this form has added to the page. */
   const historyDepth = useRef(0);
+  const isBooked = useRef(false);
 
   const service = salon.services.find((s) => s.id === serviceId);
   const staffFor = (id?: string) =>
     salon.staff.filter((s) => id && s.serviceIds.includes(id));
+  const preferred = salon.staff.find((s) => s.id === preferredId);
   const staffName =
     staffId === null
       ? "Fark etmez"
@@ -81,17 +107,24 @@ export function BookingFlow({
   const currentSlots = slots?.key === slotsKey ? slots : undefined;
 
   // Each step replaces the last one, so take keyboard and reader users along.
-  useEffect(() => {
+  // Before paint, so the steps slide between their final positions.
+  useLayoutEffect(() => {
     if (previousStep.current === step) return;
     previousStep.current = step;
     headingRef.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0 });
+    // The first step sits below the welcome.
+    if (step === "service") headingRef.current?.scrollIntoView?.();
+    else window.scrollTo({ top: 0 });
   }, [step]);
 
   useEffect(() => {
     if (step !== "time" || !serviceId || staffId === undefined) return;
     const controller = new AbortController();
-    const query = new URLSearchParams({ salon: slug, service: serviceId, date });
+    const query = new URLSearchParams({
+      salon: slug,
+      service: serviceId,
+      date,
+    });
     if (staffId) query.set("staff", staffId);
     fetch(`/api/slots?${query}`, { signal: controller.signal })
       .then(async (response) => {
@@ -107,6 +140,15 @@ export function BookingFlow({
     return () => controller.abort();
   }, [step, slug, serviceId, staffId, date, slotsKey]);
 
+  // After booking, back leaves the page instead of reopening the form. Going
+  // back any sooner would cut the move to the receipt short.
+  useEffect(() => {
+    if (step !== "done" || historyDepth.current === 0) return;
+    const depth = historyDepth.current;
+    historyDepth.current = 0;
+    window.history.go(-depth);
+  }, [step]);
+
   // A reload starts the form over, so this entry must stand for the first step.
   useEffect(() => {
     window.history.replaceState(
@@ -119,7 +161,7 @@ export function BookingFlow({
   useEffect(() => {
     function onPopState(event: PopStateEvent) {
       historyDepth.current = event.state?.bookingDepth ?? 0;
-      if (step === "done") return;
+      if (isBooked.current) return;
       const wanted: Step = event.state?.bookingStep ?? "service";
       // An entry may point past what is still chosen.
       const reachable =
@@ -135,11 +177,21 @@ export function BookingFlow({
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [step, serviceId, staffId, startsAt]);
+  }, [serviceId, staffId, startsAt]);
+
+  /** The browser animates its own back gesture, so that one skips this. */
+  function showStep(next: Step) {
+    const direction: Direction =
+      steps.indexOf(next) < steps.indexOf(step) ? "back" : "forward";
+    startTransition(() => {
+      addTransitionType(direction);
+      setStep(next);
+    });
+  }
 
   function goTo(next: Step) {
     setError(undefined);
-    setStep(next);
+    showStep(next);
     historyDepth.current += 1;
     window.history.pushState(
       { bookingStep: next, bookingDepth: historyDepth.current },
@@ -147,20 +199,41 @@ export function BookingFlow({
     );
   }
 
-  /** After booking, back leaves the page instead of reopening the form. */
   function finish() {
     setError(undefined);
-    setStep("done");
-    if (historyDepth.current > 0) window.history.go(-historyDepth.current);
+    isBooked.current = true;
+    showStep("done");
   }
 
   function chooseService(id: string) {
     const able = staffFor(id);
     setServiceId(id);
     setStartsAt(undefined);
-    // With a single person there is nothing to choose.
-    setStaffId(able.length === 1 ? able[0].id : undefined);
-    goTo(able.length === 1 ? "time" : "staff");
+    // With a single person, or one already picked, there is nothing to choose.
+    const known =
+      able.find((s) => s.id === preferredId) ??
+      (able.length === 1 ? able[0] : undefined);
+    setStaffId(known?.id);
+    goTo(known ? "time" : "staff");
+  }
+
+  function choosePreferred(id: string, time?: string) {
+    // The services must show who was picked before they are scrolled to.
+    flushSync(() => {
+      setPreferredId(id);
+      if (time) setDate(istanbulDate(new Date(time)));
+    });
+    showServices();
+  }
+
+  function showServices() {
+    headingRef.current?.focus({ preventScroll: true });
+    const calm = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    headingRef.current?.scrollIntoView?.({
+      behavior: calm ? "auto" : "smooth",
+    });
   }
 
   function chooseStaff(id: string | null) {
@@ -207,14 +280,31 @@ export function BookingFlow({
   }
 
   function startOver() {
-    setServiceId(undefined);
-    setStaffId(undefined);
-    setStartsAt(undefined);
+    isBooked.current = false;
+    setPreferredId(undefined);
     setAttempt((n) => n + 1);
     setError(undefined);
-    setStep("service");
+    showStep("service");
   }
 
+  function saveToCalendar() {
+    if (!service || !startsAt) return;
+    const file = calendarFile({
+      title: `${service.name}, ${salon.name}`,
+      startsAt,
+      durationMinutes: service.durationMinutes,
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([file], { type: "text/calendar;charset=utf-8" }),
+    );
+    link.download = "randevu.ics";
+    link.click();
+    // The browser may still be reading it right after the click.
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  }
+
+  const nextDay = nextOpenDay(date, today, salon);
   const canChangeStaff = staffFor(serviceId).length > 1;
   const slip = service && (
     <Slip
@@ -240,6 +330,7 @@ export function BookingFlow({
               {
                 label: "Zaman",
                 value: `${formatDay(istanbulDate(new Date(startsAt)))}, ${formatClock(startsAt)}`,
+                emphasis: true,
                 onChange: () => goTo("time"),
               },
             ]
@@ -252,7 +343,7 @@ export function BookingFlow({
     <h2
       ref={headingRef}
       tabIndex={-1}
-      className="mt-8 mb-4 text-xl font-semibold outline-none"
+      className="mt-10 mb-4 scroll-mt-6 font-display text-2xl outline-none"
     >
       {text}
     </h2>
@@ -260,65 +351,123 @@ export function BookingFlow({
 
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight text-balance">
-        {salon.name}
-      </h1>
+      {step === "service" ? (
+        <Welcome
+          name={salon.name}
+          today={today}
+          times={nextTimes}
+          onStart={showServices}
+        />
+      ) : (
+        <Sign title={salon.name} morphName="salon-name">
+          {step === "done" && (
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="mt-1 text-xl font-semibold text-muted outline-none"
+            >
+              Randevunuz alındı
+            </h2>
+          )}
+        </Sign>
+      )}
+      {step !== "service" && slip}
       {step === "done" ? (
-        <>
-          {heading("Randevunuz alındı")}
-          {slip}
+        <Scene>
           <p className="mt-6 text-lg">
             {salon.name} sizi bekliyor. Bu ekranın görüntüsünü alıp
             saklayabilirsiniz.
           </p>
           <button
             type="button"
+            onClick={saveToCalendar}
+            className={`mt-6 ${primaryButton}`}
+          >
+            Takvime ekle
+          </button>
+          <button
+            type="button"
             onClick={startOver}
-            className={`mt-6 ${secondaryButton}`}
+            className={`mt-3 ${secondaryButton}`}
           >
             Yeni randevu al
           </button>
-        </>
+        </Scene>
       ) : (
         <>
-          {step !== "service" && slip}
-
           {step === "service" && (
-            <section>
-              {heading("Hizmet seçin")}
+            <Scene>
+              {heading(preferred ? "Şimdi hizmet seçin" : "Hizmet seçin")}
               {salon.services.length === 0 && (
                 <p>Bu salon henüz hizmet eklemedi. Daha sonra tekrar bakın.</p>
               )}
-              <ul className="space-y-3">
-                {salon.services.map((s) => (
-                  <li key={s.id}>
-                    <button
-                      type="button"
-                      onClick={() => chooseService(s.id)}
-                      className={choiceClass}
-                    >
-                      <span>
-                        <span className="block text-lg font-semibold">
-                          {s.name}
+              {preferred && (
+                <div
+                  key={`picked ${preferred.id}`}
+                  className="slip arrive mb-2 flex items-center justify-between gap-4 px-6 py-4"
+                >
+                  <p className="min-w-0">
+                    <span className="block text-sm opacity-85">Çalışan</span>
+                    <strong className="block text-xl leading-snug break-words">
+                      {preferred.name}
+                    </strong>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPreferredId(undefined)}
+                    className="-mr-3 min-h-12 shrink-0 px-3 font-semibold text-accent underline-offset-4 hover:underline"
+                  >
+                    Seçimi kaldır
+                  </button>
+                </div>
+              )}
+              <ul
+                key={`services ${preferredId}`}
+                className={preferred && "ready"}
+              >
+                {(preferred
+                  ? salon.services.filter((s) =>
+                      preferred.serviceIds.includes(s.id),
+                    )
+                  : salon.services
+                ).map((s, row) => (
+                  <li key={s.id} style={{ "--row": row } as CSSProperties}>
+                    <SlipMorph isSlip={s.id === serviceId}>
+                      <button
+                        type="button"
+                        onClick={() => chooseService(s.id)}
+                        className={`flex w-full items-center gap-4 border-b-2 py-4 text-left hover:border-accent hover:text-accent active:bg-accent-soft ${
+                          preferred ? "border-accent" : "border-foreground"
+                        }`}
+                      >
+                        <span className="min-w-0 flex-1">
+                          <PriceRow
+                            name={s.name}
+                            detail={`${s.durationMinutes} dakika`}
+                            amount={formatMoney(s.price)}
+                          />
                         </span>
-                        <span className="text-muted">
-                          {s.durationMinutes} dakika
-                        </span>
-                      </span>
-                      <span className="text-lg font-semibold whitespace-nowrap tabular-nums">
-                        {formatMoney(s.price)}
-                      </span>
-                    </button>
+                        {preferred && <Chevron />}
+                      </button>
+                    </SlipMorph>
                   </li>
                 ))}
               </ul>
-            </section>
+              <Team
+                salon={salon}
+                today={today}
+                times={nextTimes}
+                chosenId={preferredId}
+                onChoose={choosePreferred}
+              />
+              <OpeningHours hours={salon.hours} />
+            </Scene>
           )}
 
           {step === "staff" && (
-            <section>
+            <Scene>
               {heading("Çalışan seçin")}
-              <ul className="space-y-3">
+              <ul className="sheet">
                 <li>
                   <button
                     type="button"
@@ -333,6 +482,7 @@ export function BookingFlow({
                         Seçtiğiniz saatte boş olan biri atanır
                       </span>
                     </span>
+                    <Chevron />
                   </button>
                 </li>
                 {staffFor(serviceId).map((s) => (
@@ -343,15 +493,16 @@ export function BookingFlow({
                       className={choiceClass}
                     >
                       <span className="text-lg font-semibold">{s.name}</span>
+                      <Chevron />
                     </button>
                   </li>
                 ))}
               </ul>
-            </section>
+            </Scene>
           )}
 
           {step === "time" && (
-            <section>
+            <Scene>
               {heading("Gün ve saat seçin")}
               {error && <ErrorNote>{errorText[error]}</ErrorNote>}
               <DayPicker
@@ -366,9 +517,9 @@ export function BookingFlow({
               <h3 className="mt-6 mb-3 text-lg font-semibold">
                 {formatDay(date)}
               </h3>
-              <div aria-live="polite">
+              <div aria-live="polite" className="min-h-80">
                 {!currentSlots && (
-                  <p className="text-muted">Boş saatlere bakılıyor…</p>
+                  <p className="late text-muted">Boş saatlere bakılıyor…</p>
                 )}
                 {currentSlots?.times === null && (
                   <>
@@ -378,75 +529,119 @@ export function BookingFlow({
                     <button
                       type="button"
                       onClick={() => setAttempt((n) => n + 1)}
-                      className="mt-3 min-h-12 rounded-xl px-5 font-semibold text-accent ring-1 ring-accent"
+                      className="mt-3 min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-accent"
                     >
                       Yeniden dene
                     </button>
                   </>
                 )}
                 {currentSlots?.times?.length === 0 && (
-                  <p>Bu günde boş saat yok. Başka bir gün seçin.</p>
+                  <>
+                    <p>Bu günde boş saat yok. Başka bir gün seçin.</p>
+                    {nextDay && (
+                      <button
+                        type="button"
+                        onClick={() => setDate(nextDay)}
+                        className="mt-3 min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft"
+                      >
+                        {formatDay(nextDay)} gününe bak
+                      </button>
+                    )}
+                  </>
                 )}
-                {!!currentSlots?.times?.length && (
-                  <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-                    {currentSlots.times.map((time) => (
-                      <li key={time}>
-                        <button
-                          type="button"
-                          onClick={() => chooseTime(time)}
-                          className="min-h-13 w-full rounded-xl bg-surface text-lg font-semibold ring-1 ring-line hover:ring-accent active:bg-accent-soft"
-                        >
-                          {formatClock(time)}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {currentSlots?.times &&
+                  partsOfDay(currentSlots.times).map(({ name, times }) => (
+                    <section key={name} className="arrive mb-6">
+                      <h4 className="mb-2 text-muted">{name}</h4>
+                      <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                        {times.map((time) => (
+                          <li key={time}>
+                            <button
+                              type="button"
+                              onClick={() => chooseTime(time)}
+                              className="min-h-13 w-full rounded-xl bg-surface text-lg font-semibold ring-1 ring-edge hover:ring-2 hover:ring-accent active:bg-accent-soft"
+                            >
+                              {formatClock(time)}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
               </div>
-            </section>
+            </Scene>
           )}
 
           {step === "details" && (
-            <form onSubmit={submit} noValidate>
-              {heading("Bilgilerinizi yazın")}
-              <Field
-                label="Ad soyad"
-                value={name}
-                onChange={setName}
-                autoComplete="name"
-                error={
-                  error === "invalid_name" ? errorText.invalid_name : undefined
-                }
-              />
-              <Field
-                label="Cep numarası"
-                value={phone}
-                onChange={setPhone}
-                type="tel"
-                autoComplete="tel"
-                placeholder="05XX XXX XX XX"
-                error={
-                  error === "invalid_phone"
-                    ? errorText.invalid_phone
-                    : undefined
-                }
-              />
-              {error && error !== "invalid_name" && error !== "invalid_phone" && (
-                <ErrorNote>{errorText[error]}</ErrorNote>
-              )}
-              <button
-                type="submit"
-                disabled={sending}
-                className={`mt-2 ${primaryButton}`}
-              >
-                {sending ? "Randevu alınıyor…" : "Randevuyu al"}
-              </button>
-            </form>
+            <Scene>
+              <form onSubmit={submit} noValidate>
+                {heading("Bilgilerinizi yazın")}
+                <Field
+                  label="Ad soyad"
+                  value={name}
+                  onChange={setName}
+                  autoComplete="name"
+                  error={
+                    error === "invalid_name"
+                      ? errorText.invalid_name
+                      : undefined
+                  }
+                />
+                <Field
+                  label="Cep numarası"
+                  value={phone}
+                  onChange={setPhone}
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="05XX XXX XX XX"
+                  error={
+                    error === "invalid_phone"
+                      ? errorText.invalid_phone
+                      : undefined
+                  }
+                />
+                {error &&
+                  error !== "invalid_name" &&
+                  error !== "invalid_phone" && (
+                    <ErrorNote>{errorText[error]}</ErrorNote>
+                  )}
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className={`mt-2 ${primaryButton}`}
+                >
+                  {sending ? "Randevu alınıyor…" : "Randevuyu al"}
+                </button>
+              </form>
+            </Scene>
           )}
         </>
       )}
     </>
   );
+}
+
+function Chevron() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 10 16"
+      className="h-4 w-2.5 shrink-0 fill-none stroke-accent stroke-2"
+    >
+      <path d="m2 2 6 6-6 6" />
+    </svg>
+  );
+}
+
+/** Splits the free times so a long day is quicker to scan. */
+function partsOfDay(times: string[]) {
+  const part = (time: string) => {
+    const hour = Number(formatClock(time).slice(0, 2));
+    return hour < 12 ? "Sabah" : hour < 17 ? "Öğleden sonra" : "Akşam";
+  };
+  return ["Sabah", "Öğleden sonra", "Akşam"]
+    .map((name) => ({ name, times: times.filter((t) => part(t) === name) }))
+    .filter(({ times }) => times.length > 0);
 }
 
 function firstOpenDay(today: string, salon: SalonPageData): string {
@@ -457,48 +652,87 @@ function firstOpenDay(today: string, salon: SalonPageData): string {
   return today;
 }
 
+function nextOpenDay(date: string, today: string, salon: SalonPageData) {
+  const last = addDays(today, MAX_DAYS_AHEAD);
+  for (let day = addDays(date, 1); day <= last; day = addDays(day, 1)) {
+    if (salon.openWeekdays.includes(isoWeekday(day))) return day;
+  }
+}
+
 type SlipRow = {
   label: string;
   value: string;
   detail?: string;
+  /** What the customer must remember; large on the receipt. */
+  emphasis?: boolean;
   onChange?: () => void;
 };
+
+/** The service that was tapped turns into the slip, and back. */
+function SlipMorph({
+  isSlip = true,
+  children,
+}: {
+  isSlip?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <ViewTransition
+      name={isSlip ? "slip" : undefined}
+      share="morph-card"
+      update="morph-card"
+      enter="fade"
+      exit="fade"
+      default="none"
+    >
+      {children}
+    </ViewTransition>
+  );
+}
 
 /** The appointment slip: fills in as choices are made, ends as the receipt. */
 function Slip({ rows, done }: { rows: SlipRow[]; done: boolean }) {
   return (
-    <dl className={`slip mt-6 px-5 pt-2 pb-6 ${done ? "slip-done" : ""}`}>
-      {rows.map((row) => (
-        <div
-          key={row.label}
-          className="flex items-center justify-between gap-4 border-b border-dashed border-current/25 py-3 last:border-0"
-        >
-          <div>
-            <dt className="text-sm opacity-80">{row.label}</dt>
-            <dd className="text-lg leading-snug font-semibold">
-              {row.value}
-              {row.detail && (
-                <span className="block text-base font-normal opacity-80">
-                  {row.detail}
-                </span>
-              )}
-            </dd>
-          </div>
-          {!done && row.onChange && (
-            <dd>
-              <button
-                type="button"
-                onClick={row.onChange}
-                aria-label={`${row.label} seçimini değiştir`}
-                className="-mr-3 min-h-12 px-3 font-semibold text-accent underline-offset-4 hover:underline"
+    <SlipMorph>
+      <dl className={`slip mt-6 px-6 py-2 ${done ? "slip-done" : ""}`}>
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className="slip-row flex items-center justify-between gap-4 border-b border-current/15 py-3 last:border-0"
+          >
+            <div>
+              <dt className="text-sm opacity-85">{row.label}</dt>
+              <dd
+                className={
+                  done && row.emphasis
+                    ? "font-display text-4xl leading-tight text-balance"
+                    : "text-lg leading-snug font-semibold"
+                }
               >
-                Değiştir
-              </button>
-            </dd>
-          )}
-        </div>
-      ))}
-    </dl>
+                {row.value}
+                {row.detail && (
+                  <span className="block text-base font-normal opacity-85">
+                    {row.detail}
+                  </span>
+                )}
+              </dd>
+            </div>
+            {!done && row.onChange && (
+              <dd>
+                <button
+                  type="button"
+                  onClick={row.onChange}
+                  aria-label={`${row.label} seçimini değiştir`}
+                  className="-mr-3 min-h-12 px-3 font-semibold text-accent underline-offset-4 hover:underline"
+                >
+                  Değiştir
+                </button>
+              </dd>
+            )}
+          </div>
+        ))}
+      </dl>
+    </SlipMorph>
   );
 }
 
@@ -513,11 +747,25 @@ function DayPicker({
   openWeekdays: number[];
   onSelect: (date: string) => void;
 }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  // The day may have been picked elsewhere and lie outside the strip.
+  useEffect(() => {
+    const list = listRef.current;
+    const day = list?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (!list || !day) return;
+    const strip = list.getBoundingClientRect();
+    const box = day.getBoundingClientRect();
+    if (box.left >= strip.left && box.right <= strip.right) return;
+    list.scrollLeft += box.left - strip.left - 20;
+  }, [selected]);
   const days = Array.from({ length: MAX_DAYS_AHEAD + 1 }, (_, i) =>
     addDays(today, i),
   );
   return (
-    <ul className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 py-1">
+    <ul
+      ref={listRef}
+      className="strip -mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 py-1"
+    >
       {days.map((day) => {
         const isOpen = openWeekdays.includes(isoWeekday(day));
         const isSelected = day === selected;
@@ -533,14 +781,14 @@ function DayPicker({
                 isSelected
                   ? "bg-accent text-white"
                   : isOpen
-                    ? "bg-surface ring-1 ring-line hover:ring-accent"
+                    ? "bg-surface ring-1 ring-edge hover:ring-accent"
                     : "text-muted"
               }`}
             >
               <span className="text-sm">
                 {day === today ? "Bugün" : weekdayName(day)}
               </span>
-              <span className="text-xl leading-tight font-semibold tabular-nums">
+              <span className="text-xl leading-tight font-semibold">
                 {Number(day.slice(8))}
               </span>
               <span className="text-sm">

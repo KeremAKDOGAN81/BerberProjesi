@@ -1,10 +1,11 @@
 import { FreshForm } from "@/components/fresh-form";
+import { Sign } from "@/components/sign";
 import { LoginForm } from "./login-form";
 
 export default function LoginPage() {
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight">Panele giriş</h1>
+      <Sign title="Panele giriş" />
       <FreshForm>
         <LoginForm />
       </FreshForm>

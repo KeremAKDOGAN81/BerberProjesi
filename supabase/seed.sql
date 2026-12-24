@@ -1,7 +1,7 @@
 -- Made-up development data. No real salons or people.
 
 insert into public.salons (id, slug, name) values
-  ('a0000000-0000-4000-8000-000000000001', 'deneme-berber', 'Deneme Berber'),
+  ('a0000000-0000-4000-8000-000000000001', 'deneme-berber', 'Akdoğan Berber'),
   ('b0000000-0000-4000-8000-000000000001', 'ornek-kuafor', 'Örnek Kuaför')
 on conflict do nothing;
 
@@ -42,7 +42,7 @@ insert into public.staff_hours (salon_id, staff_id, weekday, is_off, opens_at, c
   ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000012', 6, false, '12:00', '19:00')
 on conflict do nothing;
 
--- Lunch break for the whole of Deneme Berber.
+-- Lunch break for the whole of Akdoğan Berber.
 insert into public.breaks (id, salon_id, weekday, starts_at, ends_at)
 select ('a0000000-0000-4000-8000-00000000003' || d)::uuid,
   'a0000000-0000-4000-8000-000000000001', d, '13:00', '14:00'

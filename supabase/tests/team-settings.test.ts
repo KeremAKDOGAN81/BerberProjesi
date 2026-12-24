@@ -4,7 +4,9 @@ import { loadPanelSession } from "@/lib/panel-session";
 import { loadSalonPage } from "@/lib/salon-page";
 import { addStaff, loadLoginPhone, loadTeam, saveLoginPhone, saveStaffDetails, saveStaffServices, setStaffActive } from "@/lib/team-settings";
 import { admin, must, visitor } from "./helpers";
-import { as, employee, free, MONDAY, newPhone, now, ok, open, otherOwner, owner, refused, salon, TUESDAY, week } from "./settings-salon";
+import { as, employee, free, MONDAY, newPhone, now, ok, open, otherOwner, owner, refused, salon, TUESDAY, week, setUpSettingsSalon } from "./settings-salon";
+
+setUpSettingsSalon({ everyone: true });
 
 test("a new employee is bookable at once and can sign in by phone", async () => {
   const phone = newPhone();
