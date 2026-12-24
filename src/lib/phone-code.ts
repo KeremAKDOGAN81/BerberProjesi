@@ -17,7 +17,7 @@ export type CheckCodeResult =
 
 // Six digits are easy to try out, so the hash needs a key that is not in the
 // database.
-function keyedHash(...parts: string[]): string {
+export function keyedHash(...parts: string[]): string {
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!key) throw new Error("Supabase settings are missing");
   return createHmac("sha256", key).update(JSON.stringify(parts)).digest("hex");

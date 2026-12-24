@@ -24,16 +24,20 @@ import { PriceRow } from "@/components/price-row";
 import { Sign } from "@/components/sign";
 import { MAX_DAYS_AHEAD } from "@/lib/availability";
 import { calendarFile } from "@/lib/calendar-file";
-import type { BookingError } from "@/lib/create-appointment";
-import { formatClock, formatDay, formatMoney } from "@/lib/format";
+import { formatClock, formatDay, formatMoney, formatPhone } from "@/lib/format";
 import { addDays, istanbulDate, isoWeekday } from "@/lib/istanbul-time";
 import type { NextFreeTimes } from "@/lib/next-free-times";
+import { normalizePhone } from "@/lib/phone";
 import type { SalonPageData } from "@/lib/salon-page";
-import { bookAppointment } from "./actions";
+import type { VerifiedBookingResult } from "@/lib/verified-booking";
+import { submitBooking, submitBookingCode } from "./actions";
 import { OpeningHours, Team, Welcome } from "./welcome";
 
-const steps = ["service", "staff", "time", "details", "done"] as const;
+const steps = ["service", "staff", "time", "details", "code", "done"] as const;
 type Step = (typeof steps)[number];
+type BookingProblem =
+  | Exclude<Extract<VerifiedBookingResult, { ok: false }>["error"], "code_sent">
+  | "failed";
 type Slots = { key: string; times: string[] | null };
 
 // Plain calendar days are handled as UTC midnights.
@@ -47,7 +51,7 @@ const dayPart = (options: Intl.DateTimeFormatOptions) => {
 const weekdayName = dayPart({ weekday: "short" });
 const monthName = dayPart({ month: "short" });
 
-const errorText: Record<BookingError | "failed", string> = {
+const errorText: Record<BookingProblem, string> = {
   invalid_name: "Adınızı ve soyadınızı yazın.",
   invalid_phone: "Cep numaranızı 05XX XXX XX XX biçiminde yazın.",
   limit_reached:
@@ -55,6 +59,11 @@ const errorText: Record<BookingError | "failed", string> = {
   slot_taken: "Bu saat az önce doldu. Başka bir saat seçin.",
   salon_closed: "Bu salon şu anda internetten randevu almıyor.",
   invalid_request: "Seçiminiz alınamadı. Sayfayı yenileyip yeniden deneyin.",
+  wait: "Az önce bir kod istendi. Onu yazın ya da 1 dakika sonra yeni kod isteyin.",
+  too_many: "Çok fazla kod istendi. Bir süre sonra yeniden deneyin.",
+  send_failed: "SMS gönderilemedi. 1 dakika sonra yeniden deneyin.",
+  wrong: "Kod yanlış. SMS ile gelen 6 haneli kodu yazın.",
+  expired: "Bu kod artık geçerli değil. Yeni kod isteyin.",
   failed:
     "Randevu alınamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.",
 };
@@ -86,7 +95,11 @@ export function BookingFlow({
   const [attempt, setAttempt] = useState(0);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [error, setError] = useState<BookingError | "failed">();
+  const [code, setCode] = useState("");
+  /** The number a code went to, and the one already verified. */
+  const [codeSentTo, setCodeSentTo] = useState<string>();
+  const [verifiedPhone, setVerifiedPhone] = useState<string>();
+  const [error, setError] = useState<BookingProblem>();
   const [sending, setSending] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(step);
@@ -111,7 +124,8 @@ export function BookingFlow({
   useLayoutEffect(() => {
     if (previousStep.current === step) return;
     previousStep.current = step;
-    headingRef.current?.focus({ preventScroll: true });
+    // The code goes straight into its field.
+    if (step !== "code") headingRef.current?.focus({ preventScroll: true });
     // The first step sits below the welcome.
     if (step === "service") headingRef.current?.scrollIntoView?.();
     else window.scrollTo({ top: 0 });
@@ -171,13 +185,15 @@ export function BookingFlow({
             ? "staff"
             : !startsAt || wanted === "time"
               ? "time"
-              : "details";
+              : wanted === "details" || codeSentTo !== phone
+                ? "details"
+                : "code";
       setError(undefined);
       setStep(reachable);
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [serviceId, staffId, startsAt]);
+  }, [serviceId, staffId, startsAt, codeSentTo, phone]);
 
   /** The browser animates its own back gesture, so that one skips this. */
   function showStep(next: Step) {
@@ -247,31 +263,50 @@ export function BookingFlow({
     goTo("details");
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function send(event?: FormEvent) {
+    event?.preventDefault();
     if (!serviceId || staffId === undefined || !startsAt || sending) return;
+    // The form asks for the code first; the "new code" button has no event.
+    const isCode = step === "code" && event !== undefined;
+    const request = {
+      salonSlug: slug,
+      serviceId,
+      staffId,
+      startsAt,
+      customerName: name,
+      phone,
+    };
     setSending(true);
     setError(undefined);
     try {
-      const result = await bookAppointment({
-        salonSlug: slug,
-        serviceId,
-        staffId,
-        startsAt,
-        customerName: name,
-        phone,
-      });
+      const result = isCode
+        ? await submitBookingCode(request, code)
+        : await submitBooking(request);
       if (result.ok) {
         setStaffId(result.staffId);
         finish();
-      } else if (result.error === "slot_taken") {
+        return;
+      }
+      const { error } = result;
+      if (isCode && !["invalid_phone", "wrong", "expired"].includes(error)) {
+        setVerifiedPhone(phone);
+        setCodeSentTo(undefined);
+      }
+      if (error === "slot_taken") {
         setStartsAt(undefined);
         setAttempt((n) => n + 1);
         goTo("time");
-        setError("slot_taken");
-      } else {
-        setError(result.error);
+        setError(error);
+        return;
       }
+      // "wait" means a code sent a moment ago is still usable.
+      if (!isCode && (error === "code_sent" || error === "wait")) {
+        setVerifiedPhone(undefined);
+        setCodeSentTo(phone);
+        setCode("");
+        if (step !== "code") goTo("code");
+      }
+      if (error !== "code_sent") setError(error);
     } catch {
       setError("failed");
     } finally {
@@ -281,6 +316,8 @@ export function BookingFlow({
 
   function startOver() {
     isBooked.current = false;
+    setCodeSentTo(undefined);
+    setVerifiedPhone(undefined);
     setPreferredId(undefined);
     setAttempt((n) => n + 1);
     setError(undefined);
@@ -325,7 +362,8 @@ export function BookingFlow({
               },
             ]
           : []),
-        ...(startsAt && (step === "details" || step === "done")
+        ...(startsAt &&
+        (step === "details" || step === "code" || step === "done")
           ? [
               {
                 label: "Zaman",
@@ -574,7 +612,7 @@ export function BookingFlow({
 
           {step === "details" && (
             <Scene>
-              <form onSubmit={submit} noValidate>
+              <form onSubmit={send} noValidate>
                 {heading("Bilgilerinizi yazın")}
                 <Field
                   label="Ad soyad"
@@ -600,6 +638,12 @@ export function BookingFlow({
                       : undefined
                   }
                 />
+                {phone !== verifiedPhone && (
+                  <p className="mb-5 text-muted">
+                    Numaranızı doğrulamak için SMS ile 6 haneli kod
+                    göndereceğiz.
+                  </p>
+                )}
                 {error &&
                   error !== "invalid_name" &&
                   error !== "invalid_phone" && (
@@ -610,8 +654,66 @@ export function BookingFlow({
                   disabled={sending}
                   className={`mt-2 ${primaryButton}`}
                 >
-                  {sending ? "Randevu alınıyor…" : "Randevuyu al"}
+                  {phone === verifiedPhone
+                    ? sending
+                      ? "Randevu alınıyor…"
+                      : "Randevuyu al"
+                    : sending
+                      ? "Gönderiliyor…"
+                      : "Kod gönder"}
                 </button>
+              </form>
+            </Scene>
+          )}
+
+          {step === "code" && (
+            <Scene>
+              <form onSubmit={send} noValidate>
+                {heading("Numaranızı doğrulayın")}
+                <p className="mb-6 text-lg">
+                  <strong className="whitespace-nowrap">
+                    {formatPhone(normalizePhone(phone) ?? phone)}
+                  </strong>{" "}
+                  numarasına SMS ile gelen 6 haneli kodu yazın.
+                </p>
+                <Field
+                  label="SMS kodu"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={7}
+                  autoFocus
+                  value={code}
+                  onChange={setCode}
+                  error={error === "wrong" ? errorText.wrong : undefined}
+                />
+                {error && error !== "wrong" && (
+                  <ErrorNote>{errorText[error]}</ErrorNote>
+                )}
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className={primaryButton}
+                >
+                  {sending ? "Bekleyin…" : "Randevuyu al"}
+                </button>
+                <div className="mt-4 grid gap-3">
+                  <button
+                    type="button"
+                    disabled={sending}
+                    onClick={() => send()}
+                    className={secondaryButton}
+                  >
+                    Yeni kod iste
+                  </button>
+                  <button
+                    type="button"
+                    disabled={sending}
+                    onClick={() => goTo("details")}
+                    className={secondaryButton}
+                  >
+                    Numarayı değiştir
+                  </button>
+                </div>
               </form>
             </Scene>
           )}

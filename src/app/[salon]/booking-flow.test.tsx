@@ -13,11 +13,15 @@ import {
   vi,
   type MockInstance,
 } from "vitest";
-import { bookAppointment } from "./actions";
+import { submitBooking, submitBookingCode } from "./actions";
 import { BookingFlow } from "./booking-flow";
 
-vi.mock("./actions", () => ({ bookAppointment: vi.fn() }));
-const book = vi.mocked(bookAppointment);
+vi.mock("./actions", () => ({
+  submitBooking: vi.fn(),
+  submitBookingCode: vi.fn(),
+}));
+const ask = vi.mocked(submitBooking);
+const confirm = vi.mocked(submitBookingCode);
 const fetchSlots = vi.fn();
 let problems: MockInstance<typeof console.error>;
 
@@ -47,7 +51,9 @@ beforeEach(() => {
   window.scrollTo = vi.fn() as never;
   // Browsers have this and React's transitions use it; jsdom lacks it.
   vi.stubGlobal("CSS", { escape: (name: string) => name });
-  book.mockReset();
+  ask.mockReset();
+  ask.mockResolvedValue({ ok: false, error: "code_sent" });
+  confirm.mockReset();
   fetchSlots.mockReset();
   fetchSlots.mockImplementation(async () => Response.json({ times: [TEN] }));
   vi.stubGlobal("fetch", fetchSlots);
@@ -67,30 +73,40 @@ async function reachDetails() {
   click(/Fark etmez/);
   fireEvent.click(await screen.findByRole("button", { name: "10:00" }));
 }
-function fillAndSubmit() {
+function fillAndAskForCode() {
   fireEvent.change(screen.getByLabelText("Ad soyad"), {
     target: { value: "Ayşe Deneme" },
   });
   fireEvent.change(screen.getByLabelText("Cep numarası"), {
     target: { value: "0500 111 22 33" },
   });
+  click("Kod gönder");
+}
+async function typeCode() {
+  fireEvent.change(await screen.findByLabelText("SMS kodu"), {
+    target: { value: "123456" },
+  });
   click("Randevuyu al");
 }
 
 test("books from start to finish and shows who was assigned", async () => {
-  book.mockResolvedValue({ ok: true, startsAt: TEN, staffId: "iki" });
+  confirm.mockResolvedValue({ ok: true, startsAt: TEN, staffId: "iki" });
   await reachDetails();
-  fillAndSubmit();
+  fillAndAskForCode();
+  await typeCode();
 
   await screen.findByRole("heading", { name: "Randevunuz alındı" });
-  expect(book).toHaveBeenCalledExactlyOnceWith({
+  const request = {
     salonSlug: "deneme-berber",
     serviceId: "sac",
     staffId: null,
     startsAt: TEN,
     customerName: "Ayşe Deneme",
     phone: "0500 111 22 33",
-  });
+  };
+  expect(ask).toHaveBeenCalledExactlyOnceWith(request);
+  expect(confirm).toHaveBeenCalledExactlyOnceWith(request, "123456");
+
   expect(screen.getByText("Usta İki")).toBeDefined();
   expect(screen.getByText("30 dakika, 300 TL")).toBeDefined();
   expect(screen.getByText("1 Mart Pazartesi, 10:00")).toBeDefined();
@@ -115,12 +131,13 @@ test("skips the staff step when only one person does the service", async () => {
 });
 
 test("a slot taken meanwhile sends the customer back to fresh times", async () => {
-  book.mockResolvedValue({ ok: false, error: "slot_taken" });
+  confirm.mockResolvedValue({ ok: false, error: "slot_taken" });
   await reachDetails();
   fetchSlots.mockImplementation(async () =>
     Response.json({ times: ["2027-03-01T08:00:00.000Z"] }),
   );
-  fillAndSubmit();
+  fillAndAskForCode();
+  await typeCode();
   expect((await screen.findByRole("alert")).textContent).toMatch(
     /az önce doldu/,
   );
@@ -129,12 +146,16 @@ test("a slot taken meanwhile sends the customer back to fresh times", async () =
   expect((screen.getByLabelText("Ad soyad") as HTMLInputElement).value).toBe(
     "Ayşe Deneme",
   );
+  // The number is verified already, so no second code is needed.
+  ask.mockResolvedValue({ ok: true, startsAt: TEN, staffId: "iki" });
+  click("Randevuyu al");
+  await screen.findByRole("heading", { name: "Randevunuz alındı" });
 });
 
 test("a wrong phone number is explained next to its field", async () => {
-  book.mockResolvedValue({ ok: false, error: "invalid_phone" });
+  ask.mockResolvedValue({ ok: false, error: "invalid_phone" });
   await reachDetails();
-  fillAndSubmit();
+  fillAndAskForCode();
   await waitFor(() =>
     expect(
       screen.getByLabelText("Cep numarası").getAttribute("aria-invalid"),
@@ -180,4 +201,30 @@ test("someone picked from the team is kept, with only their services", async () 
   click(/^Saç/);
   await screen.findByRole("button", { name: "10:00" });
   expect(slotCalls().at(-1)?.get("staff")).toBe("iki");
+});
+
+test("a wrong code can be retried and a new one asked for", async () => {
+  confirm.mockResolvedValue({ ok: false, error: "wrong" });
+  await reachDetails();
+  fillAndAskForCode();
+  await typeCode();
+  await screen.findByText(/Kod yanlış/);
+  ask.mockResolvedValue({ ok: false, error: "wait" });
+  click("Yeni kod iste");
+  await screen.findByText(/1 dakika sonra yeni kod/);
+  expect(ask).toHaveBeenCalledTimes(2);
+  expect(confirm).toHaveBeenCalledTimes(1);
+
+  // A code belongs to one number: after changing it, a new code is needed.
+  click("Numarayı değiştir");
+  fireEvent.change(await screen.findByLabelText("Cep numarası"), {
+    target: { value: "0500 111 22 44" },
+  });
+  const wentBack = new Promise((done) =>
+    window.addEventListener("popstate", done, { once: true }),
+  );
+  window.history.back();
+  await wentBack;
+  screen.getByRole("button", { name: "Kod gönder" });
+  expect(screen.queryByLabelText("SMS kodu")).toBeNull();
 });

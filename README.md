@@ -2,7 +2,7 @@
 
 Berberler ve kuaförler için çok salonlu randevu sistemi. Her salonun kendi sayfası olur; müşteri üye olmadan, uygulama indirmeden telefonundan randevu alır.
 
-> Proje geliştirme aşamasında. Randevu alma, salon paneli ve site yönetimi çalışıyor; SMS doğrulaması yapım aşamasında.
+> Proje geliştirme aşamasında. Randevu alma, salon paneli ve site yönetimi çalışıyor; müşterinin iptali ve bildirimler yapım aşamasında.
 
 | Salon sayfası | Gün ve saat | Onay |
 | --- | --- | --- |
@@ -23,11 +23,11 @@ Görüntülerdeki salon ve kişiler uydurmadır.
 - Sahip için ayarlar: hizmet ve fiyatlar, ekip, çalışma saatleri, mola ve izinler
 - Aylık randevu geliri, hizmete ve çalışana göre
 - Site yöneticisi için salon ekleme, abonelik açma ve kapatma
-- Tek kullanımlık SMS kodu altyapısı (şimdilik gerçek SMS göndermez)
+- Randevu alırken ve panele girerken tek kullanımlık SMS kodu (şimdilik gerçek SMS göndermez)
 
 **Sırada**
 
-- Randevu alırken SMS doğrulaması, müşterinin randevusunu iptal etmesi ve bildirimler
+- Müşterinin randevusunu görmesi ve iptal etmesi, bildirimler
 
 Ayrıntılı ilerleme [GOREVLER.md](GOREVLER.md) dosyasında.
 

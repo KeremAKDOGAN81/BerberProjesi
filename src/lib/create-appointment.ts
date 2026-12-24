@@ -31,7 +31,7 @@ const SLUG = /^[a-z0-9-]{3,50}$/;
 const EXCLUSION_VIOLATION = "23P01";
 const DEADLOCK = "40P01";
 
-const refuse = (error: BookingError): BookingResult => ({ ok: false, error });
+const refuse = (error: BookingError) => ({ ok: false as const, error });
 
 function shuffle<T>(items: T[]): T[] {
   const result = [...items];
@@ -43,14 +43,14 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 /**
- * Books an appointment for a customer. Needs a server-side client.
- * The request comes from the browser, so nothing in it is trusted.
+ * Checks what a customer asks for and finds who could do it. The request
+ * comes from the browser, so nothing in it is trusted.
  */
-export async function createAppointment(
+export async function findOffer(
   db: SupabaseClient,
   request: BookingRequest,
   now = new Date(),
-): Promise<BookingResult> {
+) {
   const { salonSlug, serviceId, staffId, startsAt, customerName, phone } =
     request;
 
@@ -97,20 +97,43 @@ export async function createAppointment(
     now,
   });
   const slot = slots.find((s) => s.startsAt === start.toISOString());
+  if (!slot) return refuse("slot_taken");
+  return {
+    ok: true as const,
+    salonId,
+    staffIds: slot.staffIds,
+    startsAt: slot.startsAt,
+    name,
+    phone: normalizedPhone,
+  };
+}
+
+/**
+ * Books an appointment. Needs a server-side client. The caller must have
+ * verified that the phone number belongs to the customer.
+ */
+export async function createAppointment(
+  db: SupabaseClient,
+  request: BookingRequest,
+  now = new Date(),
+): Promise<BookingResult> {
+  const offer = await findOffer(db, request, now);
+  if (!offer.ok) return offer;
+  const { salonId, startsAt } = offer;
 
   // With "fark etmez", spread the work at random. If someone else takes a
   // staff member in the meantime, try the next one who was free.
-  for (const candidate of shuffle(slot?.staffIds ?? [])) {
+  for (const candidate of shuffle(offer.staffIds)) {
     const { error } = await db.rpc("book_appointment", {
       p_salon_id: salonId,
       p_staff_id: candidate,
-      p_service_id: serviceId,
-      p_starts_at: start.toISOString(),
-      p_customer_name: name,
-      p_phone: normalizedPhone,
+      p_service_id: request.serviceId,
+      p_starts_at: startsAt,
+      p_customer_name: offer.name,
+      p_phone: offer.phone,
     });
     if (!error) {
-      return { ok: true, startsAt: start.toISOString(), staffId: candidate };
+      return { ok: true, startsAt, staffId: candidate };
     }
     if (error.code === EXCLUSION_VIOLATION || error.code === DEADLOCK) continue;
     if (error.message === "salon_closed" || error.message === "limit_reached") {

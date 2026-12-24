@@ -1,17 +1,17 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { sendLoginCode, signIn, type LoginResult } from "@/lib/panel-login";
 import type { SendCodeResult } from "@/lib/phone-code";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
+import { visitorAddress } from "@/lib/visitor-address";
 
 export async function requestLoginCode(phone: string): Promise<SendCodeResult> {
-  // Vercel sets this header itself, so visitors cannot fake their address.
-  const forwarded = (await headers()).get("x-forwarded-for");
-  const requester = forwarded?.split(",")[0].trim() || "unknown";
-  return sendLoginCode(createAdminClient(), { phone, requester });
+  return sendLoginCode(createAdminClient(), {
+    phone,
+    requester: await visitorAddress(),
+  });
 }
 
 export async function submitLoginCode(

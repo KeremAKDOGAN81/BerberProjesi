@@ -42,7 +42,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
 
 ## Aşama 3: SMS, iptal ve bildirim
 
-- [ ] **Görev 15.** Randevu alırken SMS doğrulaması
+- [x] **Görev 15.** Randevu alırken SMS doğrulaması
   - Bitti: Doğrulanmamış numarayla randevu alınamıyor.
 - [ ] **Görev 16.** `/[salon]/randevum`: randevuyu görme ve iptal
   - Bitti: Müşteri yalnızca kendi randevusunu görüp iptal edebiliyor.
