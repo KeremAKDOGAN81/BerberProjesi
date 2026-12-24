@@ -1,136 +1,60 @@
 # Salon Randevu
 
-Berberler ve kuaförler için çok salonlu randevu sistemi. Her salonun kendi sayfası olur; müşteri üye olmadan, uygulama indirmeden randevu alır. Sayfalar hem telefona hem bilgisayara göre düzenlenir.
+**Elinizde makas varken de randevu alın.**
 
-> Deneme adresi: https://berber-projesi.vercel.app
->
-> İlk sürümün bütün özellikleri çalışıyor. Gerçek müşteriye açılmadan önce SMS sağlayıcısı bağlanacak ve KVKK metni uzmana onaylatılacak.
+Salon Randevu, berber ve kuaförler için randevu sayfasıdır. Müşteriniz boş saati telefonundan seçer, randevu takviminize düşer. Uygulama indirmez, üye olmaz.
 
-| Salon sayfası | Gün ve saat | Onay |
+**[Siteyi açın ve örnek randevuyu deneyin](https://berber-projesi.vercel.app)**
+
+| Hizmetini seçer | Boş saati seçer | Randevusu hazır |
 | --- | --- | --- |
-| <img src="docs/screenshots/hizmet.png" alt="Salon sayfasının açılışı" width="260"> | <img src="docs/screenshots/saat.png" alt="Boş saatler" width="260"> | <img src="docs/screenshots/onay.png" alt="Randevu onayı" width="260"> |
+| <img src="docs/screenshots/hizmet.png" alt="Salon sayfasında hizmet seçimi" width="260"> | <img src="docs/screenshots/saat.png" alt="Gün ve boş saat seçimi" width="260"> | <img src="docs/screenshots/onay.png" alt="Randevu onay ekranı" width="260"> |
 
-Görüntülerdeki salon ve kişiler uydurmadır.
+Görüntülerdeki salon ve kişiler örnektir.
 
-## Özellikler
+## Salonunuza ne kazandırır?
 
-**Müşteri**
+- **Aynı saate iki randevu düşmez.** Dolu saat müşteriye hiç gösterilmez. İki kişi aynı anda alırsa biri kabul edilir, öbürü başka saat seçer.
+- **Telefon daha az çalar.** Müşteri randevusunu gece de alır, pazar günü de. Sizin onaylamanız gerekmez.
+- **Gelemeyen kendisi iptal eder.** Saat hemen yeniden boşa çıkar ve başkası alabilir.
+- **Rastgele numarayla randevu alınmaz.** Müşteri, telefonuna gelen SMS kodunu girer. Bir numara salonunuzda aynı anda en fazla iki randevu tutabilir.
+- **Ay sonunda tabloyu görürsünüz.** Randevu gelirinizi aylık olarak, hizmete ve çalışana göre incelersiniz.
 
-- Hizmet, çalışan, gün ve saat seçerek randevu alır; isterse çalışan için "fark etmez" der
-- Numarasını SMS koduyla doğrular, randevusu anında kesinleşir
-- Yaklaşan randevularını görür, saatine kadar iptal eder
+## Müşteriniz için
 
-**Salon sahibi**
+1. Salonunuzun sayfasını açar, hizmeti seçer.
+2. İstediği çalışanı seçer ya da "fark etmez" der.
+3. Boş gün ve saatlerden birine dokunur.
+4. Adını ve numarasını yazar, SMS kodunu girer. Randevusu o anda kesinleşir.
 
-- Günlük takvimi görür (bilgisayarda her çalışana bir sütun); randevu ekler, iptal eder, "gelmedi" işaretler, saat kapatır
-- Hizmet, fiyat, ekip, çalışma saati, mola ve izinleri düzenler
-- Aylık randevu gelirini hizmete ve çalışana göre inceler
-- Yeni randevu ve iptallerde SMS alır; isterse kapatır
+Randevusunu telefonunun takvimine ekleyebilir, saati gelene kadar istediği zaman iptal edebilir.
 
-**Çalışan**
+## Sizin için
 
-- Salonun takvimini görür, hiçbir şeyi değiştiremez
-- Müşteri telefonunu yalnızca kendi randevularında görür
-- Yalnızca kendi randevuları için SMS alır
+- **Günlük takvim:** Kim dolu, kim boş, sırada kim var; bütün ekibi tek ekranda görürsünüz.
+- **Telefonla arayanlar:** Randevuyu takvime kendiniz eklersiniz.
+- **Kapalı saatler:** Öğle arasını, molayı ya da izin gününü kapatırsınız; o saatlere randevu alınamaz.
+- **Kendi ayarlarınız:** Hizmetleri, fiyatları, süreleri, ekibi ve çalışma saatlerini istediğiniz zaman değiştirirsiniz.
+- **SMS ile haber:** Müşteri randevu aldığında ya da iptal ettiğinde size SMS gelir. İsterseniz kapatırsınız.
 
-**Site yöneticisi**
+Panel telefonda da bilgisayarda da rahat kullanılır.
 
-- Salon ekler, aboneliği açıp kapatır
+## Ekibiniz için
 
-SMS şimdilik gerçekten gönderilmez, sunucu kaydına yazılır. Telefon istenen müşteri formlarındaki KVKK aydınlatma metni taslaktır ([uzman notları](docs/kvkk-uzman-notlari.md)). Ayrıntılı ilerleme [GOREVLER.md](GOREVLER.md) dosyasında.
+Her çalışan kendi hesabıyla girer, salonun takvimini görür ve kendi randevuları için SMS alır. Randevuları ve ayarları değiştiremez, randevu gelirini göremez.
 
-## Sayfalar
+## Bilgiler kimde kalır?
 
-| Adres | İçerik |
-| --- | --- |
-| `/` | Salon sahiplerine tanıtım ve denenebilir örnek randevu |
-| `/[salon]` | Salonun sayfası ve randevu alma |
-| `/[salon]/randevum` | Müşterinin randevusunu görmesi ve iptali |
-| `/panel` | Salon sahibi ve çalışan |
-| `/yonetim` | Site yöneticisi |
+- Salonunuzun kayıtlarını başka salonlar göremez.
+- Salonunuzda müşterinin telefonunu yalnızca siz ve o randevuya bakan çalışan görür.
+- Randevu sayfasında yalnızca boş saatler görünür, müşteri adı ya da numarası görünmez.
 
-## Nasıl çalışıyor?
+## Nasıl başlanır?
 
-- **Çakışma:** Randevular ve kapatılan saatler aynı tabloda durur. Bir Postgres exclusion constraint, aynı çalışan için kesişen iki kaydı reddeder; aynı anda gelen isteklerden yalnızca biri kabul edilir.
-- **Yetki:** Tüm tablolarda Row Level Security açıktır. Çalışan, başkasının müşterisinin telefonunu veritabanına doğrudan sorguyla da okuyamaz.
-- **SMS doğrulaması:** Kod sunucuda üretilir, veritabanında yalnızca anahtarlı özeti durur. 5 dakika geçerlidir; deneme ve gönderim sayısı sınırlıdır.
-- **Gizlilik:** Boş saat sorgusu yalnızca saatleri döndürür, müşteri bilgisi içermez.
-- **Zaman:** Randevular UTC saklanır, Europe/Istanbul saatiyle gösterilir.
+1. Salonunuzu sisteme ekleriz ve size giriş veririz.
+2. Hizmetlerinizi, fiyatlarınızı, ekibinizi ve saatlerinizi yazarsınız.
+3. Sayfanızın bağlantısını WhatsApp'ta, Instagram'da ya da dükkânın camında paylaşırsınız.
 
-## Teknolojiler
+---
 
-Next.js (App Router), TypeScript, Tailwind CSS, Supabase (Postgres), Vitest
-
-## Kurulum
-
-Node.js 24 ve bir Supabase projesi gerekir. Testler ve deneme verisi veritabanına yazdığı için gerçek verinin bulunmadığı, yalnızca geliştirmeye ayrılmış bir proje kullanın.
-
-1. Projeyi indirip paketleri kurun:
-
-   ```bash
-   git clone https://github.com/KeremAKDOGAN81/BerberProjesi.git
-   cd BerberProjesi
-   npm install
-   ```
-
-2. Ana dizinde `.env.local` dosyası oluşturun. Bu dosya git'e girmez:
-
-   ```bash
-   NEXT_PUBLIC_SUPABASE_URL=https://PROJE.supabase.co
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-   SUPABASE_SECRET_KEY=sb_secret_...
-   DATABASE_URL="postgresql://..."   # Session pooler adresi
-   ```
-
-3. Tabloları ve deneme verisini yükleyin:
-
-   ```bash
-   npm run db:push -- --include-seed
-   ```
-
-4. Siteyi başlatın ve http://localhost:3000/deneme-berber adresini açın:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Panele girmek için bir numaraya yetki verin, sonra http://localhost:3000/panel adresini açın. Aşağıdaki kimlik, deneme verisindeki salon sahibinindir:
-
-   ```bash
-   npm run login:add -- 05000000011 --staff a0000000-0000-4000-8000-000000000011
-   ```
-
-Geliştirme sırasında SMS gönderilmez; mesajlar sunucunun terminaline yazılır.
-
-## Yayına alma
-
-Vercel'de GitHub deposundan yeni bir proje açın ve şu ortam değişkenlerini girin. `DATABASE_URL` yalnızca bilgisayarınızda gerekir, Vercel'e eklemeyin.
-
-| Değişken | Değer |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` dosyasındakiyle aynı |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `.env.local` dosyasındakiyle aynı |
-| `SUPABASE_SECRET_KEY` | `.env.local` dosyasındakiyle aynı; gizli değer olarak işaretleyin |
-| `SMS_PROVIDER` | `fake` (mesajlar yalnızca Vercel'in sunucu kaydına yazılır) |
-| `CONTACT_PHONE` | İsteğe bağlı; tanıtım sayfasında "Bizi arayın" düğmesini açar |
-
-Sunucu, veritabanına yakın olması için [vercel.json](vercel.json) ile Frankfurt'ta çalışır.
-
-Gerçek müşteriye açmadan önce:
-
-- `src/lib/sms.ts` içine gerçek SMS sağlayıcısını ekleyin. `fake` ile kimseye kod ulaşmaz.
-- KVKK metnini uzmana onaylatın: [uzman notları](docs/kvkk-uzman-notlari.md).
-- Deneme verisi bulunmayan ayrı bir Supabase projesi açın ve orada e-posta ile üye olmayı kapatın.
-- Vercel'in ücretli planına geçin; ücretsiz plan ticari kullanıma kapalıdır.
-
-## Komutlar
-
-| Komut | İşlevi |
-| --- | --- |
-| `npm run dev` | Geliştirme sunucusunu başlatır |
-| `npm test` | Tüm testleri çalıştırır (`.env.local` içindeki veritabanını kullanır) |
-| `npm run typecheck` | Tip kontrolü yapar |
-| `npm run lint` | Kod kurallarını denetler |
-| `npm run build` | Üretim sürümünü derler |
-| `npm run login:add` | Bir numaraya panel yetkisi verir (`--staff <kimlik>` ya da `--admin`) |
-| `npm run db:push` | Yeni tablo değişikliklerini veritabanına uygular |
+Salon Randevu şu an deneme sürümündedir; SMS gönderimi henüz açık değildir.
