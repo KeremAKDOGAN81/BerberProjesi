@@ -116,6 +116,12 @@ export async function createSalon(
 /** Removes only what the test created. */
 export async function cleanUp(salonIds: string[], userIds: string[]) {
   if (salonIds.length) {
+    // Appointments block deleting their salon, so they go first.
+    const appointments = await admin
+      .from("appointments")
+      .delete()
+      .in("salon_id", salonIds);
+    must({ data: true, error: appointments.error });
     const { error } = await admin.from("salons").delete().in("id", salonIds);
     must({ data: true, error });
   }
