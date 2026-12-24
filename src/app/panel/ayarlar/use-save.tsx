@@ -8,9 +8,13 @@ export type SaveError = SettingsError | "failed";
 type Saved = Extract<SettingsResult, { ok: true }>;
 
 export const settingsErrorText: Record<SaveError, string> = {
-  not_allowed: "Bu işlemi yalnızca salon sahibi yapabilir.",
+  not_allowed: "Bu işlem için yetkiniz yok.",
   invalid_request: "Seçiminiz alınamadı. Sayfayı yenileyip yeniden deneyin.",
-  invalid_name: "Çalışanın adını yazın.",
+  invalid_name: "Kişinin adını yazın.",
+  invalid_salon_name: "Salonun adını yazın.",
+  invalid_slug:
+    "En az 3 karakter yazın. Yalnızca küçük İngilizce harf, rakam ve araya tek tire kullanılabilir.",
+  slug_taken: "Bu adres kullanılamıyor. Başka bir adres yazın.",
   invalid_phone: "Numarayı 05XX XXX XX XX biçiminde yazın.",
   phone_in_use:
     "Bu numara başka birinin girişinde kullanılıyor. Başka bir numara yazın.",

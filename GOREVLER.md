@@ -37,7 +37,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Boş saatler ayarlara uyuyor.
 - [x] **Görev 13.** Randevu geliri: aylık toplam, hizmet ve çalışan filtresi, uyarı notu
   - Bitti: **İptal edilen ve gelinmeyen randevular sayılmıyor.**
-- [ ] **Görev 14.** `/yonetim`: salon ekleme, abonelik açma/kapatma
+- [x] **Görev 14.** `/yonetim`: salon ekleme, abonelik açma/kapatma
   - Bitti: Yalnızca site yöneticisi girebiliyor; kapatılan salon yeni randevu almıyor, eski kayıtları duruyor.
 
 ## Aşama 3: SMS, iptal ve bildirim

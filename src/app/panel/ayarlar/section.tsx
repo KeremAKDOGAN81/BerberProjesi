@@ -4,10 +4,14 @@ import type { ReactNode } from "react";
 export function Section({
   title,
   detail,
+  openLabel = "Aç",
+  closeLabel = "Kapat",
   children,
 }: {
   title: string;
   detail: string;
+  openLabel?: string;
+  closeLabel?: string;
   children: ReactNode;
 }) {
   return (
@@ -17,9 +21,11 @@ export function Section({
           <span className="block text-lg font-semibold">{title}</span>
           <span className="text-muted">{detail}</span>
         </span>
-        <span className="font-semibold text-accent group-open:hidden">Aç</span>
+        <span className="font-semibold text-accent group-open:hidden">
+          {openLabel}
+        </span>
         <span className="hidden font-semibold text-accent group-open:inline">
-          Kapat
+          {closeLabel}
         </span>
       </summary>
       <div className="px-4 pt-2 pb-4">{children}</div>

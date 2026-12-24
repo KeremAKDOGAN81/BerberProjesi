@@ -96,6 +96,11 @@ async function PanelHome({
         isOwner={isOwner}
       />
 
+      {isOwner && !member.salon.subscriptionActive && (
+        <p className="mt-6 rounded-xl px-4 py-3 text-danger ring-1 ring-danger">
+          Aboneliğiniz kapalı, yeni randevu alınmıyor. Kayıtlarınız duruyor.
+        </p>
+      )}
       <PeriodNav
         title={dayAndMonth}
         detail={
@@ -171,7 +176,11 @@ async function PanelHome({
         {schedule.entries.length === 0 ? (
           <EmptyDay
             isPast={date < today}
-            salon={isOwner ? member.salon : undefined}
+            salon={
+              isOwner && member.salon.subscriptionActive
+                ? member.salon
+                : undefined
+            }
           />
         ) : (
           <DayList

@@ -40,7 +40,7 @@ export async function loadTeam(
     .sort((a, b) => a.name.localeCompare(b.name, "tr"));
 }
 
-const cleanName = (value: unknown) => {
+export const cleanName = (value: unknown) => {
   const name = String(value ?? "").trim().replace(/\s+/g, " ");
   return name.length >= 2 && name.length <= 100 ? name : null;
 };
@@ -224,7 +224,8 @@ export async function saveLoginPhone(
   return { ok: true };
 }
 
-async function linkPhone(
+/** The caller must have checked who is asking. */
+export async function linkPhone(
   db: SupabaseClient,
   salonId: string,
   staffId: string,

@@ -1,0 +1,167 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { OwnerClients } from "./owner-schedule";
+import { loadPanelSession } from "./panel-session";
+import { normalizePhone } from "./phone";
+import { isUuid, refuse, type SettingsResult } from "./settings-result";
+import { isSlug } from "./slug";
+import { cleanName, linkPhone } from "./team-settings";
+
+export type SalonRecord = {
+  id: string;
+  name: string;
+  slug: string;
+  subscriptionActive: boolean;
+  createdAt: string;
+  owner: { name: string; phone: string | null } | null;
+};
+
+// Row Level Security knows nothing of site administrators, so these functions
+// use the server's own rights. Each one asks first who is signed in.
+async function isSiteAdmin(session: SupabaseClient): Promise<boolean> {
+  return (await loadPanelSession(session))?.isSiteAdmin === true;
+}
+
+/** Every salon by name, or null for anyone but a site administrator. */
+export async function loadSalons({
+  session,
+  db,
+}: OwnerClients): Promise<SalonRecord[] | null> {
+  if (!(await isSiteAdmin(session))) return null;
+  const { data, error } = await db
+    .from("salons")
+    .select(
+      "id, name, slug, subscription_active, created_at, staff(name, user_id)",
+    )
+    .eq("staff.role", "owner");
+  if (error) throw new Error("Could not load salons");
+
+  const userIds = data.flatMap((s) => s.staff.flatMap((o) => o.user_id ?? []));
+  const accounts = await db
+    .from("panel_accounts")
+    .select("user_id, phone")
+    .in("user_id", userIds);
+  if (accounts.error) throw new Error("Could not load accounts");
+  const phones = new Map(accounts.data.map((a) => [a.user_id, a.phone]));
+
+  return data
+    .map((salon) => {
+      const [owner] = salon.staff;
+      return {
+        id: salon.id as string,
+        name: salon.name as string,
+        slug: salon.slug as string,
+        subscriptionActive: salon.subscription_active as boolean,
+        createdAt: salon.created_at as string,
+        owner: owner
+          ? {
+              name: owner.name as string,
+              phone: (phones.get(owner.user_id) as string) ?? null,
+            }
+          : null,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, "tr"));
+}
+
+/** Opens a salon together with its owner's login. */
+export async function addSalon(
+  { session, db }: OwnerClients,
+  input: { name: string; slug: string; ownerName: string; phone: string },
+): Promise<SettingsResult> {
+  if (!(await isSiteAdmin(session))) return refuse("not_allowed");
+  const name = cleanName(input.name);
+  if (!name) return refuse("invalid_salon_name");
+  const slug = String(input.slug ?? "").trim();
+  if (!isSlug(slug)) return refuse("invalid_slug");
+  const ownerName = cleanName(input.ownerName);
+  if (!ownerName) return refuse("invalid_name");
+  const phone = String(input.phone ?? "");
+  if (!normalizePhone(phone)) return refuse("invalid_phone");
+
+  const salon = await db
+    .from("salons")
+    .insert({ name, slug })
+    .select("id")
+    .single();
+  // Taken by another salon, or one of the site's own addresses.
+  if (salon.error?.code === "23505" || salon.error?.code === "23514") {
+    return refuse("slug_taken");
+  }
+  if (salon.error) {
+    throw new Error(`Could not add salon (${salon.error.code})`);
+  }
+  const id = salon.data.id as string;
+
+  try {
+    const [owner, hours] = await Promise.all([
+      db
+        .from("staff")
+        .insert({ salon_id: id, name: ownerName, role: "owner" })
+        .select("id")
+        .single(),
+      // A starting point; the owner sets the real hours.
+      db.from("salon_hours").insert(
+        [1, 2, 3, 4, 5, 6].map((weekday) => ({
+          salon_id: id,
+          weekday,
+          opens_at: "09:00",
+          closes_at: "19:00",
+        })),
+      ),
+    ]);
+    if (owner.error || hours.error) throw new Error("Could not set up salon");
+    const access = await linkPhone(db, id, owner.data.id, phone);
+    if (!access.ok) {
+      await removeNewSalon(db, id);
+      return access;
+    }
+  } catch (cause) {
+    await removeNewSalon(db, id);
+    throw cause;
+  }
+  return { ok: true, id };
+}
+
+/** Takes back a salon that was only half set up. Nobody has used it yet. */
+async function removeNewSalon(db: SupabaseClient, id: string) {
+  const { error } = await db.from("salons").delete().eq("id", id);
+  if (error) throw new Error(`Could not undo adding salon (${error.code})`);
+}
+
+/** Closing only stops new appointments; every record stays. */
+export async function setSubscription(
+  { session, db }: OwnerClients,
+  salonId: string,
+  isActive: boolean,
+): Promise<SettingsResult> {
+  if (!(await isSiteAdmin(session))) return refuse("not_allowed");
+  if (!isUuid(salonId)) return refuse("changed");
+  if (typeof isActive !== "boolean") return refuse("invalid_request");
+  const { data, error } = await db
+    .from("salons")
+    .update({ subscription_active: isActive })
+    .eq("id", salonId)
+    .select("id");
+  if (error) throw new Error(`Could not save subscription (${error.code})`);
+  return data.length ? { ok: true } : refuse("changed");
+}
+
+/** Owners cannot change their own number, so a mistake is corrected here. */
+export async function saveOwnerPhone(
+  { session, db }: OwnerClients,
+  salonId: string,
+  phone: string,
+): Promise<SettingsResult> {
+  if (!(await isSiteAdmin(session))) return refuse("not_allowed");
+  if (!isUuid(salonId)) return refuse("changed");
+  const { data, error } = await db
+    .from("staff")
+    .select("id")
+    .eq("salon_id", salonId)
+    .eq("role", "owner")
+    .order("created_at")
+    .limit(1);
+  if (error) throw new Error("Could not load owner");
+  if (!data.length) return refuse("changed");
+  return linkPhone(db, salonId, data[0].id, String(phone ?? ""));
+}

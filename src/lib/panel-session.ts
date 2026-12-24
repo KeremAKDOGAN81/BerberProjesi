@@ -8,7 +8,12 @@ export type PanelSession = {
     staffId: string;
     name: string;
     role: "owner" | "employee";
-    salon: { id: string; name: string; slug: string };
+    salon: {
+      id: string;
+      name: string;
+      slug: string;
+      subscriptionActive: boolean;
+    };
   } | null;
 };
 
@@ -16,7 +21,12 @@ type StaffRow = {
   id: string;
   name: string;
   role: "owner" | "employee";
-  salons: { id: string; name: string; slug: string };
+  salons: {
+    id: string;
+    name: string;
+    slug: string;
+    subscriptionActive: boolean;
+  };
 };
 
 /**
@@ -34,7 +44,7 @@ export async function loadPanelSession(
   const [staff, admins] = await Promise.all([
     session
       .from("staff")
-      .select("id, name, role, salons(id, name, slug)")
+      .select("id, name, role, salons(id, name, slug, subscriptionActive:subscription_active)")
       .eq("user_id", userId)
       .eq("is_active", true)
       .order("created_at")
