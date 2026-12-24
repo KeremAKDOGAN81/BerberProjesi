@@ -1,0 +1,123 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { findFreeSlots } from "./find-free-slots";
+import { istanbulDate } from "./istanbul-time";
+import { normalizePhone } from "./phone";
+
+export type BookingRequest = {
+  salonSlug: string;
+  serviceId: string;
+  /** Null means "fark etmez". */
+  staffId: string | null;
+  startsAt: string;
+  customerName: string;
+  phone: string;
+};
+
+export type BookingError =
+  | "invalid_request"
+  | "invalid_name"
+  | "invalid_phone"
+  | "salon_closed"
+  | "slot_taken"
+  | "limit_reached";
+
+/** Never carries customer details or anything about other appointments. */
+export type BookingResult =
+  | { ok: true; startsAt: string; staffId: string }
+  | { ok: false; error: BookingError };
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const SLUG = /^[a-z0-9-]{3,50}$/;
+const EXCLUSION_VIOLATION = "23P01";
+const DEADLOCK = "40P01";
+
+const refuse = (error: BookingError): BookingResult => ({ ok: false, error });
+
+function shuffle<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+/**
+ * Books an appointment for a customer. Needs a server-side client.
+ * The request comes from the browser, so nothing in it is trusted.
+ */
+export async function createAppointment(
+  db: SupabaseClient,
+  request: BookingRequest,
+  now = new Date(),
+): Promise<BookingResult> {
+  const { salonSlug, serviceId, staffId, startsAt, customerName, phone } =
+    request;
+
+  const start = new Date(typeof startsAt === "string" ? startsAt : NaN);
+  if (
+    typeof salonSlug !== "string" ||
+    !SLUG.test(salonSlug) ||
+    typeof serviceId !== "string" ||
+    !UUID.test(serviceId) ||
+    (staffId !== null &&
+      (typeof staffId !== "string" || !UUID.test(staffId))) ||
+    Number.isNaN(start.getTime())
+  ) {
+    return refuse("invalid_request");
+  }
+
+  const name =
+    typeof customerName === "string"
+      ? customerName.trim().replace(/\s+/g, " ")
+      : "";
+  if (name.length < 2 || name.length > 100) return refuse("invalid_name");
+
+  const normalizedPhone =
+    typeof phone === "string" ? normalizePhone(phone) : null;
+  if (!normalizedPhone) return refuse("invalid_phone");
+
+  const salon = await db
+    .from("salons")
+    .select("id")
+    .eq("slug", salonSlug)
+    .eq("subscription_active", true)
+    .maybeSingle();
+  if (salon.error) {
+    throw new Error("Could not load salon", { cause: salon.error });
+  }
+  if (!salon.data) return refuse("salon_closed");
+  const salonId = salon.data.id as string;
+
+  const slots = await findFreeSlots(db, {
+    salonId,
+    serviceId,
+    staffId,
+    date: istanbulDate(start),
+    now,
+  });
+  const slot = slots.find((s) => s.startsAt === start.toISOString());
+
+  // With "fark etmez", spread the work at random. If someone else takes a
+  // staff member in the meantime, try the next one who was free.
+  for (const candidate of shuffle(slot?.staffIds ?? [])) {
+    const { error } = await db.rpc("book_appointment", {
+      p_salon_id: salonId,
+      p_staff_id: candidate,
+      p_service_id: serviceId,
+      p_starts_at: start.toISOString(),
+      p_customer_name: name,
+      p_phone: normalizedPhone,
+    });
+    if (!error) {
+      return { ok: true, startsAt: start.toISOString(), staffId: candidate };
+    }
+    if (error.code === EXCLUSION_VIOLATION || error.code === DEADLOCK) continue;
+    if (error.message === "salon_closed" || error.message === "limit_reached") {
+      return refuse(error.message);
+    }
+    // No cause here: database details can contain the customer's name.
+    throw new Error(`Could not book appointment (${error.code})`);
+  }
+  return refuse("slot_taken");
+}

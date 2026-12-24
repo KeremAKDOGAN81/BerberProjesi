@@ -16,7 +16,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: **Aynı anda gelen iki randevudan yalnızca biri kabul ediliyor**; randevu ile saat kapatma çakışamıyor; iptal saati boşaltıyor; çalışan başkasının müşterisinin telefonunu doğrudan sorguyla da okuyamıyor.
 - [x] **Görev 4.** Boş saat hesabı: 30 dakikalık aralık, süre, hizmeti yapan çalışanlar, çalışma saati, mola, izin, 30 gün sınırı, İstanbul saati
   - Bitti: Sınır durumlarının testleri geçiyor.
-- [ ] **Görev 5.** Sunucuda randevu oluşturma, "fark etmez" ataması, abonelik kontrolü ve numara başına 2 aktif randevu sınırı
+- [x] **Görev 5.** Sunucuda randevu oluşturma, "fark etmez" ataması, abonelik kontrolü ve numara başına 2 aktif randevu sınırı
   - Bitti: Dolu saat, aboneliği kapalı salon ve 3. aktif randevu reddediliyor; müşteri bilgisi dışarı dönmüyor.
 - [ ] **Görev 6.** `/[salon]` sayfası: hizmet, çalışan, saat, ad ve telefon
   - Bitti: Telefon ekranında baştan sona randevu alınıyor.
