@@ -1,25 +1,37 @@
 import { timingSafeEqual } from "node:crypto";
-import { keyedHash } from "./phone-code";
+import { keyedHash, type CodePurpose } from "./phone-code";
 
 /**
- * Shows that a phone number was verified a moment ago, so that a customer
- * whose time was taken can pick another without a new SMS. Signed by the
- * server, kept in a cookie scripts cannot read.
+ * Shows that a phone number was verified a moment ago, so that the customer
+ * needs no new SMS for the next step. Like the code, it holds for one purpose.
+ * Signed by the server, kept in a cookie scripts cannot read.
  */
 export const PROOF_MINUTES = 15;
 
-const sign = (phone: string, expires: string) =>
-  keyedHash("proof", phone, "booking", expires);
+/** Where the proof of a verified number lives; a cookie on the site. */
+export type ProofStore = {
+  get(): string | undefined;
+  set(proof: string): void;
+  clear(): void;
+};
 
-export function createPhoneProof(phone: string, now = new Date()): string {
+const sign = (phone: string, purpose: CodePurpose, expires: string) =>
+  keyedHash("proof", phone, purpose, expires);
+
+export function createPhoneProof(
+  phone: string,
+  purpose: CodePurpose,
+  now = new Date(),
+): string {
   const expires = String(now.getTime() + PROOF_MINUTES * 60_000);
-  return `${expires}.${sign(phone, expires)}`;
+  return `${expires}.${sign(phone, purpose, expires)}`;
 }
 
 /** `phone` must be normalized. */
 export function isPhoneProof(
   proof: string | undefined,
   phone: string,
+  purpose: CodePurpose,
   now = new Date(),
 ): boolean {
   const [, expires, signature] =
@@ -27,6 +39,6 @@ export function isPhoneProof(
   if (!expires || Number(expires) <= now.getTime()) return false;
   return timingSafeEqual(
     Buffer.from(signature),
-    Buffer.from(sign(phone, expires)),
+    Buffer.from(sign(phone, purpose, expires)),
   );
 }

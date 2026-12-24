@@ -12,7 +12,9 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import Link from "next/link";
 import { flushSync } from "react-dom";
+import { CodeForm, codeErrorText } from "@/components/code-form";
 import {
   ErrorNote,
   Field,
@@ -52,18 +54,13 @@ const weekdayName = dayPart({ weekday: "short" });
 const monthName = dayPart({ month: "short" });
 
 const errorText: Record<BookingProblem, string> = {
+  ...codeErrorText,
   invalid_name: "Adınızı ve soyadınızı yazın.",
-  invalid_phone: "Cep numaranızı 05XX XXX XX XX biçiminde yazın.",
   limit_reached:
     "Bu numarayla bu salonda en fazla 2 aktif randevu alınabilir. Yeni randevu için mevcut randevulardan birinin geçmesi ya da iptal edilmesi gerekir.",
   slot_taken: "Bu saat az önce doldu. Başka bir saat seçin.",
   salon_closed: "Bu salon şu anda internetten randevu almıyor.",
   invalid_request: "Seçiminiz alınamadı. Sayfayı yenileyip yeniden deneyin.",
-  wait: "Az önce bir kod istendi. Onu yazın ya da 1 dakika sonra yeni kod isteyin.",
-  too_many: "Çok fazla kod istendi. Bir süre sonra yeniden deneyin.",
-  send_failed: "SMS gönderilemedi. 1 dakika sonra yeniden deneyin.",
-  wrong: "Kod yanlış. SMS ile gelen 6 haneli kodu yazın.",
-  expired: "Bu kod artık geçerli değil. Yeni kod isteyin.",
   failed:
     "Randevu alınamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.",
 };
@@ -195,6 +192,27 @@ export function BookingFlow({
     return () => window.removeEventListener("popstate", onPopState);
   }, [serviceId, staffId, startsAt, codeSentTo, phone]);
 
+  function forgetBooking() {
+    isBooked.current = false;
+    setCodeSentTo(undefined);
+    setVerifiedPhone(undefined);
+    setPreferredId(undefined);
+    setAttempt((n) => n + 1);
+    setError(undefined);
+  }
+
+  // Next.js keeps this page alive after it is left. The receipt must not come
+  // back later: the appointment may have been cancelled by then.
+  useEffect(
+    () => () => {
+      if (!isBooked.current) return;
+      forgetBooking();
+      previousStep.current = "service";
+      setStep("service");
+    },
+    [],
+  );
+
   /** The browser animates its own back gesture, so that one skips this. */
   function showStep(next: Step) {
     const direction: Direction =
@@ -315,12 +333,7 @@ export function BookingFlow({
   }
 
   function startOver() {
-    isBooked.current = false;
-    setCodeSentTo(undefined);
-    setVerifiedPhone(undefined);
-    setPreferredId(undefined);
-    setAttempt((n) => n + 1);
-    setError(undefined);
+    forgetBooking();
     showStep("service");
   }
 
@@ -430,6 +443,16 @@ export function BookingFlow({
           >
             Yeni randevu al
           </button>
+          <p className="mt-6 text-center">
+            Gelemeyecek olursanız{" "}
+            <Link
+              href={`/${slug}/randevum`}
+              transitionTypes={["forward"]}
+              className="inline-flex min-h-12 items-center font-semibold text-accent underline underline-offset-4"
+            >
+              randevunuzu iptal edin
+            </Link>
+          </p>
         </Scene>
       ) : (
         <>
@@ -499,6 +522,20 @@ export function BookingFlow({
                 onChoose={choosePreferred}
               />
               <OpeningHours hours={salon.hours} />
+              <section className="mt-14">
+                <h2 className="font-display text-2xl">Randevunuz var mı?</h2>
+                <p className="mt-2 mb-5 text-lg">
+                  Cep numaranızla randevunuzu görebilir, isterseniz iptal
+                  edebilirsiniz.
+                </p>
+                <Link
+                  href={`/${slug}/randevum`}
+                  transitionTypes={["forward"]}
+                  className={`flex items-center justify-center ${secondaryButton}`}
+                >
+                  Randevumu gör
+                </Link>
+              </section>
             </Scene>
           )}
 
@@ -668,53 +705,23 @@ export function BookingFlow({
 
           {step === "code" && (
             <Scene>
-              <form onSubmit={send} noValidate>
-                {heading("Numaranızı doğrulayın")}
-                <p className="mb-6 text-lg">
-                  <strong className="whitespace-nowrap">
-                    {formatPhone(normalizePhone(phone) ?? phone)}
-                  </strong>{" "}
-                  numarasına SMS ile gelen 6 haneli kodu yazın.
-                </p>
-                <Field
-                  label="SMS kodu"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={7}
-                  autoFocus
-                  value={code}
-                  onChange={setCode}
-                  error={error === "wrong" ? errorText.wrong : undefined}
-                />
-                {error && error !== "wrong" && (
-                  <ErrorNote>{errorText[error]}</ErrorNote>
-                )}
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className={primaryButton}
-                >
-                  {sending ? "Bekleyin…" : "Randevuyu al"}
-                </button>
-                <div className="mt-4 grid gap-3">
-                  <button
-                    type="button"
-                    disabled={sending}
-                    onClick={() => send()}
-                    className={secondaryButton}
-                  >
-                    Yeni kod iste
-                  </button>
-                  <button
-                    type="button"
-                    disabled={sending}
-                    onClick={() => goTo("details")}
-                    className={secondaryButton}
-                  >
-                    Numarayı değiştir
-                  </button>
-                </div>
-              </form>
+              {heading("Numaranızı doğrulayın")}
+              <CodeForm
+                code={code}
+                onCode={setCode}
+                wrong={error === "wrong"}
+                problem={error && errorText[error]}
+                pending={sending}
+                submitLabel="Randevuyu al"
+                onSubmit={send}
+                onNewCode={() => send()}
+                onChangePhone={() => goTo("details")}
+              >
+                <strong className="whitespace-nowrap">
+                  {formatPhone(normalizePhone(phone) ?? phone)}
+                </strong>{" "}
+                numarasına SMS ile gelen 6 haneli kodu yazın.
+              </CodeForm>
             </Scene>
           )}
         </>

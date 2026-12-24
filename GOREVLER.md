@@ -44,7 +44,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
 
 - [x] **Görev 15.** Randevu alırken SMS doğrulaması
   - Bitti: Doğrulanmamış numarayla randevu alınamıyor.
-- [ ] **Görev 16.** `/[salon]/randevum`: randevuyu görme ve iptal
+- [x] **Görev 16.** `/[salon]/randevum`: randevuyu görme ve iptal
   - Bitti: Müşteri yalnızca kendi randevusunu görüp iptal edebiliyor.
 - [ ] **Görev 17.** Yeni randevu ve iptal bildirimleri, sahip için SMS ayarı
   - Bitti: Çalışana yalnızca kendi randevularının bildirimi gidiyor.

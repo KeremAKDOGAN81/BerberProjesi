@@ -1,21 +1,12 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import {
-  ErrorNote,
-  Field,
-  primaryButton,
-  secondaryButton,
-} from "@/components/form";
+import { CodeForm, codeErrorText } from "@/components/code-form";
+import { ErrorNote, Field, primaryButton } from "@/components/form";
 import { requestLoginCode, submitLoginCode } from "../actions";
 
 const errorText = {
-  invalid_phone: "Cep numaranızı 05XX XXX XX XX biçiminde yazın.",
-  wait: "Az önce bir kod istendi. Yeni kod için 1 dakika bekleyin.",
-  too_many: "Çok fazla kod istendi. Bir süre sonra yeniden deneyin.",
-  send_failed: "SMS gönderilemedi. 1 dakika sonra yeniden deneyin.",
-  wrong: "Kod yanlış. SMS ile gelen 6 haneli kodu yazın.",
-  expired: "Bu kod artık geçerli değil. Yeni kod isteyin.",
+  ...codeErrorText,
   failed: "Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.",
 };
 type LoginError = keyof typeof errorText;
@@ -66,7 +57,6 @@ export function LoginForm() {
     return (
       <form onSubmit={askForCode} noValidate className="mt-8">
         <Field
-          key="phone"
           label="Cep numaranız"
           type="tel"
           autoComplete="tel"
@@ -86,47 +76,24 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={submitCode} noValidate className="mt-8">
-      <p className="mb-6 text-lg">
+    <div className="mt-8">
+      <CodeForm
+        code={code}
+        onCode={setCode}
+        wrong={error === "wrong"}
+        problem={error && errorText[error]}
+        pending={pending}
+        submitLabel="Giriş yap"
+        onSubmit={submitCode}
+        onNewCode={() => askForCode()}
+        onChangePhone={() => {
+          setError(undefined);
+          setStep("phone");
+        }}
+      >
         {phone} numarası bir salona kayıtlıysa SMS ile 6 haneli kod gönderildi.
-      </p>
-      <Field
-        key="code"
-        label="SMS kodu"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={7}
-        autoFocus
-        value={code}
-        onChange={setCode}
-        error={error === "wrong" ? errorText.wrong : undefined}
-      />
-      {error && error !== "wrong" && <ErrorNote>{errorText[error]}</ErrorNote>}
-      <button type="submit" disabled={pending} className={primaryButton}>
-        {pending ? "Bekleyin…" : "Giriş yap"}
-      </button>
-      <div className="mt-4 grid gap-3">
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => askForCode()}
-          className={secondaryButton}
-        >
-          Yeni kod iste
-        </button>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => {
-            setError(undefined);
-            setStep("phone");
-          }}
-          className={secondaryButton}
-        >
-          Numarayı değiştir
-        </button>
-      </div>
-    </form>
+      </CodeForm>
+    </div>
   );
 }
 

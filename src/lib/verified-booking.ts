@@ -12,7 +12,7 @@ import {
   type CheckCodeResult,
   type SendCodeResult,
 } from "./phone-code";
-import { createPhoneProof, isPhoneProof } from "./phone-proof";
+import { createPhoneProof, isPhoneProof, type ProofStore } from "./phone-proof";
 import { sendSms } from "./sms";
 
 type ErrorOf<R> =
@@ -29,13 +29,6 @@ export type VerifiedBookingResult =
         /** Not a failure: the customer now has to type the code. */
         | "code_sent";
     };
-
-/** Where the proof of a verified number lives; a cookie on the site. */
-export type ProofStore = {
-  get(): string | undefined;
-  set(proof: string): void;
-  clear(): void;
-};
 
 type Context = {
   /** Needs server-side rights. */
@@ -57,7 +50,7 @@ export async function requestBooking(
   // An SMS costs money, so none goes out for a time that cannot be booked.
   const offer = await findOffer(db, request, now);
   if (!offer.ok) return offer;
-  if (isPhoneProof(proofs.get(), offer.phone, now)) {
+  if (isPhoneProof(proofs.get(), offer.phone, "booking", now)) {
     return book({ db, proofs, now }, request);
   }
   // Whether this number has appointments is not said before it is verified.
@@ -82,7 +75,7 @@ export async function confirmBooking(
   });
   if (!check.ok) return check;
   // The code is used up now; the proof stands in for it if booking fails.
-  proofs.set(createPhoneProof(check.phone, now));
+  proofs.set(createPhoneProof(check.phone, "booking", now));
   return book({ db, proofs, now }, request);
 }
 

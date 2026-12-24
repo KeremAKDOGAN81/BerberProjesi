@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache, Suspense } from "react";
+import Link from "next/link";
+import { Suspense } from "react";
+import { secondaryButton } from "@/components/form";
 import { Sign } from "@/components/sign";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { findNextFreeTimes } from "@/lib/next-free-times";
-import { loadSalonPage } from "@/lib/salon-page";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BookingFlow } from "./booking-flow";
-
-const getSalonPage = cache((slug: string) =>
-  loadSalonPage(createAdminClient(), slug),
-);
+import { getSalonPage } from "./get-salon-page";
 
 export async function generateMetadata({
   params,
@@ -18,7 +16,10 @@ export async function generateMetadata({
   const page = await getSalonPage((await params).salon);
   if (page.status === "not_found") return { title: "Salon bulunamadı" };
   const name = page.status === "open" ? page.salon.name : page.name;
-  return { title: `${name} randevu`, description: `${name} için randevu alın.` };
+  return {
+    title: `${name} randevu`,
+    description: `${name} için randevu alın.`,
+  };
 }
 
 export default function SalonPage({ params }: PageProps<"/[salon]">) {
@@ -45,6 +46,13 @@ async function SalonContent({ slug }: { slug: string }) {
           Bu salon şu anda internetten randevu almıyor. Randevu için salonla
           iletişime geçin.
         </p>
+        <Link
+          href={`/${slug}/randevum`}
+          transitionTypes={["forward"]}
+          className={`mt-6 flex items-center justify-center ${secondaryButton}`}
+        >
+          Randevumu gör
+        </Link>
       </>
     );
   }

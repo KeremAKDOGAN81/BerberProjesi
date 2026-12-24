@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { Activity } from "react";
 import {
   afterEach,
   beforeEach,
@@ -227,4 +228,27 @@ test("a wrong code can be retried and a new one asked for", async () => {
   await wentBack;
   screen.getByRole("button", { name: "Kod gönder" });
   expect(screen.queryByLabelText("SMS kodu")).toBeNull();
+});
+
+test("the receipt is gone when the page is opened again", async () => {
+  cleanup();
+  const page = (mode: "visible" | "hidden") => (
+    <Activity mode={mode}>
+      <BookingFlow slug="deneme-berber" salon={salon} today="2027-02-28" />
+    </Activity>
+  );
+  const { rerender } = render(page("visible"));
+  confirm.mockResolvedValue({
+    ok: true,
+    staffId: "bir",
+    startsAt: TEN,
+  } as never);
+  await reachDetails();
+  fillAndAskForCode();
+  await typeCode();
+  await screen.findByRole("heading", { name: "Randevunuz alındı" });
+  rerender(page("hidden"));
+  rerender(page("visible"));
+  await screen.findByRole("heading", { name: "Hizmet seçin" });
+  expect(screen.queryByText("Randevunuz alındı")).toBeNull();
 });

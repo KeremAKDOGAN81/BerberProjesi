@@ -1,12 +1,12 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { sendPhoneCode, type CodePurpose } from "@/lib/phone-code";
-import { createPhoneProof, isPhoneProof } from "@/lib/phone-proof";
 import {
-  confirmBooking,
-  requestBooking,
+  createPhoneProof,
+  isPhoneProof,
   type ProofStore,
-} from "@/lib/verified-booking";
+} from "@/lib/phone-proof";
+import { confirmBooking, requestBooking } from "@/lib/verified-booking";
 import { admin, cleanUp, createSalon, createUserId, must } from "./helpers";
 
 const now = new Date("2030-06-01T09:00:00Z");
@@ -64,9 +64,8 @@ function customer(phone = newPhone()) {
   };
 }
 const booked = async () =>
-  must(
-    await admin.from("appointments").select("id").eq("salon_id", salonId),
-  ).length;
+  must(await admin.from("appointments").select("id").eq("salon_id", salonId))
+    .length;
 
 beforeAll(async () => {
   userIds.push(await createUserId([]), await createUserId([]));
@@ -131,15 +130,21 @@ test("when the time is taken meanwhile, another needs no new code", async () => 
 
 test("a proof cannot be forged, lent to another number or kept", async () => {
   const [ayse, ali] = [customer(), customer()];
-  const proof = createPhoneProof(ayse.phone, now);
+  const proof = createPhoneProof(ayse.phone, "booking", now);
   const later = new Date(now.getTime() + 15 * 60_000);
-  expect(isPhoneProof(proof, ayse.phone, now)).toBe(true);
-  expect(isPhoneProof(proof, ayse.phone, later)).toBe(false);
+  expect(isPhoneProof(proof, ayse.phone, "booking", now)).toBe(true);
+  expect(isPhoneProof(proof, ayse.phone, "booking", later)).toBe(false);
+  expect(isPhoneProof(proof, ayse.phone, "cancel", now)).toBe(false);
   // Moving the end of its life breaks the signature.
   const longer = proof.replace(/^\d+/, (time) => String(Number(time) + 1e6));
-  expect(isPhoneProof(longer, ayse.phone, now)).toBe(false);
-  for (const bad of [undefined, "", "x", `${later.getTime()}.${"0".repeat(64)}`]) {
-    expect(isPhoneProof(bad, ayse.phone, now)).toBe(false);
+  expect(isPhoneProof(longer, ayse.phone, "booking", now)).toBe(false);
+  for (const bad of [
+    undefined,
+    "",
+    "x",
+    `${later.getTime()}.${"0".repeat(64)}`,
+  ]) {
+    expect(isPhoneProof(bad, ayse.phone, "booking", now)).toBe(false);
   }
   ali.proofs.set(proof);
   expect(await ali.ask()).toEqual(refused("code_sent"));
