@@ -144,10 +144,28 @@ async function PanelHome({
         </nav>
       )}
 
+      {member.role === "owner" && (
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <Link
+            href={`/panel/randevu-ekle?gun=${date}`}
+            className="inline-flex min-h-13 items-center justify-center rounded-xl bg-accent px-4 font-semibold text-white hover:bg-accent-strong"
+          >
+            Randevu ekle
+          </Link>
+          <Link
+            href={`/panel/saat-kapat?gun=${date}`}
+            className="inline-flex min-h-13 items-center justify-center rounded-xl px-4 font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft"
+          >
+            Saat kapat
+          </Link>
+        </div>
+      )}
+
       <section className="mt-5">
         <DayList
           schedule={{ ...schedule, entries }}
           showStaff={person === EVERYONE && schedule.staff.length > 1}
+          canEdit={member.role === "owner"}
           now={now}
         />
       </section>

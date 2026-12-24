@@ -29,7 +29,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: **Çalışanın her yazma denemesi reddediliyor.**
 - [x] **Görev 9.** Günlük randevu takvimi
   - Bitti: **Çalışana başkasının müşterisinin telefonu hiç gönderilmiyor.**
-- [ ] **Görev 10.** Sahip: randevu ekleme, iptal, "gelmedi" işaretleme, saat kapatma
+- [x] **Görev 10.** Sahip: randevu ekleme, iptal, "gelmedi" işaretleme, saat kapatma
   - Bitti: Değişiklikler boş saatlere yansıyor.
 - [ ] **Görev 11.** Sahip: hizmet, fiyat ve süre ayarları
   - Bitti: Fiyat değişince eski randevular aynı kalıyor.

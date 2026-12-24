@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 export const primaryButton =
   "min-h-14 w-full rounded-xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-60";
@@ -55,5 +55,35 @@ export function ErrorNote({ children }: { children: string }) {
     >
       {children}
     </p>
+  );
+}
+
+export function Select({
+  id,
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="mb-5">
+      <label htmlFor={id} className="mb-2 block font-semibold">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="min-h-14 w-full rounded-xl bg-surface px-4 text-lg ring-1 ring-line"
+      >
+        {children}
+      </select>
+    </div>
   );
 }

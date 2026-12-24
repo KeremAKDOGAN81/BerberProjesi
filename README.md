@@ -19,12 +19,12 @@ Görüntülerdeki salon ve kişiler uydurmadır.
 - Aynı çalışana üst üste randevu yazılmasını veritabanı düzeyinde engelleme
 - Salonların verilerini birbirinden ayıran erişim kuralları
 - Salon sahibi, çalışan ve site yöneticisi için telefon numarasıyla panele giriş
-- Panelde günlük randevu takvimi
+- Panelde günlük randevu takvimi; sahip için randevu ekleme, iptal, "gelmedi" işaretleme ve saat kapatma
 - Tek kullanımlık SMS kodu altyapısı (şimdilik gerçek SMS göndermez)
 
 **Sırada**
 
-- Panelden randevu ekleme, saat kapatma ve salon ayarları
+- Panelden salon ayarları
 - Randevu geliri istatistikleri
 - Randevu alırken SMS doğrulaması, müşterinin randevusunu iptal etmesi ve bildirimler
 

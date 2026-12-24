@@ -1,14 +1,18 @@
 import type { DaySchedule } from "@/lib/day-schedule";
 import { formatClock, formatPhone } from "@/lib/format";
+import { EntryActions } from "./entry-actions";
 
 /** The day in time order. `now` marks who is in the chair. */
 export function DayList({
   schedule,
   showStaff,
+  canEdit,
   now,
 }: {
   schedule: DaySchedule;
   showStaff: boolean;
+  /** Only hides the buttons; the server checks the owner again. */
+  canEdit: boolean;
   now: Date;
 }) {
   if (schedule.entries.length === 0) {
@@ -57,6 +61,14 @@ export function DayList({
                 >
                   {formatPhone(entry.phone)}
                 </a>
+              )}
+              {canEdit && (
+                <EntryActions
+                  id={entry.id}
+                  isBlock={isBlock}
+                  isNoShow={entry.status === "no_show"}
+                  hasStarted={isNow || isOver}
+                />
               )}
             </div>
           </li>
