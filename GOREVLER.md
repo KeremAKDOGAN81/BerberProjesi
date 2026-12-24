@@ -27,7 +27,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Süre, deneme ve gönderim sınırları testli.
 - [x] **Görev 8.** Supabase Auth ile panele giriş (kod SMS modülünden gider); sahip, çalışan ve site yöneticisi yetkileri
   - Bitti: **Çalışanın her yazma denemesi reddediliyor.**
-- [ ] **Görev 9.** Günlük randevu takvimi
+- [x] **Görev 9.** Günlük randevu takvimi
   - Bitti: **Çalışana başkasının müşterisinin telefonu hiç gönderilmiyor.**
 - [ ] **Görev 10.** Sahip: randevu ekleme, iptal, "gelmedi" işaretleme, saat kapatma
   - Bitti: Değişiklikler boş saatlere yansıyor.

@@ -1,0 +1,108 @@
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { loadDaySchedule } from "@/lib/day-schedule";
+import {
+  admin,
+  cleanUp,
+  createSalon,
+  createUser,
+  must,
+  type TestSalon,
+  type TestUser,
+} from "./helpers";
+
+const DAY = "2030-06-03";
+const salonIds: string[] = [];
+const userIds: string[] = [];
+let owner: TestUser, employee: TestUser, otherOwner: TestUser;
+let salon: TestSalon;
+const ownerPhone = "+905000000021";
+const employeePhone = "+905000000022";
+
+beforeAll(async () => {
+  [owner, employee, otherOwner] = await Promise.all([
+    createUser(userIds),
+    createUser(userIds),
+    createUser(userIds),
+  ]);
+  salon = await createSalon(salonIds, owner.id, employee.id);
+  const add = async (
+    staff_id: string,
+    time: string,
+    customer_name: string,
+    phone: string,
+    status = "booked",
+  ) => {
+    const { id } = must(
+      await admin
+        .from("appointments")
+        .insert({
+          salon_id: salon.id,
+          staff_id,
+          service_id: salon.serviceId,
+          starts_at: `${time}+03:00`,
+          customer_name,
+          status,
+        })
+        .select("id")
+        .single(),
+    );
+    must(
+      await admin
+        .from("appointment_contacts")
+        .insert({ appointment_id: id, salon_id: salon.id, phone })
+        .select(),
+    );
+  };
+  await Promise.all([
+    add(salon.ownerStaffId, `${DAY}T00:00:00`, "Gece yarısı", ownerPhone),
+    add(salon.employeeStaffId, `${DAY}T10:00:00`, "Sabah", employeePhone),
+    add(salon.employeeStaffId, `${DAY}T12:00:00`, "İptal", employeePhone, "cancelled"),
+    add(salon.employeeStaffId, `${DAY}T15:00:00`, "Gelmeyen", employeePhone, "no_show"),
+    add(salon.ownerStaffId, "2030-06-02T23:30:00", "Dün", ownerPhone),
+    add(salon.ownerStaffId, "2030-06-04T00:00:00", "Yarın", ownerPhone),
+    admin
+      .from("appointments")
+      .insert({
+        salon_id: salon.id,
+        staff_id: salon.ownerStaffId,
+        kind: "block",
+        starts_at: `${DAY}T17:00:00+03:00`,
+        ends_at: `${DAY}T19:00:00+03:00`,
+      })
+      .select()
+      .then(must),
+  ]);
+});
+
+afterAll(() => cleanUp(salonIds, userIds));
+
+test("the owner gets the Istanbul day in order, with every phone", async () => {
+  const { entries, staff } = await loadDaySchedule(owner.client, salon.id, DAY);
+  expect(entries.map((e) => [e.customerName, e.kind, e.status, e.phone])).toEqual([
+    ["Gece yarısı", "appointment", "booked", ownerPhone],
+    ["Sabah", "appointment", "booked", employeePhone],
+    ["Gelmeyen", "appointment", "no_show", employeePhone],
+    [null, "block", "booked", null],
+  ]);
+  expect(entries[1].serviceName).toBe("Saç");
+  expect(staff.map((s) => s.name)).toEqual(["Çalışan", "Sahip"]);
+});
+
+test("the employee gets all hours but never another customer's phone", async () => {
+  const schedule = await loadDaySchedule(employee.client, salon.id, DAY);
+  expect(schedule.entries).toHaveLength(4);
+  expect(schedule.entries.map((e) => e.phone)).toEqual([
+    null,
+    employeePhone,
+    employeePhone,
+    null,
+  ]);
+  expect(JSON.stringify(schedule)).not.toContain(ownerPhone);
+});
+
+test("someone from another salon gets nothing, even with the salon's id", async () => {
+  expect(await loadDaySchedule(otherOwner.client, salon.id, DAY)).toEqual({
+    staff: [],
+    entries: [],
+  });
+});

@@ -9,25 +9,14 @@ import {
 } from "@/components/form";
 import { MAX_DAYS_AHEAD } from "@/lib/availability";
 import type { BookingError } from "@/lib/create-appointment";
-import { addDays, isoWeekday } from "@/lib/istanbul-time";
+import { formatClock, formatDay } from "@/lib/format";
+import { addDays, istanbulDate, isoWeekday } from "@/lib/istanbul-time";
 import type { SalonPageData } from "@/lib/salon-page";
 import { bookAppointment } from "./actions";
 
 type Step = "service" | "staff" | "time" | "details" | "done";
 type Slots = { key: string; times: string[] | null };
 
-const TIME_ZONE = "Europe/Istanbul";
-const clock = new Intl.DateTimeFormat("tr-TR", {
-  timeZone: TIME_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-});
-const fullDate = new Intl.DateTimeFormat("tr-TR", {
-  timeZone: TIME_ZONE,
-  day: "numeric",
-  month: "long",
-  weekday: "long",
-});
 // Plain calendar days are handled as UTC midnights.
 const dayPart = (options: Intl.DateTimeFormatOptions) => {
   const format = new Intl.DateTimeFormat("tr-TR", {
@@ -38,7 +27,6 @@ const dayPart = (options: Intl.DateTimeFormatOptions) => {
 };
 const weekdayName = dayPart({ weekday: "short" });
 const monthName = dayPart({ month: "short" });
-const longDay = dayPart({ day: "numeric", month: "long", weekday: "long" });
 
 // "TL" in letters: the typeface draws the lira sign much like a pound sign.
 const money = (amount: number) =>
@@ -258,7 +246,7 @@ export function BookingFlow({
           ? [
               {
                 label: "Zaman",
-                value: `${fullDate.format(new Date(startsAt))}, ${clock.format(new Date(startsAt))}`,
+                value: `${formatDay(istanbulDate(new Date(startsAt)))}, ${formatClock(startsAt)}`,
                 onChange: () => goTo("time"),
               },
             ]
@@ -383,7 +371,7 @@ export function BookingFlow({
                 }}
               />
               <h3 className="mt-6 mb-3 text-lg font-semibold">
-                {longDay(date)}
+                {formatDay(date)}
               </h3>
               <div aria-live="polite">
                 {!currentSlots && (
@@ -415,7 +403,7 @@ export function BookingFlow({
                           onClick={() => chooseTime(time)}
                           className="min-h-13 w-full rounded-xl bg-surface text-lg font-semibold ring-1 ring-line hover:ring-accent active:bg-accent-soft"
                         >
-                          {clock.format(new Date(time))}
+                          {formatClock(time)}
                         </button>
                       </li>
                     ))}
@@ -548,7 +536,7 @@ function DayPicker({
               type="button"
               disabled={!isOpen}
               aria-pressed={isSelected}
-              aria-label={`${longDay(day)}${isOpen ? "" : ", kapalı"}`}
+              aria-label={`${formatDay(day)}${isOpen ? "" : ", kapalı"}`}
               onClick={() => onSelect(day)}
               className={`flex min-h-20 w-16 flex-col items-center justify-center rounded-xl ${
                 isSelected

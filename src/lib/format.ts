@@ -1,0 +1,27 @@
+const clock = new Intl.DateTimeFormat("tr-TR", {
+  timeZone: "Europe/Istanbul",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+// Calendar days have no time zone; they are handled as UTC midnights.
+const longDay = new Intl.DateTimeFormat("tr-TR", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "long",
+  weekday: "long",
+});
+
+/** An instant as Istanbul clock time, such as "10:30". */
+export function formatClock(instant: string): string {
+  return clock.format(new Date(instant));
+}
+
+/** A YYYY-MM-DD day as "29 Aralık Salı". */
+export function formatDay(date: string): string {
+  return longDay.format(new Date(`${date}T00:00:00Z`));
+}
+
+/** +905001112233 as "0500 111 22 33". */
+export function formatPhone(phone: string): string {
+  return phone.replace(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/, "0$1 $2 $3 $4");
+}
