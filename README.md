@@ -12,27 +12,46 @@ Görüntülerdeki salon ve kişiler uydurmadır.
 
 ## Özellikler
 
-- Hizmet, çalışan, gün ve saat seçerek randevu alma; isteyen "fark etmez" diyebilir
-- Çalışma saati, mola, izin ve hizmet süresine göre boş saat hesabı
-- Aynı çalışana üst üste randevu yazılmasını veritabanı düzeyinde engelleme
-- Salonların verilerini birbirinden ayıran erişim kuralları
-- Salon sahibi, çalışan ve site yöneticisi için telefon numarasıyla panele giriş
-- Panelde günlük randevu takvimi; sahip için randevu ekleme, iptal, "gelmedi" işaretleme ve saat kapatma
-- Sahip için ayarlar: hizmet ve fiyatlar, ekip, çalışma saatleri, mola ve izinler
-- Aylık randevu geliri, hizmete ve çalışana göre
-- Site yöneticisi için salon ekleme, abonelik açma ve kapatma
-- Müşterinin, numarasını doğrulayıp yaklaşan randevularını görmesi ve iptal etmesi
-- Yeni randevu ve iptallerde ilgili çalışana, isterse salon sahibine SMS bildirimi
-- Randevu alırken, iptal ederken ve panele girerken tek kullanımlık SMS kodu (şimdilik gerçek SMS göndermez)
-- Salon sahipleri için, randevu almanın sayfada denenebildiği tanıtım sayfası
-- Telefon istenen formlarda KVKK aydınlatma metni (taslak; [uzman notları](docs/kvkk-uzman-notlari.md))
+**Müşteri**
 
-Ayrıntılı ilerleme [GOREVLER.md](GOREVLER.md) dosyasında.
+- Hizmet, çalışan, gün ve saat seçerek randevu alır; isterse çalışan için "fark etmez" der
+- Numarasını SMS koduyla doğrular, randevusu anında kesinleşir
+- Yaklaşan randevularını görür, saatine kadar iptal eder
+
+**Salon sahibi**
+
+- Günlük takvimi görür; randevu ekler, iptal eder, "gelmedi" işaretler, saat kapatır
+- Hizmet, fiyat, ekip, çalışma saati, mola ve izinleri düzenler
+- Aylık randevu gelirini hizmete ve çalışana göre inceler
+- Yeni randevu ve iptallerde SMS alır; isterse kapatır
+
+**Çalışan**
+
+- Salonun takvimini görür, hiçbir şeyi değiştiremez
+- Müşteri telefonunu yalnızca kendi randevularında görür
+- Yalnızca kendi randevuları için SMS alır
+
+**Site yöneticisi**
+
+- Salon ekler, aboneliği açıp kapatır
+
+SMS şimdilik gerçekten gönderilmez, sunucu kaydına yazılır. Telefon istenen müşteri formlarındaki KVKK aydınlatma metni taslaktır ([uzman notları](docs/kvkk-uzman-notlari.md)). Ayrıntılı ilerleme [GOREVLER.md](GOREVLER.md) dosyasında.
+
+## Sayfalar
+
+| Adres | İçerik |
+| --- | --- |
+| `/` | Salon sahiplerine tanıtım ve denenebilir örnek randevu |
+| `/[salon]` | Salonun sayfası ve randevu alma |
+| `/[salon]/randevum` | Müşterinin randevusunu görmesi ve iptali |
+| `/panel` | Salon sahibi ve çalışan |
+| `/yonetim` | Site yöneticisi |
 
 ## Nasıl çalışıyor?
 
 - **Çakışma:** Randevular ve kapatılan saatler aynı tabloda durur. Bir Postgres exclusion constraint, aynı çalışan için kesişen iki kaydı reddeder; aynı anda gelen isteklerden yalnızca biri kabul edilir.
 - **Yetki:** Tüm tablolarda Row Level Security açıktır. Çalışan, başkasının müşterisinin telefonunu veritabanına doğrudan sorguyla da okuyamaz.
+- **SMS doğrulaması:** Kod sunucuda üretilir, veritabanında yalnızca anahtarlı özeti durur. 5 dakika geçerlidir; deneme ve gönderim sayısı sınırlıdır.
 - **Gizlilik:** Boş saat sorgusu yalnızca saatleri döndürür, müşteri bilgisi içermez.
 - **Zaman:** Randevular UTC saklanır, Europe/Istanbul saatiyle gösterilir.
 
