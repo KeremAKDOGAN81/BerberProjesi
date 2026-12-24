@@ -1,0 +1,63 @@
+# MVP Görev Listesi
+
+Ürün kararları PLAN.md'de, çalışma kuralları CLAUDE.md'de. Bir seferde tek görev yapılır; bitince testler çalıştırılır, sonuç gösterilir ve sıradaki göreve geçmeden onay beklenir. Onaylanan görev `[x]` ile işaretlenir.
+
+SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü panele giriş de SMS koduyla yapılıyor.
+
+**Kalın** yazılan ölçütler CLAUDE.md'deki "Mutlaka test edilecekler" listesindendir.
+
+## Aşama 1: Randevu alma (SMS'siz deneme)
+
+- [x] **Görev 1.** Proje kurulumu: Next.js, Tailwind, test aracı, yerel git
+  - Bitti: Boş sayfa açılıyor, örnek test geçiyor.
+- [ ] **Görev 2.** Salon (abonelik durumu dahil), ekip, hizmet, çalışan-hizmet eşleşmesi, çalışma saati (salon varsayılanı ve çalışana özel), mola ve izin tabloları; Supabase Auth kullanıcılarına bağlı roller, RLS ve deneme verisi
+  - Bitti: **Bir salon başka salonun verisini okuyamıyor**; `panel` ve `yonetim` salon adresi olamıyor.
+- [ ] **Görev 3.** Randevu tablosu: kapatılan saatleri de kapsayan çakışma engeli, fiyat ve süre kopyası, iptal ve gelmedi durumları; müşteri telefonu için ayrı, sıkı RLS'li tablo
+  - Bitti: **Aynı anda gelen iki randevudan yalnızca biri kabul ediliyor**; randevu ile saat kapatma çakışamıyor; iptal saati boşaltıyor; çalışan başkasının müşterisinin telefonunu doğrudan sorguyla da okuyamıyor.
+- [ ] **Görev 4.** Boş saat hesabı: 30 dakikalık aralık, süre, hizmeti yapan çalışanlar, çalışma saati, mola, izin, 30 gün sınırı, İstanbul saati
+  - Bitti: Sınır durumlarının testleri geçiyor.
+- [ ] **Görev 5.** Sunucuda randevu oluşturma, "fark etmez" ataması, abonelik kontrolü ve numara başına 2 aktif randevu sınırı
+  - Bitti: Dolu saat, aboneliği kapalı salon ve 3. aktif randevu reddediliyor; müşteri bilgisi dışarı dönmüyor.
+- [ ] **Görev 6.** `/[salon]` sayfası: hizmet, çalışan, saat, ad ve telefon
+  - Bitti: Telefon ekranında baştan sona randevu alınıyor.
+
+## Aşama 2: Salon paneli
+
+- [ ] **Görev 7.** SMS modülü (sahte gönderici) ve kod üretme/doğrulama
+  - Bitti: Süre, deneme ve gönderim sınırları testli.
+- [ ] **Görev 8.** Supabase Auth ile panele giriş (kod SMS modülünden gider); sahip, çalışan ve site yöneticisi yetkileri
+  - Bitti: **Çalışanın her yazma denemesi reddediliyor.**
+- [ ] **Görev 9.** Günlük randevu takvimi
+  - Bitti: **Çalışana başkasının müşterisinin telefonu hiç gönderilmiyor.**
+- [ ] **Görev 10.** Sahip: randevu ekleme, iptal, "gelmedi" işaretleme, saat kapatma
+  - Bitti: Değişiklikler boş saatlere yansıyor.
+- [ ] **Görev 11.** Sahip: hizmet, fiyat ve süre ayarları
+  - Bitti: Fiyat değişince eski randevular aynı kalıyor.
+- [ ] **Görev 12.** Sahip: ekip, çalışanın yaptığı hizmetler, çalışma saati (salon ve çalışana özel), mola ve izin ayarları
+  - Bitti: Boş saatler ayarlara uyuyor.
+- [ ] **Görev 13.** Randevu geliri: aylık toplam, hizmet ve çalışan filtresi, uyarı notu
+  - Bitti: **İptal edilen ve gelinmeyen randevular sayılmıyor.**
+- [ ] **Görev 14.** `/yonetim`: salon ekleme, abonelik açma/kapatma
+  - Bitti: Yalnızca site yöneticisi girebiliyor; kapatılan salon yeni randevu almıyor, eski kayıtları duruyor.
+
+## Aşama 3: SMS, iptal ve bildirim
+
+- [ ] **Görev 15.** Randevu alırken SMS doğrulaması
+  - Bitti: Doğrulanmamış numarayla randevu alınamıyor.
+- [ ] **Görev 16.** `/[salon]/randevum`: randevuyu görme ve iptal
+  - Bitti: Müşteri yalnızca kendi randevusunu görüp iptal edebiliyor.
+- [ ] **Görev 17.** Yeni randevu ve iptal bildirimleri, sahip için SMS ayarı
+  - Bitti: Çalışana yalnızca kendi randevularının bildirimi gidiyor.
+
+## Aşama 4: Bitirme
+
+- [ ] **Görev 18.** `/` tanıtım sayfası, KVKK metni taslağı ve metnin randevu formunda gösterilmesi
+  - Bitti: Taslak uzman kontrolüne hazır; formda metne ulaşılıyor.
+- [ ] **Görev 19.** Güvenlik kontrolü, tüm testler, GitHub ve Vercel
+  - Bitti: Deneme adresi çalışıyor; sahte SMS kodları ekranda ya da API yanıtında görünmüyor.
+
+## Notlar
+
+- **Görev 2'den önce:** Bilgisayarda Docker yok, bu yüzden Supabase yerelde çalışmaz. Öneri: kullanıcı yalnızca geliştirme için ücretsiz bir Supabase projesi açar ve anahtarları `.env.local` dosyasına kendisi yazar. Anahtarlar sohbete yazılmaz.
+- **Gerçek müşteriye açılmadan önce:** Gerçek SMS sağlayıcısı seçilip SMS modülüne ayrı bir iş olarak eklenir; KVKK metni uzmana onaylatılır.
+- **Satıştan önce:** Vercel'in ücretli planına geçilir; ücretsiz plan ticari kullanıma kapalı.

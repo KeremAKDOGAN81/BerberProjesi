@@ -1,0 +1,95 @@
+# Salon Randevu Sitesi: İlk Sürüm (MVP) Planı
+
+Durum: tasarım kullanıcı tarafından konuşulup netleştirildi (23 Aralık 2026). "(Öneri)" ile işaretli maddeler kesin karar değildir, değiştirilebilir.
+
+## Amaç ve kapsam
+
+Düzce'deki berber ve kadın kuaförlerine aylık abonelikle satılacak, tek ortak bir randevu sistemi. Her salonun kendi sayfası olur; salonlar arasındaki fark yalnızca ayarlardadır.
+
+- **İlk sürümde yok:** mobil uygulama, online ödeme, salon arama rehberi, kasa ve stok takibi.
+- **Başarısızlık sayılır:** aynı saate iki randevu düşmesi ya da salonun kullanmayı bırakıp deftere dönmesi.
+
+## Sayfalar (öneri)
+
+| Adres | İçerik |
+| --- | --- |
+| `/` | Salon sahiplerine ürün tanıtımı |
+| `/[salon]` | Salon sayfası ve randevu alma |
+| `/[salon]/randevum` | Müşterinin randevusunu görmesi ve iptali |
+| `/panel` | Salon sahibi ve çalışan girişi |
+| `/yonetim` | Site yöneticisi: salon ekleme, abonelik açma/kapatma |
+
+`panel` ve `yonetim` gibi sitenin kendi adresleri salon adresi olarak alınamaz.
+
+## Müşteri (üyelik ve uygulama yok)
+
+1. Salonun sayfasını açar.
+2. Hizmeti seçer (ör. saç + sakal).
+3. Çalışanı seçer ya da "fark etmez" der.
+4. Boş gün ve saatlerden birini seçer.
+5. Adını ve cep numarasını yazar, SMS kodunu girer. Randevu **anında kesinleşir**; salon onayı beklenmez.
+
+İptal: "Randevum" bölümüne numarasını ve yeni SMS kodunu girer. Randevu saatine kadar istediği zaman iptal edebilir; saat yeniden boşa çıkar.
+
+## Yetkiler
+
+| İş | Salon sahibi | Çalışan |
+| --- | --- | --- |
+| Salonun tüm randevu saatlerini görme | Evet | Evet |
+| Kendi randevusunda müşterinin telefonunu görme | Evet | Evet |
+| Başkasının randevusunda müşterinin telefonunu görme | Evet | Hayır |
+| Randevu ekleme, iptal, saat kapatma | Evet | Hayır |
+| Ekip, hizmet, süre, fiyat, saat, mola düzenleme | Evet | Hayır |
+| Randevu geliri istatistikleri | Evet | Hayır |
+
+- Herkes kendi hesabıyla girer. Cep numarası + SMS kodu ile giriş (öneri).
+- Panel girişinde (sahip, çalışan, site yöneticisi) Supabase Auth, müşteri doğrulamasında kendi SMS kodumuz kullanılır.
+- Site yöneticisi de aynı yöntemle girer; yetkisi veritabanında elle verilir, siteden alınamaz.
+- Çalışan hiçbir şeyi değiştiremez.
+- Site yöneticisi salon ekler, aboneliği açıp kapatır. Ödeme başta elden ya da havaleyle alınır.
+
+## Bildirimler
+
+- Yeni randevuda ve iptalde bildirim gider.
+- Çalışan yalnızca **kendisine alınan** randevular ve onların iptalleri için bildirim alır.
+- Salon sahibine giden SMS ayarlardan açılıp kapatılabilir (öneri, SMS masrafını azaltmak için).
+
+## Randevu geliri
+
+- Yalnızca salon sahibi görür. Aylık toplam ve hizmete göre (sakal, saç + sakal gibi) filtrelenir. Çalışana göre filtre (öneri).
+- Randevu alındığı andaki fiyatla hesaplanır; sonradan değişen fiyat eski kayıtları etkilemez.
+- İptal edilen ve gelinmeyen randevular sayılmaz.
+- Başlık "Randevu geliri" olur ve altında şu not durur: "Bu tutar kesin geliri belirtmez; yalnızca randevuyla gelen müşterilerden elde edilen kazancı gösterir."
+
+## Kurallar
+
+- **Çakışma yok:** aynı çalışana üst üste binen iki randevuyu veritabanı reddeder.
+- **Salonlar ayrı:** bir salon başka salonun verisini göremez.
+- **Kapatılan saatler:** aynı çakışma engeline girer; kapalı saate randevu, dolu saate kapatma düşemez.
+- **Boş saatler:** hizmet süresi, çalışma saati, izin ve molalara göre hesaplanır; 30 dakikada bir gösterilir.
+- **Çalışma saatleri:** varsayılan salonun saatleridir; çalışana özel saat tanımlanabilir.
+- **Hizmet ve çalışan:** hangi çalışanın hangi hizmeti yaptığını sahip seçer. Müşteri yalnızca o hizmeti yapan çalışanları görür.
+- **Aktif randevu sınırı:** bir numara aynı salonda en fazla 2 aktif (saati geçmemiş, iptal edilmemiş) randevu tutabilir.
+- **SMS kötüye kullanımı:** numara ve cihaz başına kod sayısı sınırlanır; kodun süresi ve deneme hakkı da sınırlıdır.
+- **Abonelik kapanırsa:** sayfa yeni randevu almaz, eski kayıtlar silinmez.
+- **Kişisel veri:** KVKK aydınlatma metni gerekir (uzmana kontrol ettirilecek) ve telefonun istendiği formda gösterilir. Verinin yurt dışındaki sunucuda tutulması da uzmana sorulur.
+- **Öneri:** randevu en fazla 30 gün ileriye alınır; "fark etmez" seçilirse o hizmeti yapan ve o saatte boş olan bir çalışan atanır.
+
+## Araçlar (öneri)
+
+Next.js + Tailwind, Supabase (Postgres), Vercel, Türkiye'deki ücretli bir SMS sağlayıcısı (Netgsm, İleti Merkezi, Verimor gibi).
+
+## Aşamalar
+
+1. Randevu alma: hizmet, çalışan, saat (SMS'siz deneme).
+2. Salon paneli ve randevu geliri istatistikleri.
+3. SMS doğrulama, müşterinin siteden iptali ve bildirimler.
+4. MVP'yi bitir, projeyi GitHub'a koy.
+5. Düzce'de salonlarla konuş: bir salonda ücretsiz deneme, sonra ücretli satış.
+
+## Açık konular
+
+- Aylık ücret ve SMS masrafının ücrete dahil olup olmadığı
+- SMS sağlayıcısı seçimi
+- Site adı ve alan adı
+- Satıştan önce Vercel'in ücretli planına geçiş (ücretsiz plan ticari kullanıma kapalı)
