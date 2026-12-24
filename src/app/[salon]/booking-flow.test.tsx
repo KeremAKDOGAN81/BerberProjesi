@@ -252,3 +252,11 @@ test("the receipt is gone when the page is opened again", async () => {
   await screen.findByRole("heading", { name: "Hizmet seçin" });
   expect(screen.queryByText("Randevunuz alındı")).toBeNull();
 });
+
+test("the privacy text can be read where the number is asked for", async () => {
+  await reachDetails();
+  const text = screen.getByText(/6698 sayılı/);
+  expect(text.closest("details")?.textContent).toMatch(/Aydınlatma metni/);
+  expect(text.closest("form")).not.toBeNull();
+  expect(screen.getAllByText(/Deneme Berber/).length).toBeGreaterThan(1);
+});

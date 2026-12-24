@@ -1,0 +1,32 @@
+# KVKK aydınlatma metni: uzman kontrolü için notlar
+
+Durum: metin **taslaktır** ve bir hukukçu tarafından onaylanmamıştır. Gerçek müşteriye açılmadan önce kontrol edilmelidir.
+
+Metnin kendisi `src/components/privacy.tsx` dosyasındadır. Müşteriye, telefonunu yazdığı iki formda gösterilir: randevu alma ve "Randevum". Köşeli parantezler henüz belli olmayan yerlerdir.
+
+## Sistem gerçekte ne saklıyor?
+
+| Veri | Nerede | Kim görür | Süre |
+| --- | --- | --- | --- |
+| Müşterinin adı, hizmet, çalışan, saat, durum | Randevu tablosu | Salon sahibi ve salonun bütün çalışanları | Şu anda süresiz |
+| Randevunun fiyatı | Randevu tablosu | Yalnızca salon sahibi | Şu anda süresiz |
+| Müşterinin cep numarası | Ayrı tablo | Salon sahibi ve randevunun çalışanı | Şu anda süresiz |
+| SMS kodu (şifrelenmiş özet), numara, internet adresinin şifrelenmiş özeti | Kod tablosu | Hiçbir kullanıcı | Bir günü geçenler, sonraki kod istenince silinir |
+| Numara doğrulama çerezi | Müşterinin tarayıcısı | Yalnızca sunucu okur | 15 dakika |
+| Salon çalışanının adı ve cep numarası | Ekip ve giriş tabloları | Adı salon ekibi görür; numarayı salon sahibi ve site yöneticisi | Hesap durdukça |
+
+SMS bildirimleri: çalışana ve isteyen salon sahibine giden mesajda müşterinin adı, hizmet ve saat yazar; müşterinin numarası yazmaz.
+
+Veritabanı Supabase üzerinde, AWS'nin Frankfurt (Almanya) bölgesindedir. Site Vercel'de yayınlanacaktır. SMS sağlayıcısı henüz seçilmedi.
+
+## Uzmana sorulacaklar
+
+1. Veri sorumlusunun salon, sitenin veri işleyen olması doğru mu? Salonla yazılı veri işleme sözleşmesi nasıl olmalı?
+2. Verinin Almanya'daki sunucuda tutulması ve Vercel kullanılması Kanun'un 9. maddesine göre neye dayanmalı (standart sözleşme gibi) ve Kurum'a bildirim gerekir mi?
+3. Seçilen hukuki sebepler (sözleşmenin kurulması ya da ifası, meşru menfaat) doğru mu? Açık rıza gereken bir işlem var mı?
+4. Randevu kayıtları ne kadar saklanmalı? Sistemde şu anda otomatik silme yok; süre belli olunca eklenmeli.
+5. Salon, müşteriyi telefonla ya da yüz yüze kaydederse aydınlatma nasıl yapılmalı?
+6. Bildirim ve doğrulama SMS'leri ticari ileti sayılır mı, İYS kaydı gerekir mi?
+7. Salonların VERBİS'e kayıt yükümlülüğü var mı?
+8. Panel kullanan salon sahibi ve çalışanlar için ayrı bir metin gerekir mi?
+9. Müşteri silme talebini salona iletirse izlenecek yol ne olmalı? Numara silinirken gelir kaydı kalabilir mi?

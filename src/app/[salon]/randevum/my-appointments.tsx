@@ -12,6 +12,7 @@ import {
 import { CodeForm, codeErrorText } from "@/components/code-form";
 import { ErrorNote, Field, primaryButton } from "@/components/form";
 import { Scene } from "@/components/motion";
+import { PrivacyNote } from "@/components/privacy";
 import { formatClock, formatDay, formatMoney, formatPhone } from "@/lib/format";
 import { istanbulDate } from "@/lib/istanbul-time";
 import type { MyAppointment } from "@/lib/my-appointments";
@@ -32,9 +33,11 @@ const steps: Step[] = ["phone", "code", "list"];
 
 export function MyAppointments({
   slug,
+  salonName,
   canBook,
 }: {
   slug: string;
+  salonName: string;
   canBook: boolean;
 }) {
   const [step, setStep] = useState<Step>("phone");
@@ -167,6 +170,7 @@ export function MyAppointments({
             <button type="submit" disabled={pending} className={primaryButton}>
               {pending ? "Gönderiliyor…" : "Kod gönder"}
             </button>
+            <PrivacyNote salonName={salonName} />
           </form>
         </Scene>
       )}

@@ -52,7 +52,9 @@ beforeEach(() => {
     .mockResolvedValue({ ok: true, appointments: [first, second] });
   cancel.mockReset();
   problems = vi.spyOn(console, "error");
-  render(<MyAppointments slug="deneme-berber" canBook />);
+  render(
+    <MyAppointments slug="deneme-berber" salonName="Deneme Berber" canBook />,
+  );
 });
 afterEach(() => {
   expect(problems).not.toHaveBeenCalled();

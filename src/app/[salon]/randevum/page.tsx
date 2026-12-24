@@ -34,14 +34,12 @@ async function Content({ slug }: { slug: string }) {
   const page = await getSalonPage(slug);
   if (page.status === "not_found") notFound();
   const isOpen = page.status === "open";
+  const name = isOpen ? page.salon.name : page.name;
   return (
     <>
-      <Sign
-        title={isOpen ? page.salon.name : page.name}
-        morphName="salon-name"
-      />
+      <Sign title={name} morphName="salon-name" />
       <FreshForm>
-        <MyAppointments slug={slug} canBook={isOpen} />
+        <MyAppointments slug={slug} salonName={name} canBook={isOpen} />
       </FreshForm>
       <div className="mt-6">
         <BackLink href={`/${slug}`}>Salon sayfasına dön</BackLink>
