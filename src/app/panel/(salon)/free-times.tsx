@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { DaySchedule, StaffFreeTimes } from "@/lib/day-schedule";
 import { formatClock } from "@/lib/format";
 import { addAppointmentLink } from "./add-appointment-link";
+import { awayText } from "./away-text";
 
 /**
  * On a phone the day is a list, which has no empty space to press. This names
@@ -17,20 +18,20 @@ export function FreeTimes({
   staff: DaySchedule["staff"];
   freeTimes: StaffFreeTimes[];
 }) {
-  const people = staff.flatMap(({ id, name }) => {
+  const people = staff.flatMap(({ id, name, away }) => {
     const free = freeTimes.find((f) => f.staffId === id);
-    return free ? { id, name, times: free.times } : [];
+    return free ? { id, name, away, times: free.times } : [];
   });
   if (people.every((person) => person.times.length === 0)) return null;
 
   return (
     <section className="sheet mb-4">
       <h3 className="px-4 py-3 text-lg font-bold">Boş saatler</h3>
-      {people.map(({ id, name, times }) => (
+      {people.map(({ id, name, away, times }) => (
         <div key={id} className="py-3">
           <p className="px-4 text-muted">{name}</p>
           {times.length === 0 ? (
-            <p className="px-4">Boş saat yok</p>
+            <p className="px-4">{away ? awayText[away] : "Boş saat yok"}</p>
           ) : (
             <ul
               aria-label={name}

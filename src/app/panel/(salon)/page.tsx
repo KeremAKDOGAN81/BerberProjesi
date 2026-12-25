@@ -20,6 +20,7 @@ import { DayList } from "./day-list";
 import { DaySummary } from "./day-summary";
 import { EmptyDay } from "./empty-day";
 import { FreeTimes } from "./free-times";
+import { LeaveNotice } from "./leave-notice";
 import { PeriodNav } from "./period-nav";
 
 const EVERYONE = "herkes";
@@ -163,6 +164,7 @@ async function PanelHome({
           </div>
         )}
       </div>
+      {isOwner && <LeaveNotice schedule={schedule} now={now} />}
       <DaySummary
         // Another day comes in anew.
         key={date}

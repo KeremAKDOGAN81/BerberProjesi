@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { istanbulInstant, toMinutes } from "@/lib/istanbul-time";
+import { cancelAppointments } from "@/lib/leave-clashes";
 import {
   loadMoveTimes,
   moveAppointment,
@@ -98,6 +99,25 @@ export async function submitEntryChange(
     );
   }
   // Also after "changed", so the owner sees what the entry looks like now.
-  revalidatePath("/panel");
+  revalidatePath("/panel", "layout");
   return result;
+}
+
+/** For the appointments left standing when someone goes on leave. */
+export async function submitCancelAll(ids: string[]): Promise<OwnerResult> {
+  const { session, db } = await clients();
+  const result = await cancelAppointments({ session, db }, ids);
+  if (result.ok) {
+    after(async () => {
+      for (const id of result.ids) {
+        await notifyAppointment(db, {
+          event: "cancelled",
+          by: "owner",
+          appointment: { id },
+        });
+      }
+    });
+  }
+  revalidatePath("/panel", "layout");
+  return result.ok ? { ok: true } : result;
 }

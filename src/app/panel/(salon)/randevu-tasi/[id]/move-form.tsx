@@ -10,12 +10,17 @@ import type { MovableAppointment } from "@/lib/move-appointment";
 import { loadFreeMoveTimes, submitMove } from "../../owner-actions";
 import { ownerErrorText } from "../../owner-errors";
 
+const LEAVE_LIST = "/panel/izinli-randevular";
+
 export function MoveForm({
   appointment,
   today,
+  backToLeave = false,
 }: {
   appointment: MovableAppointment;
   today: string;
+  /** Opened from the list of appointments that fall on someone's leave. */
+  backToLeave?: boolean;
 }) {
   const router = useRouter();
   const { id, staff } = appointment;
@@ -55,7 +60,9 @@ export function MoveForm({
       try {
         const result = await submitMove(id, { staffId, date, time });
         if (result.ok) {
-          router.push(`/panel?gun=${date}`, { transitionTypes: ["back"] });
+          router.push(backToLeave ? LEAVE_LIST : `/panel?gun=${date}`, {
+            transitionTypes: ["back"],
+          });
         } else setError(result.error);
       } catch {
         setError("failed");
@@ -168,7 +175,9 @@ export function MoveForm({
             ? "Müşteriye değişiklik SMS ile bildirilir."
             : "Müşterinin numarası yazılı değil. Yeni saati kendiniz haber verin."}
       </p>
-      <BackLink href={`/panel?gun=${oldDate}`}>Takvime dön</BackLink>
+      <BackLink href={backToLeave ? LEAVE_LIST : `/panel?gun=${oldDate}`}>
+        {backToLeave ? "Listeye dön" : "Takvime dön"}
+      </BackLink>
     </form>
   );
 }

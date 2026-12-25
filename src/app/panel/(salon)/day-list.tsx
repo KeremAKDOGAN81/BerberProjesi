@@ -7,12 +7,15 @@ export function DayList({
   schedule,
   showStaff,
   canEdit,
+  isLeaveList,
   now,
 }: {
   schedule: DaySchedule;
   showStaff: boolean;
   /** Only hides the buttons; the server checks the owner again. */
   canEdit: boolean;
+  /** Not a day of the calendar but what needs another one. */
+  isLeaveList?: boolean;
   now: Date;
 }) {
   if (schedule.entries.length === 0) {
@@ -70,7 +73,13 @@ export function DayList({
                   {formatPhone(entry.phone)}
                 </a>
               )}
-              {canEdit && <EntryActions entry={entry} now={now} />}
+              {canEdit && (
+                <EntryActions
+                  entry={entry}
+                  now={now}
+                  isLeaveList={isLeaveList}
+                />
+              )}
             </div>
           </li>
         );

@@ -13,7 +13,7 @@ export default function BlockHoursPage({
     <Scene>
       <Sign title="Saat kapat" />
       <p className="mt-3 text-lg">
-        Kapattığınız saatlere randevu alınamaz. Takvimden yeniden açabilirsiniz.
+        Kapattığınız saatlere müşteri randevu alamaz.
       </p>
       <Loading>
         <Content searchParams={searchParams} />

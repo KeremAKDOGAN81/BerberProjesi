@@ -25,7 +25,12 @@ export default function SalonPanelLayout({ children }: LayoutProps<"/panel">) {
 const calendar: { href: string; icon: IconName; within: string[] } = {
   href: "/panel",
   icon: "calendar",
-  within: ["/panel/randevu-ekle", "/panel/saat-kapat"],
+  within: [
+    "/panel/randevu-ekle",
+    "/panel/randevu-tasi",
+    "/panel/saat-kapat",
+    "/panel/izinli-randevular",
+  ],
 };
 
 async function loadViewer() {

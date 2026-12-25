@@ -9,19 +9,23 @@ import { MoveForm } from "./move-form";
 
 type Props = PageProps<"/panel/randevu-tasi/[id]">;
 
-export default function MoveAppointmentPage({ params }: Props) {
+export default function MoveAppointmentPage(props: Props) {
   return (
     <Scene>
       <Sign title="Randevuyu taşı" />
       <Loading>
-        <Content params={params} />
+        <Content {...props} />
       </Loading>
     </Scene>
   );
 }
 
-async function Content({ params }: Pick<Props, "params">) {
-  const [{ db, member }, { id }] = await Promise.all([requireOwner(), params]);
+async function Content({ params, searchParams }: Props) {
+  const [{ db, member }, { id }, { don }] = await Promise.all([
+    requireOwner(),
+    params,
+    searchParams,
+  ]);
   const appointment = await loadMovable(db, member.salon.id, id);
   if (!appointment) {
     return (
@@ -40,6 +44,7 @@ async function Content({ params }: Pick<Props, "params">) {
         key={`${appointment.staffId} ${appointment.startsAt}`}
         appointment={appointment}
         today={istanbulDate(new Date())}
+        backToLeave={don === "izin"}
       />
     </FreshForm>
   );

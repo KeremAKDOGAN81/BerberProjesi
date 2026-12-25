@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ErrorNote } from "@/components/form";
 import type { SettingsError, SettingsResult } from "@/lib/settings-result";
@@ -77,6 +78,21 @@ export function SaveStatus({
   );
 }
 
-/** What to tell the owner about appointments a change did not touch. */
-export const stillBooked = (count: number) =>
-  `Takvimde ${count} randevu duruyor. Müşterileri arayıp bu randevuları takvimden iptal edin ya da yerinde bırakın.`;
+/** The appointments a change did not touch, and the way to them. */
+export function StillBooked({ count = 0 }: { count?: number }) {
+  if (count === 0) return null;
+  return (
+    <div className="arrive mb-4 rounded-xl bg-surface px-4 py-3 ring-1 ring-danger">
+      <p className="font-semibold text-danger">
+        Bu günlere alınmış {count} randevu duruyor.
+      </p>
+      <Link
+        href="/panel/izinli-randevular"
+        transitionTypes={["forward"]}
+        className="inline-flex min-h-12 items-center font-semibold text-accent underline underline-offset-4"
+      >
+        Randevulara bak
+      </Link>
+    </div>
+  );
+}

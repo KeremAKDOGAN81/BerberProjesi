@@ -8,7 +8,7 @@ import {
   submitStaffDetails,
   submitStaffServices,
 } from "../../team-actions";
-import { SaveStatus, stillBooked, useSave } from "@/components/use-save";
+import { SaveStatus, StillBooked, useSave } from "@/components/use-save";
 
 const checkRow = "flex min-h-12 cursor-pointer items-center gap-3 text-lg";
 const checkBox = "size-6 shrink-0 accent-accent";
@@ -147,7 +147,6 @@ export function MembershipControls({
 }) {
   const [confirming, setConfirming] = useState(false);
   const save = useSave();
-  const affected = save.saved?.affected ?? 0;
   const change = (active: boolean) =>
     save.run(
       () => submitStaffActive(id, active),
@@ -156,12 +155,8 @@ export function MembershipControls({
 
   return (
     <div className="mt-8">
-      <SaveStatus
-        save={save}
-        savedText={
-          isActive ? "Yeniden ekipte." : affected ? stillBooked(affected) : ""
-        }
-      />
+      <SaveStatus save={save} savedText={isActive ? "Yeniden ekipte." : ""} />
+      <StillBooked count={save.saved?.affected} />
       {confirming ? (
         <div className="rounded-xl bg-surface p-4 ring-1 ring-line">
           <p className="mb-4 text-lg">

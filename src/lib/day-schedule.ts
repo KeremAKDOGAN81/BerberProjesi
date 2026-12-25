@@ -18,12 +18,15 @@ export type ScheduleEntry = {
   phone: string | null;
 };
 
+/** Why someone is not there on a day: leave, a closed salon, or no longer. */
+export type Away = "leave" | "holiday" | "left";
+
 export type DaySchedule = {
-  staff: { id: string; name: string }[];
+  staff: { id: string; name: string; away?: Away }[];
   entries: ScheduleEntry[];
 };
 
-type AppointmentRow = {
+export type AppointmentRow = {
   id: string;
   kind: ScheduleEntry["kind"];
   status: ScheduleEntry["status"];
@@ -35,6 +38,21 @@ type AppointmentRow = {
   appointment_contacts: { phone: string }[];
 };
 
+export const entryColumns = `id, kind, status, starts_at, ends_at, staff_id,
+  customer_name, services(name), appointment_contacts(phone)`;
+
+export const toEntry = (row: AppointmentRow): ScheduleEntry => ({
+  id: row.id,
+  kind: row.kind,
+  status: row.status,
+  startsAt: row.starts_at,
+  endsAt: row.ends_at,
+  staffId: row.staff_id,
+  customerName: row.customer_name,
+  serviceName: row.services?.name ?? null,
+  phone: row.appointment_contacts[0]?.phone ?? null,
+});
+
 /**
  * One salon day. `session` must be the signed-in person's own client: the
  * database then leaves out phone numbers they may not see, so those never
@@ -45,46 +63,55 @@ export async function loadDaySchedule(
   salonId: string,
   date: string,
 ): Promise<DaySchedule> {
-  const [appointments, staff] = await Promise.all([
+  const dayStart = istanbulInstant(date, 0).toISOString();
+  const dayEnd = istanbulInstant(date, 24 * 60).toISOString();
+  const [appointments, staff, timeOff] = await Promise.all([
     session
       .from("appointments")
-      .select(
-        `id, kind, status, starts_at, ends_at, staff_id, customer_name,
-         services(name), appointment_contacts(phone)`,
-      )
+      .select(entryColumns)
       .eq("salon_id", salonId)
       .neq("status", "cancelled")
-      .lt("starts_at", istanbulInstant(date, 24 * 60).toISOString())
-      .gt("ends_at", istanbulInstant(date, 0).toISOString())
+      .lt("starts_at", dayEnd)
+      .gt("ends_at", dayStart)
       .order("starts_at")
       .overrideTypes<AppointmentRow[], { merge: false }>(),
     session
       .from("staff")
       .select("id, name, is_active, is_bookable")
       .eq("salon_id", salonId),
+    session
+      .from("time_off")
+      .select("staff_id")
+      .eq("salon_id", salonId)
+      // The whole day; anyone away for a part of it still works.
+      .lte("starts_at", dayStart)
+      .gte("ends_at", dayEnd),
   ]);
-  if (appointments.error || staff.error) {
+  if (appointments.error || staff.error || timeOff.error) {
     throw new Error("Could not load schedule");
   }
 
   const busyIds = new Set(appointments.data.map((row) => row.staff_id));
+  const offIds = new Set(timeOff.data.map((row) => row.staff_id));
+  const awayOf = (s: { id: string; is_active: boolean }): Away | undefined =>
+    !s.is_active
+      ? "left"
+      : offIds.has(s.id)
+        ? "leave"
+        : offIds.has(null)
+          ? "holiday"
+          : undefined;
   return {
     // Someone who has left still shows on the days they worked.
     staff: staff.data
       .filter((s) => (s.is_active && s.is_bookable) || busyIds.has(s.id))
-      .map((s) => ({ id: s.id as string, name: s.name as string }))
+      .map((s) => ({
+        id: s.id as string,
+        name: s.name as string,
+        away: awayOf(s as { id: string; is_active: boolean }),
+      }))
       .sort((a, b) => a.name.localeCompare(b.name, "tr")),
-    entries: appointments.data.map((row) => ({
-      id: row.id,
-      kind: row.kind,
-      status: row.status,
-      startsAt: row.starts_at,
-      endsAt: row.ends_at,
-      staffId: row.staff_id,
-      customerName: row.customer_name,
-      serviceName: row.services?.name ?? null,
-      phone: row.appointment_contacts[0]?.phone ?? null,
-    })),
+    entries: appointments.data.map(toEntry),
   };
 }
 

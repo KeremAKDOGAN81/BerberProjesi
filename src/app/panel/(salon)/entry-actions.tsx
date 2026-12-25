@@ -15,9 +15,12 @@ const actionButton =
 export function EntryActions({
   entry: { id, kind, status, startsAt },
   now,
+  isLeaveList = false,
 }: {
   entry: ScheduleEntry;
   now: Date;
+  /** After a move the owner goes on with the list this stands in. */
+  isLeaveList?: boolean;
 }) {
   const isBlock = kind === "block";
   const isNoShow = status === "no_show";
@@ -80,7 +83,7 @@ export function EntryActions({
                 button("Gelmedi", () => apply("no_show"))}
               {canMove && (
                 <Link
-                  href={`/panel/randevu-tasi/${id}`}
+                  href={`/panel/randevu-tasi/${id}${isLeaveList ? "?don=izin" : ""}`}
                   transitionTypes={["forward"]}
                   className={`inline-flex items-center ${actionButton}`}
                 >

@@ -66,7 +66,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Aboneliği kapalı salonun sayfasında da telefon görünüyor.
 - [x] **Görev 23.** Paylaşılan bağlantının görseli, sekme ikonu ve cama asılacak QR kodlu afiş
   - Bitti: Bağlantı görselle açılıyor; afiş panelden yazdırılıyor ve QR kod salonun sayfasını açıyor.
-- [ ] **Görev 24.** "Bugün gelemiyorum": izin verilince çakışan randevuların listesi ve oradan iptali
+- [x] **Görev 24.** "Bugün gelemiyorum": izin verilince çakışan randevuların listesi ve oradan iptali
   - Bitti: Hangi randevuların durduğu görülüyor ve aynı ekrandan iptal ediliyor.
 - [ ] **Görev 25.** Son dakika sınırı: müşteri en geç ne kadar önce randevu alabilir, sahip seçer
   - Bitti: Sınırın altındaki saat müşteriye gösterilmiyor ve sunucu da reddediyor; sahip yine ekleyebiliyor.

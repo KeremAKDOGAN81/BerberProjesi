@@ -6,7 +6,7 @@ import { formatDay } from "@/lib/format";
 import type { TimeOffSetting } from "@/lib/hours-settings";
 import { EntryList } from "./entry-list";
 import { submitTimeOff } from "./team-actions";
-import { SaveStatus, stillBooked, useSave } from "@/components/use-save";
+import { SaveStatus, StillBooked, useSave } from "@/components/use-save";
 
 export function TimeOffEditor({
   staffId,
@@ -20,7 +20,6 @@ export function TimeOffEditor({
   const [firstDay, setFirstDay] = useState("");
   const [lastDay, setLastDay] = useState("");
   const save = useSave();
-  const affected = save.saved?.affected ?? 0;
   const noun = staffId ? "İzin" : "Tatil";
 
   return (
@@ -68,10 +67,8 @@ export function TimeOffEditor({
           value={lastDay}
           onChange={setLastDay}
         />
-        <SaveStatus
-          save={save}
-          savedText={`${noun} eklendi.${affected ? ` ${stillBooked(affected)}` : ""}`}
-        />
+        <SaveStatus save={save} savedText={`${noun} eklendi.`} />
+        <StillBooked count={save.saved?.affected} />
         <button
           type="submit"
           disabled={save.pending}

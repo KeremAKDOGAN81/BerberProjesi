@@ -144,6 +144,38 @@ test("opening hours come from the salon, with a usual day when closed", async ()
   });
 });
 
+test("everyone sees who is away for the whole day", async () => {
+  const away = async (user: TestUser) =>
+    (await loadDaySchedule(user.client, salon.id, DAY)).staff.map((s) => [
+      s.name,
+      s.away,
+    ]);
+  const leave = async (staff_id: string | null, from: string, to: string) =>
+    must(
+      await admin
+        .from("time_off")
+        .insert({ salon_id: salon.id, staff_id, starts_at: from, ends_at: to })
+        .select("id")
+        .single(),
+    ).id as string;
+  const [start, end] = [`${DAY}T00:00:00+03:00`, "2030-06-04T00:00:00+03:00"];
+  const ids = [
+    await leave(salon.employeeStaffId, start, end),
+    // Half a day is not a day off.
+    await leave(salon.ownerStaffId, start, `${DAY}T12:00:00+03:00`),
+  ];
+  expect(await away(employee)).toEqual([
+    ["Çalışan", "leave"],
+    ["Sahip", undefined],
+  ]);
+  ids.push(await leave(null, start, end));
+  expect(await away(owner)).toEqual([
+    ["Çalışan", "leave"],
+    ["Sahip", "holiday"],
+  ]);
+  must(await admin.from("time_off").delete().in("id", ids).select());
+});
+
 test("free times leave out breaks, leave and what is taken", async () => {
   // The owner has one 30 minute service; the employee performs none.
   must(

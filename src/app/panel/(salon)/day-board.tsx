@@ -8,6 +8,7 @@ import { formatClock, formatPhone } from "@/lib/format";
 import { istanbulDate, istanbulInstant } from "@/lib/istanbul-time";
 import { Icon, Initials } from "@/components/icons";
 import { addAppointmentLink } from "./add-appointment-link";
+import { awayText } from "./away-text";
 import { EntryActions } from "./entry-actions";
 
 const PIXELS_PER_MINUTE = 1.6;
@@ -60,11 +61,13 @@ export function DayBoard({
   const isCrowded = staff.length > 3;
   const minWidth = `${staff.length * 9 + 4}rem`;
 
-  const countFor = (staffId: string) => {
+  const detailFor = ({ id, away }: DaySchedule["staff"][number]) => {
     const count = entries.filter(
-      (e) => e.staffId === staffId && e.kind === "appointment",
+      (e) => e.staffId === id && e.kind === "appointment",
     ).length;
-    return count ? `${count} randevu` : "Randevu yok";
+    const appointments = count ? `${count} randevu` : "Randevu yok";
+    if (!away) return appointments;
+    return count ? `${awayText[away]}, ${appointments}` : awayText[away];
   };
 
   const spotsFor = (staffId: string) =>
@@ -93,7 +96,7 @@ export function DayBoard({
               <h4 className="text-lg leading-tight font-bold break-words">
                 {person.name}
               </h4>
-              <p className="text-muted">{countFor(person.id)}</p>
+              <p className="text-muted">{detailFor(person)}</p>
             </div>
           </div>
         ))}
@@ -129,9 +132,10 @@ export function DayBoard({
           <ol
             key={person.id}
             aria-label={person.name}
-            className="relative min-w-0 flex-1 border-l border-line"
+            className={`relative min-w-0 flex-1 border-l border-line ${person.away ? "hatched" : ""}`}
           >
-            {bookable.includes(person.id) &&
+            {!person.away &&
+              bookable.includes(person.id) &&
               spotsFor(person.id).map(({ from, to, time }) => (
                 <li
                   key={from}
