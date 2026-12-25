@@ -38,7 +38,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MAX_DAYS_AHEAD = 365;
 
-const refuse = (error: OwnerError): OwnerResult => ({ ok: false, error });
+export const refuse = (error: OwnerError) => ({ ok: false as const, error });
 const isUuid = (value: unknown): value is string =>
   typeof value === "string" && UUID.test(value);
 /** "14:30" */
@@ -46,10 +46,10 @@ export const isClock = (value: unknown): value is string =>
   typeof value === "string" && CLOCK.test(value);
 
 /** Exclusion constraint, or a deadlock between two writers for one hour. */
-const isConflict = (code: string) => code === "23P01" || code === "40P01";
+export const isConflict = (code: string) => code === "23P01" || code === "40P01";
 
 /** Today or later, so an earlier walk-in today can still be entered. */
-function isEnterableDate(date: unknown, now: Date): date is string {
+export function isEnterableDate(date: unknown, now: Date): date is string {
   if (typeof date !== "string" || !isCalendarDate(date)) return false;
   const today = istanbulDate(now);
   return date >= today && date <= addDays(today, MAX_DAYS_AHEAD);

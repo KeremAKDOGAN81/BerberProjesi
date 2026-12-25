@@ -239,3 +239,54 @@ test("a failing SMS neither throws nor stops the others", async () => {
   expect(JSON.stringify(log.mock.calls)).not.toMatch(/\+90/);
   log.mockRestore();
 });
+
+test("a move tells the customer the new time, not that it was cancelled", async () => {
+  const id = await appointment(salon.employeeStaffId);
+  const news = {
+    event: "moved",
+    by: "owner",
+    appointment: { id },
+    from: { staffId: salon.employeeStaffId, startsAt: "2030-06-02T08:00:00Z" },
+  } as const;
+  const messages = await sent(news);
+  expect(Object.keys(messages).sort()).toEqual(
+    [employeePhone, customerPhone].sort(),
+  );
+  expect(messages[employeePhone]).toBe(
+    "Randevu saati değişti: 3 Haziran Pazartesi 10:00, Saç, Ayşe Deneme, eski saati 2 Haziran Pazar 11:00",
+  );
+  expect(messages[customerPhone]).toMatch(
+    /^Test Salonu: 2 Haziran 11:00 randevunuzun yeni saati: 3 Haziran Pazartesi 10:00\./,
+  );
+  // Saved without a change.
+  expect(
+    await sent({ ...news, from: { ...news.from, startsAt: TEN } }),
+  ).toEqual({});
+});
+
+test("handed to a colleague, both employees and the customer are told", async () => {
+  const id = await appointment(salon.employeeStaffId);
+  const { id: colleagueId } = must(
+    await admin
+      .from("staff")
+      .select("id")
+      .eq("salon_id", salon.id)
+      .eq("name", "Diğer")
+      .single(),
+  );
+  expect(
+    await sent({
+      event: "moved",
+      by: "owner",
+      appointment: { id },
+      from: { staffId: colleagueId, startsAt: TEN },
+    }),
+  ).toEqual({
+    [employeePhone]:
+      "Yeni randevu: 3 Haziran Pazartesi 10:00, Saç, Ayşe Deneme",
+    [colleaguePhone]:
+      "Randevu başka çalışana geçti: 3 Haziran Pazartesi 10:00, Saç, Ayşe Deneme, çalışan Çalışan",
+    [customerPhone]:
+      "Test Salonu: 3 Haziran Pazartesi 10:00 randevunuzun yeni çalışanı: Çalışan.",
+  });
+});

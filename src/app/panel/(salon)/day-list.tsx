@@ -70,14 +70,7 @@ export function DayList({
                   {formatPhone(entry.phone)}
                 </a>
               )}
-              {canEdit && (
-                <EntryActions
-                  id={entry.id}
-                  isBlock={isBlock}
-                  isNoShow={entry.status === "no_show"}
-                  hasStarted={isNow || isOver}
-                />
-              )}
+              {canEdit && <EntryActions entry={entry} now={now} />}
             </div>
           </li>
         );

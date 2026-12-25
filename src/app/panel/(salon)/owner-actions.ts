@@ -3,6 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { istanbulInstant, toMinutes } from "@/lib/istanbul-time";
+import {
+  loadMoveTimes,
+  moveAppointment,
+  type MoveResult,
+} from "@/lib/move-appointment";
 import { notifyAppointment } from "@/lib/notifications";
 import {
   addAppointment,
@@ -40,6 +45,34 @@ export async function submitAppointment(
     );
     revalidatePath("/panel");
   }
+  return result;
+}
+
+export async function loadFreeMoveTimes(
+  id: string,
+  to: { staffId: string; date: string },
+): Promise<string[]> {
+  return loadMoveTimes(await clients(), id, to);
+}
+
+export async function submitMove(
+  id: string,
+  to: { staffId: string; date: string; time: string },
+): Promise<MoveResult> {
+  const { session, db } = await clients();
+  const result = await moveAppointment({ session, db }, id, to);
+  if (result.ok) {
+    after(() =>
+      notifyAppointment(db, {
+        event: "moved",
+        by: "owner",
+        appointment: { id },
+        from: result.from,
+      }),
+    );
+  }
+  // Also after a refusal: someone else may have taken the time.
+  revalidatePath("/panel");
   return result;
 }
 

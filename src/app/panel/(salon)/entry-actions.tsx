@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
+import type { ScheduleEntry } from "@/lib/day-schedule";
+import { istanbulDate } from "@/lib/istanbul-time";
 import type { EntryChange } from "@/lib/owner-schedule";
 import { submitEntryChange } from "./owner-actions";
 import { ownerErrorText } from "./owner-errors";
@@ -10,16 +13,18 @@ const actionButton =
 
 /** The owner's buttons under one calendar entry. */
 export function EntryActions({
-  id,
-  isBlock,
-  isNoShow,
-  hasStarted,
+  entry: { id, kind, status, startsAt },
+  now,
 }: {
-  id: string;
-  isBlock: boolean;
-  isNoShow: boolean;
-  hasStarted: boolean;
+  entry: ScheduleEntry;
+  now: Date;
 }) {
+  const isBlock = kind === "block";
+  const isNoShow = status === "no_show";
+  const hasStarted = new Date(startsAt) <= now;
+  // Someone who missed the morning may still come in the afternoon.
+  const canMove =
+    !isBlock && istanbulDate(new Date(startsAt)) >= istanbulDate(now);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<keyof typeof ownerErrorText>();
   const [pending, startTransition] = useTransition();
@@ -73,6 +78,15 @@ export function EntryActions({
               {!isBlock &&
                 hasStarted &&
                 button("Gelmedi", () => apply("no_show"))}
+              {canMove && (
+                <Link
+                  href={`/panel/randevu-tasi/${id}`}
+                  transitionTypes={["forward"]}
+                  className={`inline-flex items-center ${actionButton}`}
+                >
+                  Taşı
+                </Link>
+              )}
               {button(isBlock ? "Saati aç" : "İptal et", () =>
                 setConfirming(true),
               )}

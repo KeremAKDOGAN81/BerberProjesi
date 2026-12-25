@@ -60,7 +60,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
 
 - [x] **Görev 20.** Takvimde boş saate dokunup randevu eklemek
   - Bitti: Form çalışan, gün ve saatle dolu açılıyor; telefonda boş saatler çalışan çalışan görünüyor.
-- [ ] **Görev 21.** Randevuyu başka saate ya da çalışana taşımak
+- [x] **Görev 21.** Randevuyu başka saate ya da çalışana taşımak
   - Bitti: İptal edip yeniden yazmadan taşınıyor; dolu saate taşınamıyor; müşteriye "iptal" değil yeni saat haber veriliyor.
 - [ ] **Görev 22.** Salon sayfasında telefon, adres, yol tarifi ve Instagram; sahip panelden düzenler
   - Bitti: Aboneliği kapalı salonun sayfasında da telefon görünüyor.

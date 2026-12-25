@@ -21,6 +21,8 @@ export async function loadStaffDays(
   db: SupabaseClient,
   salonId: string,
   date: string,
+  /** An appointment whose hours count as free. */
+  { except }: { except?: string } = {},
 ): Promise<(staffId: string) => StaffDay> {
   const weekday = isoWeekday(date);
   const dayStart = istanbulInstant(date, 0).toISOString();
@@ -42,11 +44,12 @@ export async function loadStaffDays(
       .lt("starts_at", dayEnd)
       .gt("ends_at", dayStart)
       .then(rows<Range>),
-    inSalon("appointments", "staff_id, starts_at, ends_at")
+    inSalon("appointments", "id, staff_id, starts_at, ends_at")
       .neq("status", "cancelled")
       .lt("starts_at", dayEnd)
       .gt("ends_at", dayStart)
-      .then(rows<Range>),
+      .then(rows<Range & { id: string }>)
+      .then((taken) => taken.filter((row) => row.id !== except)),
   ]);
 
   return (staffId) => {

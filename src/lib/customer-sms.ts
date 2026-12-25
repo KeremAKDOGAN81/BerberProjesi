@@ -26,9 +26,30 @@ export const confirmationText = (salon: Salon, startsAt: string) =>
 export const reminderText = (salon: Salon, startsAt: string) =>
   write(
     salon,
-    `Yarın (${dayOf(startsAt).replace(/ \S+$/, "")}) saat ${formatClock(startsAt)} randevunuz var.`,
+    `Yarın (${withoutWeekday(dayOf(startsAt))}) saat ${formatClock(startsAt)} randevunuz var.`,
     "Gelemezseniz iptal edin:",
   );
+
+/** `staffName` only when someone else takes over. */
+export function movedText(
+  salon: Salon,
+  from: string,
+  to: { startsAt: string; staffName?: string },
+) {
+  const [before, day] = [dayOf(from), dayOf(to.startsAt)];
+  const staff = to.staffName && shorten(to.staffName, 25);
+  if (Date.parse(from) === Date.parse(to.startsAt)) {
+    return write(
+      salon,
+      `${before} ${formatClock(from)} randevunuzun yeni çalışanı: ${staff}.`,
+    );
+  }
+  const message = `${withoutWeekday(before)} ${formatClock(from)} randevunuzun yeni saati: ${day} ${formatClock(to.startsAt)}`;
+  // There is no room for both the name and the link.
+  return staff
+    ? write(salon, `${message}, çalışan ${staff}.`)
+    : write(salon, `${message}.`, "İptal için:");
+}
 
 export const cancelledText = (salon: Salon, startsAt: string) =>
   write(
@@ -38,6 +59,7 @@ export const cancelledText = (salon: Salon, startsAt: string) =>
 
 /** "26 Aralık Cumartesi" */
 const dayOf = (startsAt: string) => formatDay(istanbulDate(new Date(startsAt)));
+const withoutWeekday = (day: string) => day.replace(/ \S+$/, "");
 
 /** `linkLabel` adds the page where customers cancel by themselves. */
 function write(salon: Salon, message: string, linkLabel?: string): string {

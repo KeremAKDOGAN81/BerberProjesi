@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import {
   cancelledText,
   confirmationText,
+  movedText,
   reminderText,
   siteUrl,
 } from "./customer-sms";
@@ -25,14 +26,40 @@ test("the customer reads which salon, when, and where to cancel", () => {
   );
 });
 
+test("a moved appointment is named by its old time", () => {
+  vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "ornek.app");
+  const later = "2030-06-04T11:30:00.000Z";
+  expect(movedText(salon, startsAt, { startsAt: later })).toBe(
+    "Akdoğan Berber: 3 Haziran 10:00 randevunuzun yeni saati: 4 Haziran Salı 14:30. İptal için: https://ornek.app/akdogan-berber/randevum",
+  );
+  expect(
+    movedText(salon, startsAt, { startsAt: later, staffName: "Usta Ali" }),
+  ).toBe(
+    "Akdoğan Berber: 3 Haziran 10:00 randevunuzun yeni saati: 4 Haziran Salı 14:30, çalışan Usta Ali.",
+  );
+  expect(movedText(salon, startsAt, { startsAt, staffName: "Usta Ali" })).toBe(
+    "Akdoğan Berber: 3 Haziran Pazartesi 10:00 randevunuzun yeni çalışanı: Usta Ali.",
+  );
+});
+
 test("a long salon name is cut before the message becomes two SMS", () => {
   vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "berber-projesi.vercel.app");
   const long = {
     name: "Çok Uzun Adlı ".repeat(7).trim(),
     slug: "cok-uzun-adli",
   };
-  for (const text of [confirmationText, reminderText, cancelledText]) {
-    const sms = toSmsText(text(long, "2030-09-25T07:00:00.000Z"));
+  const day = "2030-09-25T07:00:00.000Z"; // a Çarşamba in Eylül
+  const to = { startsAt: "2030-09-28T07:00:00.000Z" };
+  const staffName = "Abdurrahman Çelikkanat Oğlu";
+  for (const text of [
+    confirmationText(long, day),
+    reminderText(long, day),
+    cancelledText(long, day),
+    movedText(long, day, to),
+    movedText(long, day, { ...to, staffName }),
+    movedText(long, day, { startsAt: day, staffName }),
+  ]) {
+    const sms = toSmsText(text);
     expect(sms.length).toBeLessThanOrEqual(160);
     expect(sms).toMatch(/^Cok Uzun Adli/);
   }

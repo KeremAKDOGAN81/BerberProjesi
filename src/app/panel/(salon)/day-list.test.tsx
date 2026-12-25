@@ -80,6 +80,12 @@ test("employees get no buttons; owners get the ones that fit", () => {
   cleanup();
   show([entry({})], "2027-03-01T07:10:00Z", true);
   expect(names()).toEqual(["Gelmedi", "İptal et"]);
+  expect(screen.getByRole("link", { name: "Taşı" }).getAttribute("href")).toBe(
+    "/panel/randevu-tasi/1",
+  );
+  cleanup();
+  show([entry({})], "2027-03-02T07:10:00Z", true);
+  expect(screen.queryByRole("link", { name: "Taşı" })).toBeNull();
   cleanup();
   show([entry({ status: "no_show" })], "2027-03-01T09:00:00Z", true);
   expect(names()).toEqual(["Müşteri geldi"]);
