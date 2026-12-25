@@ -72,6 +72,14 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Sınırın altındaki saat müşteriye gösterilmiyor ve sunucu da reddediyor; sahip yine ekleyebiliyor.
 - [x] **Görev 26.** Müşteriye SMS: randevu alınınca onay, bir gün önce akşam hatırlatma; site yöneticisi salon salon açıp kapatır
   - Bitti: Aynı randevu için iki kez hatırlatma gitmiyor; iptal edilen randevuya hatırlatma gitmiyor; müşteri numaralarını veritabanından yalnızca sunucu alabiliyor.
+- [x] **Görev 27.** Müşteri geçmişi: takvimdeki randevuda müşterinin kaç kez geldiği, en son ne yaptırdığı ve kaç kez gelmediği
+  - Bitti: Yalnızca salon sahibi görüyor; başka salonun kaydı karışmıyor; KVKK metni güncel.
+- [ ] **Görev 28.** Müşterinin aynı randevuyu tek dokunuşla yeniden alması
+  - Bitti: Hizmet ve çalışan seçili geliyor, müşteri yalnızca saat seçiyor; kaldırılmış hizmet ya da ayrılmış çalışan sorun çıkarmıyor.
+- [ ] **Görev 29.** Abonelik bitiş tarihi: site yöneticisi tarih yazar
+  - Bitti: Tarihi geçen salon kendiliğinden yeni randevu almıyor; sahip bitmeden önce panelde uyarı görüyor.
+- [ ] **Görev 30.** Hata ekranı ve hata haberi
+  - Bitti: Hata olunca anlaşılır bir ekran çıkıyor; site yöneticisi hatayı `/yonetim` sayfasında görüyor; kayıtta müşteri bilgisi yok.
 
 ## Notlar
 

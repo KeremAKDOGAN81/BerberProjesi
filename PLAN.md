@@ -40,6 +40,7 @@ Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı 
 | Salonun tüm randevu saatlerini görme | Evet | Evet |
 | Kendi randevusunda müşterinin telefonunu görme | Evet | Evet |
 | Başkasının randevusunda müşterinin telefonunu görme | Evet | Hayır |
+| Müşterinin o salondaki geçmişini görme (kaç kez geldi, en son ne yaptırdı, kaç kez gelmedi) | Evet | Hayır |
 | Randevu ekleme, taşıma, iptal, saat kapatma | Evet | Hayır |
 | Salon bilgileri, ekip, hizmet, süre, fiyat, saat, mola düzenleme | Evet | Hayır |
 | Randevu geliri istatistikleri | Evet | Hayır |

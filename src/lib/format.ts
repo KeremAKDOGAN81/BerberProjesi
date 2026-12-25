@@ -21,6 +21,23 @@ export function formatDay(date: string): string {
   return longDay.format(new Date(`${date}T00:00:00Z`));
 }
 
+const pastDay = (year?: "numeric") =>
+  new Intl.DateTimeFormat("tr-TR", {
+    timeZone: "Europe/Istanbul",
+    day: "numeric",
+    month: "long",
+    year,
+  });
+const dayThisYear = pastDay();
+const dayAndYear = pastDay("numeric");
+
+/** An instant as "12 Kasım", with the year once that is no longer clear. */
+export function formatPastDay(instant: string, now: Date): string {
+  const at = new Date(instant);
+  const isClear = now.getTime() - at.getTime() < 300 * 24 * 60 * 60_000;
+  return (isClear ? dayThisYear : dayAndYear).format(at);
+}
+
 /** +905001112233 as "0500 111 22 33". */
 export function formatPhone(phone: string): string {
   return phone.replace(/^\+90(\d{3})(\d{3})(\d{2})(\d{2})$/, "0$1 $2 $3 $4");

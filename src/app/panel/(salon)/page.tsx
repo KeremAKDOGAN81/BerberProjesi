@@ -6,6 +6,7 @@ import { secondaryButton } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
+import { loadCustomerHistories } from "@/lib/customer-history";
 import {
   loadDaySchedule,
   loadFreeTimes,
@@ -14,6 +15,7 @@ import {
 import { formatDay } from "@/lib/format";
 import { addDays, isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
 import { openPanel } from "@/lib/open-panel";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { AutoRefresh, DateJump } from "./day-controls";
 import { DayBoard } from "./day-board";
 import { DayList } from "./day-list";
@@ -76,10 +78,13 @@ async function PanelHome({
       ? query.gun
       : today;
   const canAdd = isOwner && member.salon.subscriptionActive && date >= today;
-  const [schedule, hours, freeTimes] = await Promise.all([
+  const [schedule, hours, freeTimes, histories] = await Promise.all([
     loadDaySchedule(db, member.salon.id, date),
     loadOpenHours(db, member.salon.id, date),
     canAdd ? loadFreeTimes(db, member.salon.id, date, now) : [],
+    isOwner
+      ? loadCustomerHistories(createAdminClient(), member.salon.id, date, now)
+      : {},
   ]);
 
   // Employees start with their own day, owners with everyone's.
@@ -218,6 +223,7 @@ async function PanelHome({
             <div className="lg:hidden">
               <DayList
                 schedule={{ ...schedule, entries }}
+                histories={histories}
                 showStaff={person === EVERYONE && schedule.staff.length > 1}
                 canEdit={isOwner}
                 now={now}
@@ -228,6 +234,7 @@ async function PanelHome({
             <div className="hidden lg:block">
               <DayBoard
                 schedule={{ entries, staff: shownStaff }}
+                histories={histories}
                 date={date}
                 hours={hours}
                 canEdit={isOwner}

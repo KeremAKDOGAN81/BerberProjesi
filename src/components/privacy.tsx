@@ -42,6 +42,11 @@ export function PrivacyText({ salonName }: { salonName: string }) {
           haber vermek ve randevunuzu hatırlatmak için.
         </li>
         <li>
+          Bu salondaki önceki randevularınız (kaç kez geldiğiniz, en son
+          yaptırdığınız hizmet ve gelmediğiniz randevu sayısı): salon sahibinin
+          size daha iyi hizmet vermesi ve boş kalan randevuları azaltması için.
+        </li>
+        <li>
           Cep numaranız ve SMS kodu: numaranın size ait olduğunu doğrulamak
           için.
         </li>
@@ -56,8 +61,8 @@ export function PrivacyText({ salonName }: { salonName: string }) {
         Bilgiler bu sitedeki formla ya da randevuyu salon yazıyorsa salonun
         kaydıyla, elektronik ortamda toplanır. Randevu bilgileri Kanun’un 5.
         maddesindeki “bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili
-        olma”, kötüye kullanımı önleyen kayıtlar “meşru menfaat” sebebine
-        dayanır.
+        olma”, önceki randevularınızın özeti ile kötüye kullanımı önleyen
+        kayıtlar “meşru menfaat” sebebine dayanır.
       </p>
 
       <h3 className={heading}>Kimler görür, kime aktarılır?</h3>

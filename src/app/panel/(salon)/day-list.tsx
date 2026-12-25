@@ -1,16 +1,21 @@
+import type { CustomerHistories } from "@/lib/customer-history";
 import type { DaySchedule } from "@/lib/day-schedule";
 import { formatClock, formatPhone } from "@/lib/format";
+import { CustomerNote } from "./customer-note";
 import { EntryActions } from "./entry-actions";
 
 /** The day in time order. `now` marks who is in the chair. */
 export function DayList({
   schedule,
+  histories = {},
   showStaff,
   canEdit,
   isLeaveList,
   now,
 }: {
   schedule: DaySchedule;
+  /** Only for the owner. */
+  histories?: CustomerHistories;
   showStaff: boolean;
   /** Only hides the buttons; the server checks the owner again. */
   canEdit: boolean;
@@ -73,6 +78,7 @@ export function DayList({
                   {formatPhone(entry.phone)}
                 </a>
               )}
+              <CustomerNote history={histories[entry.id]} now={now} />
               {canEdit && (
                 <EntryActions
                   entry={entry}

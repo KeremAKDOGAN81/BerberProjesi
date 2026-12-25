@@ -3,12 +3,17 @@
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { emptySpots } from "@/lib/availability";
+import type {
+  CustomerHistories,
+  CustomerHistory,
+} from "@/lib/customer-history";
 import type { DaySchedule, ScheduleEntry } from "@/lib/day-schedule";
 import { formatClock, formatPhone } from "@/lib/format";
 import { istanbulDate, istanbulInstant } from "@/lib/istanbul-time";
 import { Icon, Initials } from "@/components/icons";
 import { addAppointmentLink } from "./add-appointment-link";
 import { awayText } from "./away-text";
+import { CustomerNote } from "./customer-note";
 import { EntryActions } from "./entry-actions";
 
 const PIXELS_PER_MINUTE = 1.6;
@@ -22,6 +27,7 @@ export type OpenHours = { from: number; to: number };
  */
 export function DayBoard({
   schedule: { staff, entries },
+  histories = {},
   date,
   hours,
   canEdit,
@@ -29,6 +35,8 @@ export function DayBoard({
   now,
 }: {
   schedule: DaySchedule;
+  /** Only for the owner. */
+  histories?: CustomerHistories;
   date: string;
   /** When the salon is open, in minutes of the day. */
   hours: OpenHours;
@@ -161,6 +169,7 @@ export function DayBoard({
                   <BoardEntry
                     key={entry.id}
                     entry={entry}
+                    history={histories[entry.id]}
                     index={index}
                     top={top}
                     height={place(minute(entry.endsAt)) - top}
@@ -183,6 +192,7 @@ export function DayBoard({
 /** Opens in place to show the phone number and what can be done. */
 function BoardEntry({
   entry,
+  history,
   index,
   top,
   height,
@@ -192,6 +202,7 @@ function BoardEntry({
   onToggle,
 }: {
   entry: ScheduleEntry;
+  history?: CustomerHistory;
   /** Its place in the column. */
   index: number;
   top: number;
@@ -271,6 +282,7 @@ function BoardEntry({
               {formatPhone(entry.phone)}
             </a>
           )}
+          <CustomerNote history={history} now={now} />
           {canEdit && <EntryActions entry={entry} now={now} />}
         </div>
       )}

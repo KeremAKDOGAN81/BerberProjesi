@@ -15,6 +15,8 @@ Metnin kendisi `src/components/privacy.tsx` dosyasındadır. Müşteriye, telefo
 | Numara doğrulama çerezi | Müşterinin tarayıcısı | Yalnızca sunucu okur | 15 dakika |
 | Salon çalışanının adı ve cep numarası | Ekip ve giriş tabloları | Adı salon ekibi görür; numarayı salon sahibi ve site yöneticisi | Hesap durdukça |
 
+Müşteri geçmişi: salon sahibi takvimde, aynı numaranın o salondaki eski randevularından çıkarılan kısa bir özet görür (kaç kez geldi, en son ne yaptırdı, kaç kez gelmedi). Bu özet ayrıca saklanmaz; çalışanlar ve başka salonlar göremez. Sistem bu bilgiye göre kendiliğinden bir şey yapmaz, kimsenin randevusunu engellemez.
+
 SMS bildirimleri: çalışana ve isteyen salon sahibine giden mesajda müşterinin adı, hizmet ve saat yazar; müşterinin numarası yazmaz. Müşteriye randevusu alınınca onay, bir gün önce akşam hatırlatma, salon iptal ederse haber gider; bu mesajlarda salonun adı, randevunun günü ve saati ile iptal sayfasının adresi yazar, müşterinin adı ve hizmet yazmaz.
 
 Veritabanı Supabase üzerinde, AWS'nin Frankfurt (Almanya) bölgesindedir. Site Vercel'de yayınlanacaktır. SMS sağlayıcısı henüz seçilmedi.
@@ -24,6 +26,7 @@ Veritabanı Supabase üzerinde, AWS'nin Frankfurt (Almanya) bölgesindedir. Site
 1. Veri sorumlusunun salon, sitenin veri işleyen olması doğru mu? Salonla yazılı veri işleme sözleşmesi nasıl olmalı?
 2. Verinin Almanya'daki sunucuda tutulması ve Vercel kullanılması Kanun'un 9. maddesine göre neye dayanmalı (standart sözleşme gibi) ve Kurum'a bildirim gerekir mi?
 3. Seçilen hukuki sebepler (sözleşmenin kurulması ya da ifası, meşru menfaat) doğru mu? Açık rıza gereken bir işlem var mı?
+   Salon sahibine gösterilen müşteri geçmişi özeti (özellikle gelmediği randevu sayısı) için meşru menfaat yeterli mi?
 4. Randevu kayıtları ne kadar saklanmalı? Sistemde şu anda otomatik silme yok; süre belli olunca eklenmeli.
 5. Salon, müşteriyi telefonla ya da yüz yüze kaydederse aydınlatma nasıl yapılmalı?
 6. Onay, hatırlatma, iptal ve doğrulama SMS'leri ticari ileti sayılır mı, İYS kaydı gerekir mi?
