@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { reminderText } from "./customer-sms";
 import { addDays, istanbulDate, istanbulInstant } from "./istanbul-time";
+import { reportProblem } from "./site-errors";
 import { sendSms } from "./sms";
 
 type Claimed = {
@@ -62,6 +63,11 @@ export async function sendReminders(
       .update({ reminded_at: null })
       .in("id", failed);
     if (error) throw new Error(`Could not release reminders (${error.code})`);
+    await reportProblem(db, {
+      place: "sms-reminder",
+      kind: "send",
+      message: "Reminder SMS could not be sent",
+    });
   }
   return { sent, failed: failed.length };
 }

@@ -16,6 +16,8 @@ Metnin kendisi `src/components/privacy.tsx` dosyasındadır. Müşteriye, telefo
 | Son seçilen hizmet ve çalışan (ad ve numara yok) | Müşterinin kendi tarayıcısı | O cihazı kullanan | Müşteri tarayıcı verisini silene kadar |
 | Salon çalışanının adı ve cep numarası | Ekip ve giriş tabloları | Adı salon ekibi görür; numarayı salon sahibi ve site yöneticisi | Hesap durdukça |
 
+Sunucu hataları: hatanın türü, hangi sayfada olduğu ve sayısı kaydedilir, 30 gün sonra silinir. Kayda ad, numara ya da ziyaretçinin gönderdiği bilgi yazılmaz.
+
 Müşteri geçmişi: salon sahibi takvimde, aynı numaranın o salondaki eski randevularından çıkarılan kısa bir özet görür (kaç kez geldi, en son ne yaptırdı, kaç kez gelmedi). Bu özet ayrıca saklanmaz; çalışanlar ve başka salonlar göremez. Sistem bu bilgiye göre kendiliğinden bir şey yapmaz, kimsenin randevusunu engellemez.
 
 SMS bildirimleri: çalışana ve isteyen salon sahibine giden mesajda müşterinin adı, hizmet ve saat yazar; müşterinin numarası yazmaz. Müşteriye randevusu alınınca onay, bir gün önce akşam hatırlatma, salon iptal ederse haber gider; bu mesajlarda salonun adı, randevunun günü ve saati ile iptal sayfasının adresi yazar, müşterinin adı ve hizmet yazmaz.

@@ -183,6 +183,43 @@ export async function setSubscriptionEnd(
   return updateSalon(db, salonId, { subscription_ends_on: endsOn });
 }
 
+export type ProblemRecord = {
+  id: string;
+  place: string;
+  kind: string;
+  message: string;
+  times: number;
+  lastAt: string;
+};
+
+/** What went wrong lately, newest first, or null for anyone else. */
+export async function loadProblems({
+  session,
+  db,
+}: OwnerClients): Promise<ProblemRecord[] | null> {
+  if (!(await isSiteAdmin(session))) return null;
+  const { data, error } = await db
+    .from("site_errors")
+    .select("id, place, kind, message, times, lastAt:last_at")
+    .order("last_at", { ascending: false });
+  if (error) throw new Error("Could not load problems");
+  return data;
+}
+
+/** Clears the list up to a moment, so nothing unseen is lost. */
+export async function clearProblems(
+  { session, db }: OwnerClients,
+  until: string,
+): Promise<SettingsResult> {
+  if (!(await isSiteAdmin(session))) return refuse("not_allowed");
+  if (typeof until !== "string" || Number.isNaN(Date.parse(until))) {
+    return refuse("invalid_request");
+  }
+  const { error } = await db.from("site_errors").delete().lte("last_at", until);
+  if (error) throw new Error(`Could not clear problems (${error.code})`);
+  return { ok: true };
+}
+
 const customerSmsColumns = {
   confirmation: "confirmation_sms",
   reminder: "reminder_sms",

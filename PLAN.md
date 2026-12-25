@@ -17,7 +17,7 @@ Düzce'deki berber ve kadın kuaförlerine aylık abonelikle satılacak, tek ort
 | `/[salon]` | Salon sayfası ve randevu alma |
 | `/[salon]/randevum` | Müşterinin randevusunu görmesi ve iptali |
 | `/panel` | Salon sahibi ve çalışan girişi |
-| `/yonetim` | Site yöneticisi: salon ekleme, abonelik açma/kapatma |
+| `/yonetim` | Site yöneticisi: salon ekleme, abonelik açma/kapatma, hatalar |
 
 `panel` ve `yonetim` gibi sitenin kendi adresleri salon adresi olarak alınamaz.
 
@@ -84,6 +84,7 @@ Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı 
 - **SMS kötüye kullanımı:** numara ve cihaz başına kod sayısı sınırlanır; kodun süresi ve deneme hakkı da sınırlıdır.
 - **Abonelik süresi:** site yöneticisi son günü yazar (boşsa süresizdir). Son gün geçince salon kendiliğinden yeni randevu almaz; sahip son 7 gün panelde uyarı görür.
 - **Abonelik kapanırsa:** sayfa yeni randevu almaz, eski kayıtlar silinmez.
+- **Hata haberi:** sunucuda bir hata olunca site yöneticisi bunu `/yonetim/hatalar` sayfasında görür; liste boşken gelen ilk hatada bir SMS alır. Kayda müşteri bilgisi yazılmaz.
 - **Kişisel veri:** KVKK aydınlatma metni gerekir (uzmana kontrol ettirilecek) ve telefonun istendiği formda gösterilir. Verinin yurt dışındaki sunucuda tutulması da uzmana sorulur.
 - **Öneri:** randevu en fazla 30 gün ileriye alınır; "fark etmez" seçilirse o hizmeti yapan ve o saatte boş olan bir çalışan atanır.
 

@@ -35,12 +35,16 @@ Görüntülerdeki salon ve kişiler örnektir.
 3. Boş gün ve saatlerden birine dokunur.
 4. Adını ve numarasını yazar, SMS kodunu girer. Randevusu o anda kesinleşir.
 
-Randevusunu telefonunun takvimine ekleyebilir, saati gelene kadar istediği zaman iptal edebilir.
+Bir dahaki sefere "Geçen seferki gibi" düğmesine dokunur, yalnızca saat seçer. Randevusunu telefonunun takvimine ekleyebilir, saati gelene kadar istediği zaman iptal edebilir.
 
 ## Sizin için
 
 - **Günlük takvim:** Kim dolu, kim boş, sırada kim var; bütün ekibi tek ekranda görürsünüz.
-- **Telefonla arayanlar:** Randevuyu takvime kendiniz eklersiniz.
+- **Telefonla arayanlar:** Takvimdeki boş saate dokunup randevuyu kendiniz eklersiniz. Saati değişen randevuyu başka saate ya da çalışana taşırsınız.
+- **Müşteri geçmişi:** Randevuda, müşterinin kaç kez geldiğini, en son ne yaptırdığını ve kaç kez gelmediğini görürsünüz.
+- **Son dakika sınırı:** Müşterinin en geç ne kadar önce randevu alabileceğini siz seçersiniz.
+- **Gelemediğiniz gün:** İzin verince o güne alınmış randevular önünüze gelir; taşır ya da iptal edersiniz.
+- **Cama asılacak afiş:** Sayfanızı açan QR kodlu afişi panelden yazdırırsınız.
 - **Kapalı saatler:** Öğle arasını, molayı ya da izin gününü kapatırsınız; o saatlere randevu alınamaz.
 - **Kendi ayarlarınız:** Hizmetleri, fiyatları, süreleri, ekibi ve çalışma saatlerini istediğiniz zaman değiştirirsiniz.
 - **SMS ile haber:** Müşteri randevu aldığında ya da iptal ettiğinde size SMS gelir. İsterseniz kapatırsınız.

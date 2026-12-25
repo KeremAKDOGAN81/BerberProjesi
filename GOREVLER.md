@@ -78,7 +78,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Hizmet ve çalışan seçili geliyor, müşteri yalnızca saat seçiyor; kaldırılmış hizmet ya da ayrılmış çalışan sorun çıkarmıyor.
 - [x] **Görev 29.** Abonelik bitiş tarihi: site yöneticisi tarih yazar
   - Bitti: Tarihi geçen salon kendiliğinden yeni randevu almıyor; sahip bitmeden önce panelde uyarı görüyor.
-- [ ] **Görev 30.** Hata ekranı ve hata haberi
+- [x] **Görev 30.** Hata ekranı ve hata haberi
   - Bitti: Hata olunca anlaşılır bir ekran çıkıyor; site yöneticisi hatayı `/yonetim` sayfasında görüyor; kayıtta müşteri bilgisi yok.
 
 ## Notlar

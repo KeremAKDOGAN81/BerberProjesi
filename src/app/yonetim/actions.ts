@@ -5,6 +5,7 @@ import type { OwnerClients } from "@/lib/owner-schedule";
 import type { SettingsResult } from "@/lib/settings-result";
 import {
   addSalon,
+  clearProblems,
   saveOwnerPhone,
   setCustomerSms,
   setSubscription,
@@ -39,6 +40,10 @@ export async function submitSubscriptionEnd(
   endsOn: string | null,
 ) {
   return save((clients) => setSubscriptionEnd(clients, salonId, endsOn));
+}
+
+export async function submitClearProblems(until: string) {
+  return save((clients) => clearProblems(clients, until));
 }
 
 export async function submitOwnerPhone(salonId: string, phone: string) {

@@ -1,6 +1,7 @@
 import { createHmac, randomInt } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizePhone } from "./phone";
+import { reportProblem } from "./site-errors";
 import { sendSms } from "./sms";
 
 /** A code sent for one purpose does not work for another. */
@@ -53,6 +54,11 @@ export async function sendPhoneCode(
   } catch {
     // The provider's error may quote the message, so keep it out of the log.
     console.error("SMS could not be sent");
+    await reportProblem(db, {
+      place: "sms-code",
+      kind: "send",
+      message: "SMS could not be sent",
+    });
     return { ok: false, error: "send_failed" };
   }
   return { ok: true };

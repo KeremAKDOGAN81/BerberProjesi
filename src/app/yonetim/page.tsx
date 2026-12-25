@@ -7,7 +7,7 @@ import { Loading, Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
 import { formatDay } from "@/lib/format";
 import { istanbulDate } from "@/lib/istanbul-time";
-import { loadSalons, type SalonRecord } from "@/lib/site-admin";
+import { loadProblems, loadSalons, type SalonRecord } from "@/lib/site-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
 import { submitCustomerSms } from "./actions";
@@ -33,12 +33,16 @@ export default function AdminPage() {
 }
 
 async function Content() {
-  const salons = await loadSalons({
+  const clients = {
     session: await createSessionClient(),
     db: createAdminClient(),
-  });
+  };
+  const [salons, problems] = await Promise.all([
+    loadSalons(clients),
+    loadProblems(clients),
+  ]);
   // Sends visitors on to the login page and salon staff to their calendar.
-  if (!salons) redirect("/panel");
+  if (!salons || !problems) redirect("/panel");
   const now = new Date();
   const open = salons.filter((s) => s.isOpen);
   const closed = salons.filter((s) => !s.isOpen);
@@ -59,6 +63,18 @@ async function Content() {
         <Icon name="plus" className="size-5" />
         Salon ekle
       </Link>
+      {problems.length > 0 && (
+        <Link
+          href="/yonetim/hatalar"
+          transitionTypes={["forward"]}
+          className="slide-on mt-5 flex min-h-14 items-center justify-between gap-4 rounded-2xl bg-surface px-5 py-3 ring-1 ring-danger hover:ring-2 lg:mt-8"
+        >
+          <span className="font-semibold text-danger">
+            Sitede {problems.length} hata kayıtlı.
+          </span>
+          <span className="shrink-0 font-semibold text-accent">Bak</span>
+        </Link>
+      )}
       <dl className="stagger mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
         <Count label="Toplam" value={salons.length} isMain />
         <Count label="Randevu alan" value={open.length} />

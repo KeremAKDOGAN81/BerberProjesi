@@ -10,6 +10,7 @@ import { istanbulDate } from "./istanbul-time";
 import { loadOwnedSalonId } from "./panel-session";
 import type { OwnerClients } from "./owner-schedule";
 import { refuse, type SettingsResult } from "./settings-result";
+import { reportProblem } from "./site-errors";
 import { sendSms } from "./sms";
 
 export type AppointmentNews = {
@@ -62,11 +63,20 @@ export async function notifyAppointment(
     );
     if (results.some(({ status }) => status === "rejected")) {
       // The provider's error may quote the message, so keep it out of the log.
-      console.error("Notification SMS could not be sent");
+      await failed(db, "Notification SMS could not be sent");
     }
   } catch {
-    console.error("Notification could not be prepared");
+    await failed(db, "Notification could not be prepared");
   }
+}
+
+async function failed(db: SupabaseClient, message: string) {
+  console.error(message);
+  await reportProblem(db, {
+    place: "sms-notification",
+    kind: "send",
+    message,
+  });
 }
 
 async function prepare(

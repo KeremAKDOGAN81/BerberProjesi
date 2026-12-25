@@ -17,6 +17,8 @@ const paths = {
   code: "M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2.5v2.5M20 14v2.5M14 20h2.5M20 20h.01",
   plus: "M12 5v14M5 12h14",
   exit: "M14 4.5H6v15h8M10.5 12H21m-3.5-3.5L21 12l-3.5 3.5",
+  alert:
+    "M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17ZM12 8v4.5M12 16h.01",
   check: "m5 12.5 4.5 4.5L19 7.5",
 };
 export type IconName = keyof typeof paths;
