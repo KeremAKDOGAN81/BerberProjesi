@@ -52,6 +52,9 @@ Düzce'deki berber ve kadın kuaförlerine aylık abonelikle satılacak, tek ort
 
 - Yeni randevuda ve iptalde bildirim gider.
 - Çalışan yalnızca **kendisine alınan** randevular ve onların iptalleri için bildirim alır.
+- Müşteriye randevusu alınınca onay SMS'i gider; randevuyu sahip eklerse de, numara yazılmışsa gider.
+- Müşteriye bir gün önce akşam (18.00-20.00 arası) hatırlatma SMS'i gider. Randevuyu aynı gün alan kişiye gitmez, çünkü onayı yeni almıştır.
+- Onay ve hatırlatma SMS'ini site yöneticisi salon salon açıp kapatır (SMS masrafını o öder).
 - Salon sahibine giden SMS ayarlardan açılıp kapatılabilir (öneri, SMS masrafını azaltmak için).
 
 ## Randevu geliri

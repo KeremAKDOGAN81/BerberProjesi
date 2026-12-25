@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { SaveSwitch } from "@/components/save-switch";
 import { Section } from "@/components/section";
 import { Icon } from "@/components/icons";
 import { Loading, Scene } from "@/components/motion";
@@ -9,6 +10,7 @@ import { istanbulDate } from "@/lib/istanbul-time";
 import { loadSalons, type SalonRecord } from "@/lib/site-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
+import { submitCustomerSms } from "./actions";
 import { OwnerPhoneForm, SubscriptionControls } from "./salon-controls";
 
 export default function AdminPage() {
@@ -93,6 +95,21 @@ function SalonList({
               salonId={salon.id}
               phone={salon.owner?.phone ?? null}
             />
+            <div className="mb-8">
+              <h3 className="text-lg font-semibold">Müşteriye giden SMS’ler</h3>
+              <SaveSwitch
+                isOn={salon.confirmationSms}
+                label="Randevu onayı"
+                detail="Randevu alınınca hemen gider"
+                save={submitCustomerSms.bind(null, salon.id, "confirmation")}
+              />
+              <SaveSwitch
+                isOn={salon.reminderSms}
+                label="Hatırlatma"
+                detail="Bir gün önce, akşam 18.00’den sonra gider"
+                save={submitCustomerSms.bind(null, salon.id, "reminder")}
+              />
+            </div>
             <SubscriptionControls
               salonId={salon.id}
               isActive={salon.subscriptionActive}

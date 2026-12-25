@@ -11,6 +11,8 @@ export type SalonRecord = {
   name: string;
   slug: string;
   subscriptionActive: boolean;
+  confirmationSms: boolean;
+  reminderSms: boolean;
   createdAt: string;
   owner: { name: string; phone: string | null } | null;
 };
@@ -30,7 +32,8 @@ export async function loadSalons({
   const { data, error } = await db
     .from("salons")
     .select(
-      "id, name, slug, subscription_active, created_at, staff(name, user_id)",
+      `id, name, slug, subscription_active, confirmation_sms, reminder_sms,
+       created_at, staff(name, user_id)`,
     )
     .eq("staff.role", "owner");
   if (error) throw new Error("Could not load salons");
@@ -51,6 +54,8 @@ export async function loadSalons({
         name: salon.name as string,
         slug: salon.slug as string,
         subscriptionActive: salon.subscription_active as boolean,
+        confirmationSms: salon.confirmation_sms as boolean,
+        reminderSms: salon.reminder_sms as boolean,
         createdAt: salon.created_at as string,
         owner: owner
           ? {
@@ -137,12 +142,41 @@ export async function setSubscription(
   if (!(await isSiteAdmin(session))) return refuse("not_allowed");
   if (!isUuid(salonId)) return refuse("changed");
   if (typeof isActive !== "boolean") return refuse("invalid_request");
+  return updateSalon(db, salonId, { subscription_active: isActive });
+}
+
+const customerSmsColumns = {
+  confirmation: "confirmation_sms",
+  reminder: "reminder_sms",
+};
+export type CustomerSms = keyof typeof customerSmsColumns;
+
+/** Whether a salon's customers get this kind of message. */
+export async function setCustomerSms(
+  { session, db }: OwnerClients,
+  salonId: string,
+  kind: CustomerSms,
+  isOn: boolean,
+): Promise<SettingsResult> {
+  if (!(await isSiteAdmin(session))) return refuse("not_allowed");
+  if (!isUuid(salonId)) return refuse("changed");
+  if (!Object.hasOwn(customerSmsColumns, kind) || typeof isOn !== "boolean") {
+    return refuse("invalid_request");
+  }
+  return updateSalon(db, salonId, { [customerSmsColumns[kind]]: isOn });
+}
+
+async function updateSalon(
+  db: SupabaseClient,
+  salonId: string,
+  values: object,
+): Promise<SettingsResult> {
   const { data, error } = await db
     .from("salons")
-    .update({ subscription_active: isActive })
+    .update(values)
     .eq("id", salonId)
     .select("id");
-  if (error) throw new Error(`Could not save subscription (${error.code})`);
+  if (error) throw new Error(`Could not save salon (${error.code})`);
   return data.length ? { ok: true } : refuse("changed");
 }
 

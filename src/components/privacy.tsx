@@ -38,8 +38,8 @@ export function PrivacyText({ salonName }: { salonName: string }) {
       <ul>
         <li>
           Adınız, cep numaranız ve randevunuz (hizmet, çalışan, tarih, saat,
-          fiyat ve durumu): randevuyu oluşturmak, yönetmek, iptal etmek ve size
-          haber vermek için.
+          fiyat ve durumu): randevuyu oluşturmak, yönetmek, iptal etmek, size
+          haber vermek ve randevunuzu hatırlatmak için.
         </li>
         <li>
           Cep numaranız ve SMS kodu: numaranın size ait olduğunu doğrulamak

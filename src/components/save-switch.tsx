@@ -1,10 +1,20 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import { submitOwnerSms } from "./notification-actions";
+import type { SettingsResult } from "@/lib/settings-result";
 
 /** Saves as soon as it is flipped. */
-export function OwnerSmsSwitch({ isOn }: { isOn: boolean }) {
+export function SaveSwitch({
+  isOn,
+  label,
+  detail,
+  save,
+}: {
+  isOn: boolean;
+  label: string;
+  detail: string;
+  save: (on: boolean) => Promise<SettingsResult>;
+}) {
   const [shown, setShown] = useOptimistic(isOn);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -15,7 +25,7 @@ export function OwnerSmsSwitch({ isOn }: { isOn: boolean }) {
       setShown(!isOn);
       setFailed(false);
       try {
-        const result = await submitOwnerSms(!isOn);
+        const result = await save(!isOn);
         if (!result.ok) setFailed(true);
       } catch {
         setFailed(true);
@@ -33,10 +43,8 @@ export function OwnerSmsSwitch({ isOn }: { isOn: boolean }) {
         className="sheet group mt-3 flex w-full items-center justify-between gap-4 px-4 py-4 text-left hover:bg-accent-soft"
       >
         <span>
-          <span className="block text-lg font-semibold">Bana SMS gelsin</span>
-          <span className="text-muted">
-            Müşteri randevu alınca ya da iptal edince
-          </span>
+          <span className="block text-lg font-semibold">{label}</span>
+          <span className="text-muted">{detail}</span>
         </span>
         <span
           aria-hidden

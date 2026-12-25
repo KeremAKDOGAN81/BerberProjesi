@@ -62,7 +62,7 @@ beforeEach(async () => {
   must(
     await admin
       .from("salons")
-      .update({ owner_sms: true })
+      .update({ owner_sms: true, confirmation_sms: true })
       .eq("id", salon.id)
       .select(),
   );
@@ -108,7 +108,7 @@ async function sent(news: AppointmentNews, time = now) {
   return messages;
 }
 
-test("a new booking reaches its own employee and the owner, nobody else", async () => {
+test("a new booking reaches its own employee, the owner and the customer", async () => {
   await appointment(salon.employeeStaffId);
   const news = {
     event: "booked",
@@ -120,6 +120,9 @@ test("a new booking reaches its own employee and the owner, nobody else", async 
       "Yeni randevu: 3 Haziran Pazartesi 10:00, Saç, Ayşe Deneme",
     [ownerPhone]:
       "Yeni randevu: 3 Haziran Pazartesi 10:00, Saç, Ayşe Deneme, çalışan Çalışan",
+    [customerPhone]: expect.stringMatching(
+      /^Test Salonu: 3 Haziran Pazartesi 10:00 randevunuz alındı\./,
+    ),
   });
 });
 
@@ -149,11 +152,29 @@ test("the owner's switch stops only the owner's messages", async () => {
     by: "customer",
     appointment: { id },
   } as const;
-  expect(Object.keys(await sent(news))).toHaveLength(2);
+  const phones = async () => Object.keys(await sent(news)).sort();
+  const everyone = [employeePhone, ownerPhone, customerPhone].sort();
+  expect(await phones()).toEqual(everyone);
   expect(await change(owner.client, false)).toEqual({ ok: true });
-  expect(Object.keys(await sent(news))).toEqual([employeePhone]);
+  expect(await phones()).toEqual([employeePhone, customerPhone].sort());
   expect(await change(owner.client, true)).toEqual({ ok: true });
-  expect(Object.keys(await sent(news))).toHaveLength(2);
+  expect(await phones()).toEqual(everyone);
+});
+
+test("a customer the owner writes down is told too, unless switched off", async () => {
+  const id = await appointment(salon.employeeStaffId);
+  const news = { event: "booked", by: "owner", appointment: { id } } as const;
+  expect(Object.keys(await sent(news)).sort()).toEqual(
+    [employeePhone, customerPhone].sort(),
+  );
+  must(
+    await admin
+      .from("salons")
+      .update({ confirmation_sms: false })
+      .eq("id", salon.id)
+      .select(),
+  );
+  expect(Object.keys(await sent(news))).toEqual([employeePhone]);
 });
 
 test("when the salon cancels, the customer and the employee are told", async () => {
@@ -214,7 +235,7 @@ test("a failing SMS neither throws nor stops the others", async () => {
       },
     },
   );
-  expect(tried).toHaveLength(2);
+  expect(tried).toHaveLength(3);
   expect(JSON.stringify(log.mock.calls)).not.toMatch(/\+90/);
   log.mockRestore();
 });

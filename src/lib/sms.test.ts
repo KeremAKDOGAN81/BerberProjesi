@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { sendSms } from "./sms";
+import { sendSms, toSmsText } from "./sms";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -21,4 +21,15 @@ test("production refuses to pretend unless told to", async () => {
   await expect(sendSms("+905000000000", "Merhaba")).rejects.toThrow();
   vi.stubEnv("SMS_PROVIDER", "yazim-hatasi");
   await expect(sendSms("+905000000000", "Merhaba")).rejects.toThrow();
+});
+
+test("messages leave in plain letters, so each fits one cheap SMS", async () => {
+  expect(toSmsText("İğne, ÇAĞRI, şöför ünlü; kâğıt 10:00’da…")).toBe(
+    "Igne, CAGRI, sofor unlu; kagit 10:00'da.",
+  );
+  const log = vi.spyOn(console, "info").mockImplementation(() => {});
+  await sendSms("+905000000000", "Onay kodunuz: 123456. 5 dakika geçerli");
+  expect(log).toHaveBeenCalledExactlyOnceWith(
+    "[sahte SMS] +905000000000: Onay kodunuz: 123456. 5 dakika gecerli",
+  );
 });

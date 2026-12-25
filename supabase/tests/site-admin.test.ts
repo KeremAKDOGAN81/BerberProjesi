@@ -7,6 +7,7 @@ import {
   addSalon,
   loadSalons,
   saveOwnerPhone,
+  setCustomerSms,
   setSubscription,
 } from "@/lib/site-admin";
 import {
@@ -75,6 +76,9 @@ test("only a site administrator may look or change anything", async () => {
     expect(await saveOwnerPhone(asked, salon.id, newPhone())).toEqual(
       refused("not_allowed"),
     );
+    expect(await setCustomerSms(asked, salon.id, "reminder", false)).toEqual(
+      refused("not_allowed"),
+    );
   }
   // Nor by asking the database directly.
   const direct = clients.session;
@@ -89,6 +93,13 @@ test("only a site administrator may look or change anything", async () => {
         .eq("id", salon.id)
     ).error,
   ).not.toBeNull();
+  for (const column of ["confirmation_sms", "reminder_sms"]) {
+    const change = { [column]: false };
+    expect(
+      (await direct.from("salons").update(change).eq("id", salon.id)).error,
+      column,
+    ).not.toBeNull();
+  }
   expect(
     (await direct.from("salons").insert({ slug: "test-x", name: "X" })).error,
   ).not.toBeNull();
@@ -137,7 +148,10 @@ test("explains what is wrong and leaves no half-made salon", async () => {
     const values = input(extra);
     expect(await addSalon(clients, values), error).toEqual(refused(error));
     if (values.slug !== first.slug) {
-      const left = await admin.from("salons").select("id").eq("slug", values.slug);
+      const left = await admin
+        .from("salons")
+        .select("id")
+        .eq("slug", values.slug);
       expect(left.data).toEqual([]);
     }
   }
@@ -197,6 +211,36 @@ test("a closed salon takes no bookings and keeps its records", async () => {
   expect(await setSubscription(clients, salon.id, true)).toEqual({ ok: true });
   expect(await book("2030-06-03T08:00:00.000Z")).toMatchObject({ ok: true });
   expect(await setSubscription(clients, randomUUID(), false)).toEqual(
+    refused("changed"),
+  );
+});
+
+test("customer messages are switched on and off per salon", async () => {
+  const { id } = await add();
+  const change = (
+    kind: "confirmation" | "reminder",
+    on: boolean,
+    salonId = id,
+  ) => setCustomerSms(clients, salonId, kind, on);
+  expect(await find(id)).toMatchObject({
+    confirmationSms: true,
+    reminderSms: true,
+  });
+  expect(await change("reminder", false)).toEqual({ ok: true });
+  expect(await find(id)).toMatchObject({
+    confirmationSms: true,
+    reminderSms: false,
+  });
+  expect(await change("confirmation", false)).toEqual({ ok: true });
+  expect(await change("reminder", true)).toEqual({ ok: true });
+  expect(await find(id)).toMatchObject({
+    confirmationSms: false,
+    reminderSms: true,
+  });
+  expect(await change("slug" as never, true)).toEqual(
+    refused("invalid_request"),
+  );
+  expect(await change("reminder", true, randomUUID())).toEqual(
     refused("changed"),
   );
 });

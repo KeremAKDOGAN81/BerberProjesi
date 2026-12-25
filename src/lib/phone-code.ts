@@ -46,7 +46,6 @@ export async function sendPhoneCode(
   if (data !== "ok") return { ok: false, error: data };
 
   try {
-    // Under 70 characters, so Turkish letters still fit in a single SMS.
     await send(
       phone,
       `Onay kodunuz: ${code}. 5 dakika geçerli, kimseyle paylaşmayın.`,

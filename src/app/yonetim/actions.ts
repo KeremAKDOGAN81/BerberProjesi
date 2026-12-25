@@ -3,7 +3,13 @@
 import { revalidatePath } from "next/cache";
 import type { OwnerClients } from "@/lib/owner-schedule";
 import type { SettingsResult } from "@/lib/settings-result";
-import { addSalon, saveOwnerPhone, setSubscription } from "@/lib/site-admin";
+import {
+  addSalon,
+  saveOwnerPhone,
+  setCustomerSms,
+  setSubscription,
+  type CustomerSms,
+} from "@/lib/site-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
 
@@ -29,4 +35,12 @@ export async function submitSubscription(salonId: string, isActive: boolean) {
 
 export async function submitOwnerPhone(salonId: string, phone: string) {
   return save((clients) => saveOwnerPhone(clients, salonId, phone));
+}
+
+export async function submitCustomerSms(
+  salonId: string,
+  kind: CustomerSms,
+  isOn: boolean,
+) {
+  return save((clients) => setCustomerSms(clients, salonId, kind, isOn));
 }

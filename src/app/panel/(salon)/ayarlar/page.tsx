@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Loading, Scene } from "@/components/motion";
 import { Icon } from "@/components/icons";
+import { SaveSwitch } from "@/components/save-switch";
 import { Sign } from "@/components/sign";
 import { requireOwner } from "@/lib/require-owner";
-import { OwnerSmsSwitch } from "./owner-sms-switch";
+import { submitOwnerSms } from "./notification-actions";
 import { settingsSections } from "./settings-sections";
 
 export default function SettingsPage() {
@@ -21,7 +22,7 @@ async function Content() {
   const { db, member } = await requireOwner();
   const { data, error } = await db
     .from("salons")
-    .select("owner_sms")
+    .select("owner_sms, confirmation_sms, reminder_sms")
     .eq("id", member.salon.id)
     .single();
   if (error) throw new Error("Could not load settings");
@@ -49,10 +50,24 @@ async function Content() {
         ))}
       </ul>
       <h2 className="mt-10 font-display text-2xl lg:mt-12">Bildirimler</h2>
-      <OwnerSmsSwitch isOn={data.owner_sms} />
+      <SaveSwitch
+        isOn={data.owner_sms}
+        label="Bana SMS gelsin"
+        detail="Müşteri randevu alınca ya da iptal edince"
+        save={submitOwnerSms}
+      />
       <p className="mt-3 text-muted">
-        Çalışanlara yalnızca kendi randevuları için SMS gider. Siz bir randevuyu
-        iptal ederseniz numarası kayıtlı müşteriye de haber verilir.
+        Çalışanlara yalnızca kendi randevuları için SMS gider.
+      </p>
+      <h3 className="mt-6 text-lg font-semibold">Müşterinize giden SMS’ler</h3>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
+        {data.confirmation_sms && <li>Randevusu alınınca onay</li>}
+        {data.reminder_sms && <li>Bir gün önce akşam hatırlatma</li>}
+        <li>Randevusunu siz iptal ederseniz haber</li>
+      </ul>
+      <p className="mt-2 text-muted">
+        Randevuyu siz ekliyorsanız müşterinin numarasını da yazın; numarası
+        olmayana SMS gidemez.
       </p>
     </>
   );

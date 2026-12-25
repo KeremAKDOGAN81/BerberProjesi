@@ -44,6 +44,7 @@ Randevusunu telefonunun takvimine ekleyebilir, saati gelene kadar istediği zama
 - **Kapalı saatler:** Öğle arasını, molayı ya da izin gününü kapatırsınız; o saatlere randevu alınamaz.
 - **Kendi ayarlarınız:** Hizmetleri, fiyatları, süreleri, ekibi ve çalışma saatlerini istediğiniz zaman değiştirirsiniz.
 - **SMS ile haber:** Müşteri randevu aldığında ya da iptal ettiğinde size SMS gelir. İsterseniz kapatırsınız.
+- **Müşterinize hatırlatma:** Müşterinize randevusu alınınca onay, bir gün önce akşam da hatırlatma SMS'i gider.
 
 Takviminiz telefonda da bilgisayarda da yanınızdadır:
 

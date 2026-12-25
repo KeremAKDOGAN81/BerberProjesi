@@ -15,7 +15,7 @@ Metnin kendisi `src/components/privacy.tsx` dosyasındadır. Müşteriye, telefo
 | Numara doğrulama çerezi | Müşterinin tarayıcısı | Yalnızca sunucu okur | 15 dakika |
 | Salon çalışanının adı ve cep numarası | Ekip ve giriş tabloları | Adı salon ekibi görür; numarayı salon sahibi ve site yöneticisi | Hesap durdukça |
 
-SMS bildirimleri: çalışana ve isteyen salon sahibine giden mesajda müşterinin adı, hizmet ve saat yazar; müşterinin numarası yazmaz.
+SMS bildirimleri: çalışana ve isteyen salon sahibine giden mesajda müşterinin adı, hizmet ve saat yazar; müşterinin numarası yazmaz. Müşteriye randevusu alınınca onay, bir gün önce akşam hatırlatma, salon iptal ederse haber gider; bu mesajlarda salonun adı, randevunun günü ve saati ile iptal sayfasının adresi yazar, müşterinin adı ve hizmet yazmaz.
 
 Veritabanı Supabase üzerinde, AWS'nin Frankfurt (Almanya) bölgesindedir. Site Vercel'de yayınlanacaktır. SMS sağlayıcısı henüz seçilmedi.
 
@@ -26,7 +26,7 @@ Veritabanı Supabase üzerinde, AWS'nin Frankfurt (Almanya) bölgesindedir. Site
 3. Seçilen hukuki sebepler (sözleşmenin kurulması ya da ifası, meşru menfaat) doğru mu? Açık rıza gereken bir işlem var mı?
 4. Randevu kayıtları ne kadar saklanmalı? Sistemde şu anda otomatik silme yok; süre belli olunca eklenmeli.
 5. Salon, müşteriyi telefonla ya da yüz yüze kaydederse aydınlatma nasıl yapılmalı?
-6. Bildirim ve doğrulama SMS'leri ticari ileti sayılır mı, İYS kaydı gerekir mi?
+6. Onay, hatırlatma, iptal ve doğrulama SMS'leri ticari ileti sayılır mı, İYS kaydı gerekir mi?
 7. Salonların VERBİS'e kayıt yükümlülüğü var mı?
 8. Panel kullanan salon sahibi ve çalışanlar için ayrı bir metin gerekir mi?
 9. Müşteri silme talebini salona iletirse izlenecek yol ne olmalı? Numara silinirken gelir kaydı kalabilir mi?

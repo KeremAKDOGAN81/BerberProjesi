@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cancelledText, confirmationText, shorten } from "./customer-sms";
 import { formatClock, formatDay } from "./format";
 import { istanbulDate } from "./istanbul-time";
 import { loadOwnedSalonId } from "./panel-session";
@@ -26,14 +27,20 @@ type Row = {
   starts_at: string;
   customer_name: string;
   services: { name: string };
-  salons: { name: string; owner_sms: boolean; staff: Person[] };
+  salons: {
+    name: string;
+    slug: string;
+    owner_sms: boolean;
+    confirmation_sms: boolean;
+    staff: Person[];
+  };
   appointment_contacts: { phone: string }[];
 };
 
 /**
  * Tells the people concerned about an upcoming appointment: the employee it is
- * with, the owner if they want to know, and the customer when the salon
- * cancels. Needs server rights. Never throws: the appointment itself is
+ * with, the owner if they want to know, and the customer when they are booked
+ * or the salon cancels. Needs server rights. Never throws: the appointment itself is
  * already saved and must not seem to have failed.
  */
 export async function notifyAppointment(
@@ -65,7 +72,8 @@ async function prepare(
     .from("appointments")
     .select(
       `staff_id, starts_at, customer_name, services(name),
-       salons(name, owner_sms, staff(id, name, role, is_active, user_id)),
+       salons(name, slug, owner_sms, confirmation_sms,
+         staff(id, name, role, is_active, user_id)),
        appointment_contacts(phone)`,
     )
     .eq("kind", "appointment")
@@ -107,7 +115,7 @@ async function prepare(
       (a) => a.user_id === person.user_id,
     )?.phone;
     if (!phone) continue;
-    const details = [when, row.services.name, shorten(row.customer_name)];
+    const details = [when, row.services.name, shorten(row.customer_name, 30)];
     if (assigned && person.id !== assigned.id) {
       details.push(`çalışan ${assigned.name}`);
     }
@@ -115,18 +123,14 @@ async function prepare(
   }
 
   const customerPhone = row.appointment_contacts[0]?.phone;
-  if (event === "cancelled" && by === "owner" && customerPhone) {
-    messages.set(
-      customerPhone,
-      `${salon.name}: ${when} randevunuz salon tarafından iptal edildi.`,
-    );
+  if (customerPhone && event === "booked" && salon.confirmation_sms) {
+    messages.set(customerPhone, confirmationText(salon, row.starts_at));
+  }
+  if (customerPhone && event === "cancelled" && by === "owner") {
+    messages.set(customerPhone, cancelledText(salon, row.starts_at));
   }
   return messages;
 }
-
-/** Keeps a long name from turning one SMS into several. */
-const shorten = (name: string) =>
-  name.length > 30 ? `${name.slice(0, 29).trimEnd()}…` : name;
 
 /** Turns the owner's own SMS on or off. */
 export async function setOwnerSms(
