@@ -15,15 +15,18 @@ type Query = {
   staffId: string | null;
   date: string;
   now?: Date;
+  /** Minutes by which the salon's notice may be missed. */
+  grace?: number;
 };
 
 /**
- * Free start times for one service on one day. Needs a server-side client.
+ * Free start times for one service on one day, as customers may book them.
+ * Needs a server-side client.
  * Returns only times and staff ids, never anything about customers.
  */
 export async function findFreeSlots(
   db: SupabaseClient,
-  { salonId, serviceId, staffId, date, now = new Date() }: Query,
+  { salonId, serviceId, staffId, date, now = new Date(), grace = 0 }: Query,
 ): Promise<FreeSlot[]> {
   if (!isBookableDate(date, now)) return [];
 
@@ -33,10 +36,10 @@ export async function findFreeSlots(
   const [salons, services, staff, able, dayOf] = await Promise.all([
     db
       .from("salons")
-      .select("id")
+      .select("min_notice_minutes")
       .eq("id", salonId)
       .eq("subscription_active", true)
-      .then(rows<{ id: string }>),
+      .then(rows<{ min_notice_minutes: number }>),
     inSalon("services", "duration_minutes")
       .eq("id", serviceId)
       .eq("is_active", true)
@@ -51,8 +54,10 @@ export async function findFreeSlots(
     loadStaffDays(db, salonId, date),
   ]);
 
-  const service = services[0];
-  if (!salons.length || !service) return [];
+  const [salon] = salons;
+  const [service] = services;
+  if (!salon || !service) return [];
+  const notice = Math.max(salon.min_notice_minutes - grace, 0);
 
   const ableIds = new Set(able.map((row) => row.staff_id));
   const candidates = staff.filter(
@@ -66,6 +71,7 @@ export async function findFreeSlots(
       service.duration_minutes,
       dayOf(id),
       now,
+      notice,
     )) {
       const key = start.toISOString();
       slots.set(key, [...(slots.get(key) ?? []), id]);

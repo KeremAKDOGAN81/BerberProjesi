@@ -141,7 +141,7 @@ test("a slot taken meanwhile sends the customer back to fresh times", async () =
   fillAndAskForCode();
   await typeCode();
   expect((await screen.findByRole("alert")).textContent).toMatch(
-    /az önce doldu/,
+    /artık alınamıyor/,
   );
   fireEvent.click(await screen.findByRole("button", { name: "11:00" }));
   // What they typed is still there.

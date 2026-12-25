@@ -61,7 +61,7 @@ const errorText: Record<BookingProblem, string> = {
   invalid_name: "Adınızı ve soyadınızı yazın.",
   limit_reached:
     "Bu numarayla bu salonda en fazla 2 aktif randevu alınabilir. Yeni randevu için mevcut randevulardan birinin geçmesi ya da iptal edilmesi gerekir.",
-  slot_taken: "Bu saat az önce doldu. Başka bir saat seçin.",
+  slot_taken: "Bu saat artık alınamıyor. Başka bir saat seçin.",
   salon_closed: "Bu salon şu anda internetten randevu almıyor.",
   invalid_request: "Seçiminiz alınamadı. Sayfayı yenileyip yeniden deneyin.",
   failed:

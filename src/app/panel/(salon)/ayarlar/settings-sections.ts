@@ -27,7 +27,7 @@ export const settingsSections: {
   {
     href: "/panel/ayarlar/saatler",
     title: "Salonun saatleri",
-    detail: "Açılış, kapanış, mola ve tatil günleri",
+    detail: "Açılış, kapanış, mola, tatil ve son dakika sınırı",
     icon: "clock",
   },
   {

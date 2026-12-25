@@ -74,6 +74,7 @@ Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı 
 - **Kapatılan saatler:** aynı çakışma engeline girer; kapalı saate randevu, dolu saate kapatma düşemez.
 - **İzin ve tatil:** izin verilince o güne alınmış randevular silinmez; sahip bunları listede görür, taşır ya da iptal eder. Bütün gün izin, takvimdeki "Saat kapat" sayfasından da verilir.
 - **Boş saatler:** hizmet süresi, çalışma saati, izin ve molalara göre hesaplanır; 30 dakikada bir gösterilir.
+- **Son dakika sınırı:** müşterinin en geç ne kadar önce randevu alabileceğini sahip seçer (sınır yok, 30 dakika, 1, 2, 3 saat ya da 1 gün). Sahibin kendisi her saate ekleyebilir.
 - **Çalışma saatleri:** varsayılan salonun saatleridir; çalışana özel saat tanımlanabilir.
 - **Hizmet ve çalışan:** hangi çalışanın hangi hizmeti yaptığını sahip seçer. Müşteri yalnızca o hizmeti yapan çalışanları görür.
 - **Aktif randevu sınırı:** bir numara aynı salonda en fazla 2 aktif (saati geçmemiş, iptal edilmemiş) randevu tutabilir.

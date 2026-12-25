@@ -64,19 +64,22 @@ export function isBookableDate(date: string, now: Date): boolean {
 
 /**
  * Start times on :00 and :30 at which the whole service fits: inside working
- * hours, clear of breaks and anything busy, and still in the future.
+ * hours, clear of breaks and anything busy, and still in the future, by at
+ * least the notice if one is asked for.
  */
 export function freeStartTimes(
   date: string,
   durationMinutes: number,
   day: StaffDay,
   now: Date,
+  noticeMinutes = 0,
 ): Date[] {
   if (!day.hours || !isBookableDate(date, now)) return [];
 
   const opens = toMinutes(day.hours.from);
   const closes = toMinutes(day.hours.to);
   const breaks = day.breaks.map((b) => [toMinutes(b.from), toMinutes(b.to)]);
+  const soonest = now.getTime() + noticeMinutes * 60_000;
   const starts: Date[] = [];
 
   for (
@@ -89,7 +92,7 @@ export function freeStartTimes(
 
     const startsAt = istanbulInstant(date, start);
     const endsAt = istanbulInstant(date, end);
-    if (startsAt <= now) continue;
+    if (startsAt <= now || startsAt.getTime() < soonest) continue;
     if (day.busy.some((b) => startsAt < b.to && endsAt > b.from)) continue;
 
     starts.push(startsAt);

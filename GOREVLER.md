@@ -68,7 +68,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Bağlantı görselle açılıyor; afiş panelden yazdırılıyor ve QR kod salonun sayfasını açıyor.
 - [x] **Görev 24.** "Bugün gelemiyorum": izin verilince çakışan randevuların listesi ve oradan iptali
   - Bitti: Hangi randevuların durduğu görülüyor ve aynı ekrandan iptal ediliyor.
-- [ ] **Görev 25.** Son dakika sınırı: müşteri en geç ne kadar önce randevu alabilir, sahip seçer
+- [x] **Görev 25.** Son dakika sınırı: müşteri en geç ne kadar önce randevu alabilir, sahip seçer
   - Bitti: Sınırın altındaki saat müşteriye gösterilmiyor ve sunucu da reddediyor; sahip yine ekleyebiliyor.
 - [x] **Görev 26.** Müşteriye SMS: randevu alınınca onay, bir gün önce akşam hatırlatma; site yöneticisi salon salon açıp kapatır
   - Bitti: Aynı randevu için iki kez hatırlatma gitmiyor; iptal edilen randevuya hatırlatma gitmiyor; müşteri numaralarını veritabanından yalnızca sunucu alabiliyor.

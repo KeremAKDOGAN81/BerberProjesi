@@ -31,6 +31,12 @@ const SLUG = /^[a-z0-9-]{3,50}$/;
 const EXCLUSION_VIOLATION = "23P01";
 const DEADLOCK = "40P01";
 
+/**
+ * Someone who picked a time while it was still open to them may take this
+ * long to write their name and the code.
+ */
+const GRACE_MINUTES = 10;
+
 const refuse = (error: BookingError) => ({ ok: false as const, error });
 
 function shuffle<T>(items: T[]): T[] {
@@ -95,6 +101,7 @@ export async function findOffer(
     staffId,
     date: istanbulDate(start),
     now,
+    grace: GRACE_MINUTES,
   });
   const slot = slots.find((s) => s.startsAt === start.toISOString());
   if (!slot) return refuse("slot_taken");

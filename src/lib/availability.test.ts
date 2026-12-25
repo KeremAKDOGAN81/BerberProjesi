@@ -22,12 +22,14 @@ function times(
   day: Partial<StaffDay> = {},
   now = dayBefore,
   date = DATE,
+  notice = 0,
 ) {
   return freeStartTimes(
     date,
     duration,
     { hours: { from: "09:00", to: "12:00" }, breaks: [], busy: [], ...day },
     now,
+    notice,
   ).map((d) =>
     d.toLocaleTimeString("tr-TR", {
       timeZone: "Europe/Istanbul",
@@ -150,6 +152,16 @@ describe("now and the 30 day limit", () => {
     expect(times(30, {}, at("10:29"))).toEqual(["10:30", "11:00", "11:30"]);
     expect(times(30, {}, at("10:30"))).toEqual(["11:00", "11:30"]);
     expect(times(30, {}, at("18:00"))).toEqual([]);
+  });
+
+  test("a notice hides the times that come too soon", () => {
+    expect(times(30, {}, at("09:30"), DATE, 60)).toEqual([
+      "10:30",
+      "11:00",
+      "11:30",
+    ]);
+    expect(times(30, {}, at("09:31"), DATE, 60)).toEqual(["11:00", "11:30"]);
+    expect(times(30, {}, at("09:30"), DATE, 1440)).toEqual([]);
   });
 
   test("day 30 is bookable; day 31 and yesterday are not", () => {

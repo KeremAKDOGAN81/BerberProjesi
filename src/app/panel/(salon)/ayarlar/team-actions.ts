@@ -8,6 +8,7 @@ import {
   saveWeek,
   type DayHours,
 } from "@/lib/hours-settings";
+import { saveMinNotice } from "@/lib/min-notice";
 import type { OwnerClients } from "@/lib/owner-schedule";
 import type { SettingsResult } from "@/lib/settings-result";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -43,6 +44,10 @@ export async function submitBreak(
   input: { weekdays: number[]; from: string; to: string },
 ) {
   return save((clients) => addBreak(clients, staffId, input));
+}
+
+export async function submitMinNotice(minutes: number) {
+  return save((clients) => saveMinNotice(clients, minutes));
 }
 
 export async function submitTimeOff(
