@@ -6,6 +6,14 @@ Salon Randevu, berber ve kuaförler için randevu sayfasıdır. Müşteriniz bo�
 
 **[Siteyi açın ve örnek randevuyu deneyin](https://berber-projesi.vercel.app)**
 
+### Bilgisayarda
+
+| Hizmetini seçer | Boş saati seçer |
+| --- | --- |
+| <img src="docs/screenshots/bilgisayar-hizmet.png" alt="Bilgisayarda salon sayfası ve hizmet seçimi" width="410"> | <img src="docs/screenshots/bilgisayar-saat.png" alt="Bilgisayarda gün ve boş saat seçimi" width="410"> |
+
+### Telefonda
+
 | Hizmetini seçer | Boş saati seçer | Randevusu hazır |
 | --- | --- | --- |
 | <img src="docs/screenshots/hizmet.png" alt="Salon sayfasında hizmet seçimi" width="260"> | <img src="docs/screenshots/saat.png" alt="Gün ve boş saat seçimi" width="260"> | <img src="docs/screenshots/onay.png" alt="Randevu onay ekranı" width="260"> |
@@ -37,7 +45,11 @@ Randevusunu telefonunun takvimine ekleyebilir, saati gelene kadar istediği zama
 - **Kendi ayarlarınız:** Hizmetleri, fiyatları, süreleri, ekibi ve çalışma saatlerini istediğiniz zaman değiştirirsiniz.
 - **SMS ile haber:** Müşteri randevu aldığında ya da iptal ettiğinde size SMS gelir. İsterseniz kapatırsınız.
 
-Panel telefonda da bilgisayarda da rahat kullanılır.
+Takviminiz telefonda da bilgisayarda da yanınızdadır:
+
+| Bilgisayarda | Telefonda |
+| --- | --- |
+| <img src="docs/screenshots/bilgisayar-takvim.png" alt="Bilgisayarda bütün ekibin günlük takvimi" width="590"> | <img src="docs/screenshots/takvim.png" alt="Telefonda günlük takvim" width="208"> |
 
 ## Ekibiniz için
 
