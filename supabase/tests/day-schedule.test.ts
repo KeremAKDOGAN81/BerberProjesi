@@ -1,5 +1,9 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { loadDaySchedule, loadOpenHours } from "@/lib/day-schedule";
+import {
+  loadDaySchedule,
+  loadFreeTimes,
+  loadOpenHours,
+} from "@/lib/day-schedule";
 import {
   admin,
   cleanUp,
@@ -56,8 +60,20 @@ beforeAll(async () => {
   await Promise.all([
     add(salon.ownerStaffId, `${DAY}T00:00:00`, "Gece yarısı", ownerPhone),
     add(salon.employeeStaffId, `${DAY}T10:00:00`, "Sabah", employeePhone),
-    add(salon.employeeStaffId, `${DAY}T12:00:00`, "İptal", employeePhone, "cancelled"),
-    add(salon.employeeStaffId, `${DAY}T15:00:00`, "Gelmeyen", employeePhone, "no_show"),
+    add(
+      salon.employeeStaffId,
+      `${DAY}T12:00:00`,
+      "İptal",
+      employeePhone,
+      "cancelled",
+    ),
+    add(
+      salon.employeeStaffId,
+      `${DAY}T15:00:00`,
+      "Gelmeyen",
+      employeePhone,
+      "no_show",
+    ),
     add(salon.ownerStaffId, "2030-06-02T23:30:00", "Dün", ownerPhone),
     add(salon.ownerStaffId, "2030-06-04T00:00:00", "Yarın", ownerPhone),
     admin
@@ -78,7 +94,9 @@ afterAll(() => cleanUp(salonIds, userIds));
 
 test("the owner gets the Istanbul day in order, with every phone", async () => {
   const { entries, staff } = await loadDaySchedule(owner.client, salon.id, DAY);
-  expect(entries.map((e) => [e.customerName, e.kind, e.status, e.phone])).toEqual([
+  expect(
+    entries.map((e) => [e.customerName, e.kind, e.status, e.phone]),
+  ).toEqual([
     ["Gece yarısı", "appointment", "booked", ownerPhone],
     ["Sabah", "appointment", "booked", employeePhone],
     ["Gelmeyen", "appointment", "no_show", employeePhone],
@@ -124,4 +142,40 @@ test("opening hours come from the salon, with a usual day when closed", async ()
     from: 9 * 60,
     to: 19 * 60,
   });
+});
+
+test("free times leave out breaks, leave and what is taken", async () => {
+  // The owner has one 30 minute service; the employee performs none.
+  must(
+    await admin
+      .from("time_off")
+      .insert({
+        salon_id: salon.id,
+        staff_id: salon.ownerStaffId,
+        starts_at: `${DAY}T09:00:00+03:00`,
+        ends_at: `${DAY}T11:00:00+03:00`,
+      })
+      .select(),
+  );
+  const load = (user: TestUser, now: string) =>
+    loadFreeTimes(user.client, salon.id, DAY, new Date(now));
+  const at = (...times: string[]) =>
+    times.map((t) => new Date(`${DAY}T${t}:00+03:00`).toISOString());
+
+  // Leave until 11:00, break 13:00-14:00, blocked 17:00-19:00.
+  expect((await load(owner, "2030-06-01T09:00:00Z"))[0]).toEqual({
+    staffId: salon.ownerStaffId,
+    times: expect.arrayContaining(at("11:00", "12:30", "14:00", "16:30")),
+  });
+  const [mine, ...others] = await load(owner, `${DAY}T15:10:00+03:00`);
+  expect(others).toEqual([]);
+  expect(mine.times.slice(0, 3)).toEqual(at("15:30", "16:00", "16:30"));
+  for (const taken of at("17:00", "18:30")) {
+    expect(mine.times).not.toContain(taken);
+  }
+  // Further ahead than customers can book: nobody's times, same people.
+  expect(await load(owner, "2030-04-01T09:00:00Z")).toEqual([
+    { staffId: salon.ownerStaffId, times: [] },
+  ]);
+  expect(await load(otherOwner, "2030-06-01T09:00:00Z")).toEqual([]);
 });

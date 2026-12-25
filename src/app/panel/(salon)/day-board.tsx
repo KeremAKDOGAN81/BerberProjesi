@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type CSSProperties } from "react";
+import { emptySpots } from "@/lib/availability";
 import type { DaySchedule, ScheduleEntry } from "@/lib/day-schedule";
 import { formatClock, formatPhone } from "@/lib/format";
 import { istanbulDate, istanbulInstant } from "@/lib/istanbul-time";
-import { Initials } from "@/components/icons";
+import { Icon, Initials } from "@/components/icons";
+import { addAppointmentLink } from "./add-appointment-link";
 import { EntryActions } from "./entry-actions";
 
 const PIXELS_PER_MINUTE = 1.6;
@@ -21,6 +24,7 @@ export function DayBoard({
   date,
   hours,
   canEdit,
+  bookable = [],
   now,
 }: {
   schedule: DaySchedule;
@@ -29,6 +33,8 @@ export function DayBoard({
   hours: OpenHours;
   /** Only hides the buttons; the server checks the owner again. */
   canEdit: boolean;
+  /** Whose empty hours lead to a new appointment. */
+  bookable?: string[];
   now: Date;
 }) {
   const [openId, setOpenId] = useState<string>();
@@ -60,6 +66,18 @@ export function DayBoard({
     ).length;
     return count ? `${count} randevu` : "Randevu yok";
   };
+
+  const spotsFor = (staffId: string) =>
+    emptySpots(
+      first,
+      last,
+      entries
+        .filter((e) => e.staffId === staffId)
+        .map((e) => ({ from: minute(e.startsAt), to: minute(e.endsAt) })),
+    ).map((spot) => ({
+      ...spot,
+      time: formatClock(istanbulInstant(date, spot.from).toISOString()),
+    }));
 
   return (
     <div className={isCrowded ? "overflow-x-auto pb-48" : undefined}>
@@ -113,6 +131,24 @@ export function DayBoard({
             aria-label={person.name}
             className="relative min-w-0 flex-1 border-l border-line"
           >
+            {bookable.includes(person.id) &&
+              spotsFor(person.id).map(({ from, to, time }) => (
+                <li
+                  key={from}
+                  className="absolute inset-x-1"
+                  style={{ top: place(from), height: place(to) - place(from) }}
+                >
+                  <Link
+                    href={addAppointmentLink(date, person.id, time)}
+                    transitionTypes={["forward"]}
+                    aria-label={`${person.name}, ${time}, randevu ekle`}
+                    className="flex h-full items-center gap-2 overflow-hidden rounded-xl bg-surface px-3 font-semibold text-accent opacity-0 ring-1 ring-accent hover:opacity-100 focus-visible:opacity-100"
+                  >
+                    <Icon name="plus" className="size-4 shrink-0" />
+                    {time}
+                  </Link>
+                </li>
+              ))}
             {entries
               .filter((entry) => entry.staffId === person.id)
               .map((entry, index) => {

@@ -1,5 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { freeStartTimes } from "./availability";
 import { istanbulInstant, isoWeekday, toMinutes } from "./istanbul-time";
+import { loadBookingOptions } from "./owner-schedule";
+import { loadStaffDays } from "./staff-days";
 
 export type ScheduleEntry = {
   id: string;
@@ -102,4 +105,32 @@ export async function loadOpenHours(
     from: toMinutes(data?.opens_at ?? "09:00"),
     to: toMinutes(data?.closes_at ?? "19:00"),
   };
+}
+
+/** The starts one person still has free, for everyone who can be booked. */
+export type StaffFreeTimes = { staffId: string; times: string[] };
+
+/**
+ * When the salon can still take someone that day, for the owner's calendar.
+ * The same times customers are offered, so none beyond the 30th day ahead.
+ */
+export async function loadFreeTimes(
+  session: SupabaseClient,
+  salonId: string,
+  date: string,
+  now: Date,
+): Promise<StaffFreeTimes[]> {
+  const [{ services, staff }, dayOf] = await Promise.all([
+    loadBookingOptions(session, salonId),
+    loadStaffDays(session, salonId, date),
+  ]);
+  return staff.flatMap(({ id, serviceIds }) => {
+    const durations = services
+      .filter((service) => serviceIds.includes(service.id))
+      .map((service) => service.durationMinutes);
+    if (!durations.length) return [];
+    // The shortest service finds every gap a longer one fits.
+    const starts = freeStartTimes(date, Math.min(...durations), dayOf(id), now);
+    return { staffId: id, times: starts.map((start) => start.toISOString()) };
+  });
 }

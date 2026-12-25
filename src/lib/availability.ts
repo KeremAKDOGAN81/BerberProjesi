@@ -21,6 +21,40 @@ export type StaffDay = {
   busy: InstantRange[];
 };
 
+/** Minutes of the day. */
+export type MinuteRange = { from: number; to: number };
+
+/** Less than this cannot be pressed, nor used for a customer. */
+const SMALLEST_SPOT = 10;
+
+/**
+ * The empty parts of a calendar column, cut at every half hour. One that
+ * follows something busy starts right when that ends.
+ */
+export function emptySpots(
+  from: number,
+  to: number,
+  busy: MinuteRange[],
+): MinuteRange[] {
+  const spots: MinuteRange[] = [];
+  let at = from;
+  while (at < to) {
+    const taken = busy.find((b) => b.from <= at && b.to > at);
+    if (taken) {
+      at = taken.to;
+      continue;
+    }
+    const next = Math.min(
+      (Math.floor(at / SLOT_MINUTES) + 1) * SLOT_MINUTES,
+      to,
+      ...busy.filter((b) => b.from > at).map((b) => b.from),
+    );
+    if (next - at >= SMALLEST_SPOT) spots.push({ from: at, to: next });
+    at = next;
+  }
+  return spots;
+}
+
 /** From today up to and including the 30th day ahead, by Istanbul's calendar. */
 export function isBookableDate(date: string, now: Date): boolean {
   if (!isCalendarDate(date)) return false;

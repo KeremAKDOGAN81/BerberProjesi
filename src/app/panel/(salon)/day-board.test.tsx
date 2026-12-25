@@ -25,7 +25,7 @@ const entry = (extra: Partial<ScheduleEntry>): ScheduleEntry => ({
   phone: null,
   ...extra,
 });
-const show = (entries: ScheduleEntry[], canEdit = false) =>
+const show = (entries: ScheduleEntry[], canEdit = false, bookable?: string[]) =>
   render(
     <DayBoard
       schedule={{
@@ -38,6 +38,7 @@ const show = (entries: ScheduleEntry[], canEdit = false) =>
       date="2027-03-01"
       hours={{ from: 9 * 60, to: 19 * 60 }}
       canEdit={canEdit}
+      bookable={bookable}
       now={new Date("2027-03-01T06:00:00Z")}
     />,
   );
@@ -86,4 +87,20 @@ test("an employee gets nothing to open on a colleague's appointment", () => {
   show([entry({})]);
   expect(screen.getByText("Ayşe Deneme")).toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
+});
+
+test("empty hours lead to a form filled in with that person and time", () => {
+  show([entry({})], true, ["bir"]);
+  const spots = column("Usta Bir").getAllByRole("link");
+  // 09:00 to 19:00, less the half hour that is taken.
+  expect(spots).toHaveLength(19);
+  const spot = column("Usta Bir").getByRole("link", {
+    name: "Usta Bir, 10:30, randevu ekle",
+  });
+  expect(spot.getAttribute("href")).toBe(
+    "/panel/randevu-ekle?gun=2027-03-01&kisi=bir&saat=10%3A30",
+  );
+  expect(column("Usta Bir").queryByRole("link", { name: /10:00/ })).toBeNull();
+  // Someone who has left or does no service cannot be booked.
+  expect(column("Usta İki").queryByRole("link")).toBeNull();
 });

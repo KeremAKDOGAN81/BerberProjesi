@@ -56,8 +56,26 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
 - [x] **Görev 19.** Güvenlik kontrolü, tüm testler, GitHub ve Vercel
   - Bitti: Deneme adresi çalışıyor; sahte SMS kodları ekranda ya da API yanıtında görünmüyor.
 
+## Aşama 5: İlk salondan önce
+
+- [x] **Görev 20.** Takvimde boş saate dokunup randevu eklemek
+  - Bitti: Form çalışan, gün ve saatle dolu açılıyor; telefonda boş saatler çalışan çalışan görünüyor.
+- [ ] **Görev 21.** Randevuyu başka saate ya da çalışana taşımak
+  - Bitti: İptal edip yeniden yazmadan taşınıyor; dolu saate taşınamıyor; müşteriye "iptal" değil yeni saat haber veriliyor.
+- [ ] **Görev 22.** Salon sayfasında telefon, adres, yol tarifi ve Instagram; sahip panelden düzenler
+  - Bitti: Aboneliği kapalı salonun sayfasında da telefon görünüyor.
+- [ ] **Görev 23.** Paylaşılan bağlantının görseli, sekme ikonu ve cama asılacak QR kodlu afiş
+  - Bitti: Bağlantı görselle açılıyor; afiş panelden yazdırılıyor ve QR kod salonun sayfasını açıyor.
+- [ ] **Görev 24.** "Bugün gelemiyorum": izin verilince çakışan randevuların listesi ve oradan iptali
+  - Bitti: Hangi randevuların durduğu görülüyor ve aynı ekrandan iptal ediliyor.
+- [ ] **Görev 25.** Son dakika sınırı: müşteri en geç ne kadar önce randevu alabilir, sahip seçer
+  - Bitti: Sınırın altındaki saat müşteriye gösterilmiyor ve sunucu da reddediyor; sahip yine ekleyebiliyor.
+- [x] **Görev 26.** Müşteriye SMS: randevu alınınca onay, bir gün önce akşam hatırlatma; site yöneticisi salon salon açıp kapatır
+  - Bitti: Aynı randevu için iki kez hatırlatma gitmiyor; iptal edilen randevuya hatırlatma gitmiyor; müşteri numaralarını veritabanından yalnızca sunucu alabiliyor.
+
 ## Notlar
 
 - **Görev 2'den önce:** Bilgisayarda Docker yok, bu yüzden Supabase yerelde çalışmaz. Öneri: kullanıcı yalnızca geliştirme için ücretsiz bir Supabase projesi açar ve anahtarları `.env.local` dosyasına kendisi yazar. Anahtarlar sohbete yazılmaz.
 - **Gerçek müşteriye açılmadan önce:** Gerçek SMS sağlayıcısı seçilip SMS modülüne ayrı bir iş olarak eklenir; KVKK metni uzmana onaylatılır.
+- **Hatırlatma SMS'i için:** Vercel'de `CRON_SECRET` ayarı olmalı; yoksa hatırlatma gitmez. Zamanlama `vercel.json` içindedir ve UTC'dir. SMS sağlayıcısı bağlanırken onay ve hatırlatma için kod (OTP) paketi değil, normal SMS paketi gerekir.
 - **Satıştan önce:** Vercel'in ücretli planına geçilir; ücretsiz plan ticari kullanıma kapalı.

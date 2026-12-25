@@ -6,7 +6,11 @@ import { secondaryButton } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
-import { loadDaySchedule, loadOpenHours } from "@/lib/day-schedule";
+import {
+  loadDaySchedule,
+  loadFreeTimes,
+  loadOpenHours,
+} from "@/lib/day-schedule";
 import { formatDay } from "@/lib/format";
 import { addDays, isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
 import { openPanel } from "@/lib/open-panel";
@@ -15,6 +19,7 @@ import { DayBoard } from "./day-board";
 import { DayList } from "./day-list";
 import { DaySummary } from "./day-summary";
 import { EmptyDay } from "./empty-day";
+import { FreeTimes } from "./free-times";
 import { PeriodNav } from "./period-nav";
 
 const EVERYONE = "herkes";
@@ -69,9 +74,11 @@ async function PanelHome({
     typeof query.gun === "string" && isCalendarDate(query.gun)
       ? query.gun
       : today;
-  const [schedule, hours] = await Promise.all([
+  const canAdd = isOwner && member.salon.subscriptionActive && date >= today;
+  const [schedule, hours, freeTimes] = await Promise.all([
     loadDaySchedule(db, member.salon.id, date),
     loadOpenHours(db, member.salon.id, date),
+    canAdd ? loadFreeTimes(db, member.salon.id, date, now) : [],
   ]);
 
   // Employees start with their own day, owners with everyone's.
@@ -87,6 +94,10 @@ async function PanelHome({
     person === EVERYONE
       ? schedule.entries
       : schedule.entries.filter((entry) => entry.staffId === person);
+  const shownStaff =
+    person === EVERYONE
+      ? schedule.staff
+      : schedule.staff.filter((s) => s.id === person);
 
   // "24 Aralık Perşembe"
   const [, dayAndMonth, weekday] = formatDay(date).match(/^(.*) (\S+)$/)!;
@@ -161,8 +172,8 @@ async function PanelHome({
       />
 
       <div className="mt-6 lg:mt-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:ring-1 lg:ring-line">
-        {/* On an empty day there is nothing to filter or count. */}
-        {schedule.entries.length > 0 && (
+        {/* On an empty day only someone who can add has a use for this. */}
+        {(schedule.entries.length > 0 || canAdd) && (
           <>
             {schedule.staff.length > 1 && (
               <nav
@@ -189,6 +200,9 @@ async function PanelHome({
           key={`${date} ${person}`}
           className="mt-4 min-w-0 first:mt-0 lg:mt-6"
         >
+          <div className="lg:hidden">
+            <FreeTimes date={date} staff={shownStaff} freeTimes={freeTimes} />
+          </div>
           {schedule.entries.length === 0 ? (
             <EmptyDay
               isPast={date < today}
@@ -211,16 +225,11 @@ async function PanelHome({
           {schedule.staff.length > 0 && (
             <div className="hidden lg:block">
               <DayBoard
-                schedule={{
-                  entries,
-                  staff:
-                    person === EVERYONE
-                      ? schedule.staff
-                      : schedule.staff.filter((s) => s.id === person),
-                }}
+                schedule={{ entries, staff: shownStaff }}
                 date={date}
                 hours={hours}
                 canEdit={isOwner}
+                bookable={freeTimes.map((f) => f.staffId)}
                 now={now}
               />
             </div>

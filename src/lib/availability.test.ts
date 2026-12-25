@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { freeStartTimes, isBookableDate, type StaffDay } from "./availability";
+import {
+  emptySpots,
+  freeStartTimes,
+  isBookableDate,
+  type StaffDay,
+} from "./availability";
 import {
   istanbulDate,
   istanbulInstant,
@@ -35,7 +40,12 @@ function times(
 describe("working hours", () => {
   test("every half hour, and the last one ends exactly at closing", () => {
     expect(times(30)).toEqual([
-      "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+      "09:00",
+      "09:30",
+      "10:00",
+      "10:30",
+      "11:00",
+      "11:30",
     ]);
   });
 
@@ -47,7 +57,8 @@ describe("working hours", () => {
 
   test("times stay on :00 and :30 when the salon opens in between", () => {
     expect(times(30, { hours: { from: "09:15", to: "10:45" } })).toEqual([
-      "09:30", "10:00",
+      "09:30",
+      "10:00",
     ]);
   });
 
@@ -57,7 +68,8 @@ describe("working hours", () => {
 
   test("closing at midnight works", () => {
     expect(times(30, { hours: { from: "23:00", to: "24:00:00" } })).toEqual([
-      "23:00", "23:30",
+      "23:00",
+      "23:30",
     ]);
   });
 });
@@ -66,16 +78,18 @@ describe("breaks and busy times", () => {
   test("may touch a break but not run into it", () => {
     const breaks = [{ from: "10:00", to: "10:30" }];
     expect(times(30, { breaks })).toEqual([
-      "09:00", "09:30", "10:30", "11:00", "11:30",
+      "09:00",
+      "09:30",
+      "10:30",
+      "11:00",
+      "11:30",
     ]);
     expect(times(60, { breaks })).toEqual(["09:00", "10:30", "11:00"]);
   });
 
   test("a 45 minute appointment at 10:00 leaves 11:00 as the next time", () => {
     const busy = [{ from: at("10:00"), to: at("10:45") }];
-    expect(times(30, { busy })).toEqual([
-      "09:00", "09:30", "11:00", "11:30",
-    ]);
+    expect(times(30, { busy })).toEqual(["09:00", "09:30", "11:00", "11:30"]);
   });
 
   test("a short gap does not fit a longer service", () => {
@@ -97,6 +111,37 @@ describe("breaks and busy times", () => {
   test("leave until 11:00 leaves the rest of the day open", () => {
     const busy = [{ from: at("00:00", "2027-02-27"), to: at("11:00") }];
     expect(times(30, { busy })).toEqual(["11:00", "11:30"]);
+  });
+});
+
+describe("empty spots in a calendar column", () => {
+  const spots = (...busy: [number, number][]) =>
+    emptySpots(
+      540,
+      660,
+      busy.map(([from, to]) => ({ from, to })),
+    ).map((s) => [s.from, s.to]);
+
+  test("an empty column is cut into half hours", () => {
+    expect(spots()).toEqual([
+      [540, 570],
+      [570, 600],
+      [600, 630],
+      [630, 660],
+    ]);
+  });
+
+  test("what follows an appointment starts right when it ends", () => {
+    expect(spots([555, 600], [615, 630])).toEqual([
+      [540, 555],
+      [600, 615],
+      [630, 660],
+    ]);
+  });
+
+  test("slivers, overlaps and a full column leave nothing to press", () => {
+    expect(spots([545, 600], [570, 655])).toEqual([]);
+    expect(spots([500, 700])).toEqual([]);
   });
 });
 

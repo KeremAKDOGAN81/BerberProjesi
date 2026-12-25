@@ -41,7 +41,8 @@ const MAX_DAYS_AHEAD = 365;
 const refuse = (error: OwnerError): OwnerResult => ({ ok: false, error });
 const isUuid = (value: unknown): value is string =>
   typeof value === "string" && UUID.test(value);
-const isClock = (value: unknown): value is string =>
+/** "14:30" */
+export const isClock = (value: unknown): value is string =>
   typeof value === "string" && CLOCK.test(value);
 
 /** Exclusion constraint, or a deadlock between two writers for one hour. */
@@ -77,7 +78,9 @@ export async function addAppointment(
   }
   if (!isEnterableDate(input.date, now)) return refuse("invalid_date");
   if (!isClock(input.time)) return refuse("invalid_time");
-  const name = String(input.customerName ?? "").trim().replace(/\s+/g, " ");
+  const name = String(input.customerName ?? "")
+    .trim()
+    .replace(/\s+/g, " ");
   if (name.length < 2 || name.length > 100) return refuse("invalid_name");
   const typedPhone = String(input.phone ?? "").trim();
   const phone = typedPhone ? normalizePhone(typedPhone) : null;
