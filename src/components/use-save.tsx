@@ -12,6 +12,11 @@ export const settingsErrorText: Record<SaveError, string> = {
   invalid_request: "Seçiminiz alınamadı. Sayfayı yenileyip yeniden deneyin.",
   invalid_name: "Kişinin adını yazın.",
   invalid_salon_name: "Salonun adını yazın.",
+  invalid_salon_phone:
+    "Numarayı alan koduyla yazın, örneğin 0380 523 12 34. İsterseniz boş bırakın.",
+  invalid_address: "Adresi biraz daha açık yazın, en çok 200 harf olabilir.",
+  invalid_instagram:
+    "Hesap adını @hesabiniz gibi yazın ya da Instagram bağlantısını yapıştırın.",
   invalid_slug:
     "En az 3 karakter yazın. Yalnızca küçük İngilizce harf, rakam ve araya tek tire kullanılabilir.",
   slug_taken: "Bu adres kullanılamıyor. Başka bir adres yazın.",

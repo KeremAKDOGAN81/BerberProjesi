@@ -1,7 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SalonContact } from "./salon-contact";
 
 export type SalonPageData = {
   name: string;
+  contact: SalonContact;
   services: {
     id: string;
     name: string;
@@ -15,7 +17,7 @@ export type SalonPageData = {
   hours: { weekday: number; from: string; to: string }[];
 };
 
-type SalonRow = {
+type SalonRow = SalonContact & {
   name: string;
   subscription_active: boolean;
   services: {
@@ -39,7 +41,7 @@ type SalonRow = {
 
 export type SalonPage =
   | { status: "not_found" }
-  | { status: "closed"; name: string }
+  | { status: "closed"; name: string; contact: SalonContact }
   | { status: "open"; salon: SalonPageData };
 
 /** Public information only: nothing about customers or appointments. */
@@ -52,7 +54,7 @@ export async function loadSalonPage(
   const { data, error } = await db
     .from("salons")
     .select(
-      `name, subscription_active,
+      `name, phone, address, instagram, subscription_active,
        services(id, name, duration_minutes, price, is_active),
        staff(id, name, role, is_active, is_bookable,
          staff_services(service_id), staff_hours(weekday, is_off)),
@@ -62,7 +64,14 @@ export async function loadSalonPage(
     .maybeSingle<SalonRow>();
   if (error) throw new Error("Could not load salon", { cause: error });
   if (!data) return { status: "not_found" };
-  if (!data.subscription_active) return { status: "closed", name: data.name };
+  const contact: SalonContact = {
+    phone: data.phone,
+    address: data.address,
+    instagram: data.instagram,
+  };
+  if (!data.subscription_active) {
+    return { status: "closed", name: data.name, contact };
+  }
 
   const byName = (a: { name: string }, b: { name: string }) =>
     a.name.localeCompare(b.name, "tr");
@@ -87,6 +96,7 @@ export async function loadSalonPage(
     status: "open",
     salon: {
       name: data.name,
+      contact,
       services: data.services
         .filter((s) => s.is_active && offered.has(s.id))
         .sort((a, b) => a.price - b.price || byName(a, b))

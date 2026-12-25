@@ -28,6 +28,7 @@ let problems: MockInstance<typeof console.error>;
 
 const salon = {
   name: "Deneme Berber",
+  contact: { phone: null, address: null, instagram: null },
   services: [
     { id: "sac", name: "Saç", durationMinutes: 30, price: 300 },
     { id: "boya", name: "Boya", durationMinutes: 120, price: 1500 },

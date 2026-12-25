@@ -31,6 +31,8 @@ Düzce'deki berber ve kadın kuaförlerine aylık abonelikle satılacak, tek ort
 
 İptal: "Randevum" bölümüne numarasını ve yeni SMS kodunu girer. Randevu saatine kadar istediği zaman iptal edebilir; saat yeniden boşa çıkar.
 
+Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı da görünür; sahip bunları panelden yazar. Aboneliği kapalı salonun sayfasında da dururlar.
+
 ## Yetkiler
 
 | İş | Salon sahibi | Çalışan |
@@ -39,7 +41,7 @@ Düzce'deki berber ve kadın kuaförlerine aylık abonelikle satılacak, tek ort
 | Kendi randevusunda müşterinin telefonunu görme | Evet | Evet |
 | Başkasının randevusunda müşterinin telefonunu görme | Evet | Hayır |
 | Randevu ekleme, taşıma, iptal, saat kapatma | Evet | Hayır |
-| Ekip, hizmet, süre, fiyat, saat, mola düzenleme | Evet | Hayır |
+| Salon bilgileri, ekip, hizmet, süre, fiyat, saat, mola düzenleme | Evet | Hayır |
 | Randevu geliri istatistikleri | Evet | Hayır |
 
 - Herkes kendi hesabıyla girer. Cep numarası + SMS kodu ile giriş (öneri).

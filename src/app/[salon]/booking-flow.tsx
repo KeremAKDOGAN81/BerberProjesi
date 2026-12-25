@@ -35,6 +35,7 @@ import { normalizePhone } from "@/lib/phone";
 import type { SalonPageData } from "@/lib/salon-page";
 import type { VerifiedBookingResult } from "@/lib/verified-booking";
 import { submitBooking, submitBookingCode } from "./actions";
+import { Contact } from "./contact";
 import { OpeningHours, Team, Welcome } from "./welcome";
 
 const steps = ["service", "staff", "time", "details", "code", "done"] as const;
@@ -545,6 +546,11 @@ export function BookingFlow({
                 onChoose={choosePreferred}
               />
               <OpeningHours hours={salon.hours} className="mt-14 lg:hidden" />
+              <Contact
+                salonName={salon.name}
+                contact={salon.contact}
+                className="mt-14"
+              />
               <section className="mt-14 rounded-3xl p-6 ring-1 ring-line lg:p-8">
                 <h2 className="font-display text-2xl">Randevunuz var mı?</h2>
                 <p className="mt-2 mb-5 text-lg">

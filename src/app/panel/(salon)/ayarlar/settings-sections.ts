@@ -7,6 +7,12 @@ export const settingsSections: {
   icon: IconName;
 }[] = [
   {
+    href: "/panel/ayarlar/salon",
+    title: "Salon bilgileri",
+    detail: "Ad, telefon, adres ve Instagram",
+    icon: "pin",
+  },
+  {
     href: "/panel/ayarlar/hizmetler",
     title: "Hizmetler",
     detail: "Ad, süre ve fiyat",

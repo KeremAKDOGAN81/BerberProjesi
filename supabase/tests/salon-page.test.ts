@@ -44,6 +44,7 @@ test("shows only services someone performs, and no private fields", async () => 
     status: "open",
     salon: {
       name: "Test Salonu",
+      contact: { phone: null, address: null, instagram: null },
       services: [
         { id: salon.serviceId, name: "Saç", durationMinutes: 30, price: 300 },
       ],
@@ -107,5 +108,6 @@ test("unknown and closed salons are told apart", async () => {
   expect(await loadSalonPage(admin, slug)).toEqual({
     status: "closed",
     name: "Test Salonu",
+    contact: { phone: null, address: null, instagram: null },
   });
 });

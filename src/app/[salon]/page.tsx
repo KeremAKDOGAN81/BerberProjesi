@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
-import { secondaryButton } from "@/components/form";
+import { primaryButton, secondaryButton } from "@/components/form";
 import { Sign } from "@/components/sign";
 import { Stage } from "@/components/stage";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { findNextFreeTimes } from "@/lib/next-free-times";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BookingFlow } from "./booking-flow";
+import { Contact } from "./contact";
 import { getSalonPage } from "./get-salon-page";
 
 export async function generateMetadata({
@@ -44,19 +45,33 @@ async function SalonContent({ slug }: { slug: string }) {
   if (page.status === "not_found") notFound();
 
   if (page.status === "closed") {
+    const { phone } = page.contact;
     return (
       <Stage aside={<Sign title={page.name} morphName="salon-name" />}>
         <p className="text-lg lg:text-2xl">
-          Bu salon şu anda internetten randevu almıyor. Randevu için salonla
-          iletişime geçin.
+          Bu salon şu anda internetten randevu almıyor. Randevu için{" "}
+          {phone ? "salonu arayın." : "salonla iletişime geçin."}
         </p>
+        {phone && (
+          <a
+            href={`tel:${phone}`}
+            className={`mt-6 flex items-center justify-center ${primaryButton}`}
+          >
+            Salonu ara
+          </a>
+        )}
         <Link
           href={`/${slug}/randevum`}
           transitionTypes={["forward"]}
-          className={`mt-6 flex items-center justify-center ${secondaryButton}`}
+          className={`${phone ? "mt-3" : "mt-6"} flex items-center justify-center ${secondaryButton}`}
         >
           Randevumu gör
         </Link>
+        <Contact
+          salonName={page.name}
+          contact={page.contact}
+          className="mt-12"
+        />
       </Stage>
     );
   }
