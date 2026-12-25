@@ -1,7 +1,10 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createAppointment } from "@/lib/create-appointment";
+import { findFreeSlots } from "@/lib/find-free-slots";
+import { addDays, istanbulDate } from "@/lib/istanbul-time";
 import type { OwnerClients } from "@/lib/owner-schedule";
+import { loadPanelSession } from "@/lib/panel-session";
 import { loadSalonPage } from "@/lib/salon-page";
 import {
   addSalon,
@@ -9,6 +12,7 @@ import {
   saveOwnerPhone,
   setCustomerSms,
   setSubscription,
+  setSubscriptionEnd,
 } from "@/lib/site-admin";
 import {
   admin,
@@ -73,6 +77,9 @@ test("only a site administrator may look or change anything", async () => {
     expect(await setSubscription(asked, salon.id, false)).toEqual(
       refused("not_allowed"),
     );
+    expect(await setSubscriptionEnd(asked, salon.id, null)).toEqual(
+      refused("not_allowed"),
+    );
     expect(await saveOwnerPhone(asked, salon.id, newPhone())).toEqual(
       refused("not_allowed"),
     );
@@ -93,8 +100,12 @@ test("only a site administrator may look or change anything", async () => {
         .eq("id", salon.id)
     ).error,
   ).not.toBeNull();
-  for (const column of ["confirmation_sms", "reminder_sms"]) {
-    const change = { [column]: false };
+  for (const [column, value] of [
+    ["confirmation_sms", false],
+    ["reminder_sms", false],
+    ["subscription_ends_on", "2040-01-01"],
+  ] as const) {
+    const change = { [column]: value };
     expect(
       (await direct.from("salons").update(change).eq("id", salon.id)).error,
       column,
@@ -213,6 +224,74 @@ test("a closed salon takes no bookings and keeps its records", async () => {
   expect(await setSubscription(clients, randomUUID(), false)).toEqual(
     refused("changed"),
   );
+});
+
+test("after its last paid day a salon takes no appointments", async () => {
+  const { slug } = must(
+    await admin.from("salons").select("slug").eq("id", salon.id).single(),
+  );
+  const today = istanbulDate(new Date());
+  const end = (day: string | null) =>
+    setSubscriptionEnd(clients, salon.id, day);
+  const book = (hour: number) =>
+    admin.rpc("book_appointment", {
+      p_salon_id: salon.id,
+      p_staff_id: salon.ownerStaffId,
+      p_service_id: salon.serviceId,
+      p_starts_at: `2030-06-10T${hour}:00:00+03:00`,
+      p_customer_name: "Test Müşteri",
+      p_phone: "+905000000005",
+    });
+
+  expect(await end(today)).toEqual({ ok: true });
+  expect(await find(salon.id)).toMatchObject({
+    subscriptionEndsOn: today,
+    isOpen: true,
+  });
+  expect((await loadSalonPage(admin, slug)).status).toBe("open");
+  expect((await book(10)).error).toBeNull();
+
+  // Nobody can choose a past day, so it is written directly.
+  for (const wrong of [addDays(today, -1), "2027-02-30", addDays(today, 3000)]) {
+    expect(await end(wrong), wrong).toEqual(refused("invalid_end_date"));
+  }
+  must(
+    await admin
+      .from("salons")
+      .update({ subscription_ends_on: addDays(today, -1) })
+      .eq("id", salon.id)
+      .select(),
+  );
+  expect(await find(salon.id)).toMatchObject({
+    subscriptionActive: true,
+    isOpen: false,
+  });
+  expect((await loadPanelSession(clients.session))?.member?.salon).toMatchObject(
+    { subscriptionActive: false, subscriptionEndsOn: addDays(today, -1) },
+  );
+  expect((await loadSalonPage(admin, slug)).status).toBe("closed");
+  expect((await book(11)).error?.message).toBe("salon_closed");
+  const byOwner = await admin.rpc("add_appointment", {
+    p_salon_id: salon.id,
+    p_staff_id: salon.ownerStaffId,
+    p_service_id: salon.serviceId,
+    p_starts_at: "2030-06-10T12:00:00+03:00",
+    p_customer_name: "Test Müşteri",
+  });
+  expect(byOwner.error?.message).toBe("salon_closed");
+  const slots = () =>
+    findFreeSlots(admin, {
+      salonId: salon.id,
+      serviceId: salon.serviceId,
+      staffId: null,
+      date: "2030-06-10",
+      now: new Date("2030-06-01T09:00:00Z"),
+    });
+  expect(await slots()).toEqual([]);
+
+  expect(await end(null)).toEqual({ ok: true });
+  expect((await slots()).length).toBeGreaterThan(0);
+  expect((await book(11)).error).toBeNull();
 });
 
 test("customer messages are switched on and off per salon", async () => {

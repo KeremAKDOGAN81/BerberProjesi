@@ -11,7 +11,15 @@ import { loadSalons, type SalonRecord } from "@/lib/site-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
 import { submitCustomerSms } from "./actions";
-import { OwnerPhoneForm, SubscriptionControls } from "./salon-controls";
+import { daysLeft } from "@/lib/subscription";
+import {
+  OwnerPhoneForm,
+  SubscriptionControls,
+  SubscriptionEndForm,
+} from "./salon-controls";
+
+/** From this many days on a salon is listed among those about to end. */
+const SOON_DAYS = 14;
 
 export default function AdminPage() {
   return (
@@ -31,8 +39,15 @@ async function Content() {
   });
   // Sends visitors on to the login page and salon staff to their calendar.
   if (!salons) redirect("/panel");
-  const active = salons.filter((s) => s.subscriptionActive);
-  const closed = salons.filter((s) => !s.subscriptionActive);
+  const now = new Date();
+  const open = salons.filter((s) => s.isOpen);
+  const closed = salons.filter((s) => !s.isOpen);
+  const left = (s: SalonRecord) =>
+    s.subscriptionEndsOn ? daysLeft(s.subscriptionEndsOn, now) : Infinity;
+  const ending = open
+    .filter((s) => left(s) <= SOON_DAYS)
+    .sort((a, b) => left(a) - left(b));
+  const active = open.filter((s) => !ending.includes(s));
 
   return (
     <>
@@ -46,14 +61,15 @@ async function Content() {
       </Link>
       <dl className="stagger mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
         <Count label="Toplam" value={salons.length} isMain />
-        <Count label="Randevu alan" value={active.length} />
+        <Count label="Randevu alan" value={open.length} />
         <Count label="Kapalı" value={closed.length} />
       </dl>
       {salons.length === 0 && (
         <p className="mt-8 text-lg">Henüz salon yok. İlk salonu ekleyin.</p>
       )}
-      <SalonList title="Aboneliği açık" salons={active} />
-      <SalonList title="Aboneliği kapalı" salons={closed} />
+      <SalonList title="Yakında bitiyor" salons={ending} now={now} />
+      <SalonList title="Aboneliği açık" salons={active} now={now} />
+      <SalonList title="Aboneliği kapalı" salons={closed} now={now} />
     </>
   );
 }
@@ -61,9 +77,11 @@ async function Content() {
 function SalonList({
   title,
   salons,
+  now,
 }: {
   title: string;
   salons: SalonRecord[];
+  now: Date;
 }) {
   if (salons.length === 0) return null;
   return (
@@ -77,7 +95,12 @@ function SalonList({
           <Section
             key={salon.id}
             title={salon.name}
-            detail={`/${salon.slug}`}
+            detail={
+              <>
+                /{salon.slug}
+                <EndNote endsOn={salon.subscriptionEndsOn} now={now} />
+              </>
+            }
             openLabel="Ayrıntılar"
             closeLabel="Gizle"
           >
@@ -110,14 +133,39 @@ function SalonList({
                 save={submitCustomerSms.bind(null, salon.id, "reminder")}
               />
             </div>
+            <h3 className="text-lg font-semibold">Abonelik</h3>
+            <SubscriptionEndForm
+              salonId={salon.id}
+              endsOn={salon.subscriptionEndsOn}
+              today={istanbulDate(now)}
+            />
             <SubscriptionControls
               salonId={salon.id}
               isActive={salon.subscriptionActive}
+              isOver={
+                !!salon.subscriptionEndsOn &&
+                daysLeft(salon.subscriptionEndsOn, now) < 0
+              }
             />
           </Section>
         ))}
       </div>
     </section>
+  );
+}
+
+/** When the subscription ends, in red once that is near or past. */
+function EndNote({ endsOn, now }: { endsOn: string | null; now: Date }) {
+  if (!endsOn) return null;
+  const left = daysLeft(endsOn, now);
+  const day = dayWithYear(`${endsOn}T12:00:00Z`);
+  const isNear = left <= SOON_DAYS;
+  return (
+    <span className={`block ${isNear ? "font-semibold text-danger" : ""}`}>
+      {left < 0
+        ? `Süresi doldu: ${day}`
+        : `Son gün: ${day}${isNear ? ` (${left ? `${left} gün kaldı` : "bugün"})` : ""}`}
+    </span>
   );
 }
 

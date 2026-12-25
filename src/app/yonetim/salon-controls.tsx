@@ -5,7 +5,12 @@ import { SaveStatus, settingsErrorText, useSave } from "@/components/use-save";
 import { Field, primaryButton, secondaryButton } from "@/components/form";
 import { formatPhone } from "@/lib/format";
 import { normalizePhone } from "@/lib/phone";
-import { submitOwnerPhone, submitSubscription } from "./actions";
+import { addMonths } from "@/lib/subscription";
+import {
+  submitOwnerPhone,
+  submitSubscription,
+  submitSubscriptionEnd,
+} from "./actions";
 
 export function OwnerPhoneForm({
   salonId,
@@ -58,12 +63,82 @@ export function OwnerPhoneForm({
   );
 }
 
+/** The last day a salon has paid for. Empty for no end. */
+export function SubscriptionEndForm({
+  salonId,
+  endsOn,
+  today,
+}: {
+  salonId: string;
+  endsOn: string | null;
+  today: string;
+}) {
+  const [typed, setTyped] = useState(endsOn ?? "");
+  const save = useSave();
+  const isWrong = save.error === "invalid_end_date";
+  const change = (date: string) => {
+    setTyped(date);
+    save.clear();
+  };
+  // Whoever pays early does not lose the days that are left.
+  const from = typed > today ? typed : today;
+  return (
+    <form
+      noValidate
+      className="mt-3 mb-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save.run(() => submitSubscriptionEnd(salonId, typed || null));
+      }}
+    >
+      <Field
+        label="Aboneliğin son günü"
+        type="date"
+        min={today}
+        value={typed}
+        onChange={change}
+        error={isWrong ? settingsErrorText.invalid_end_date : undefined}
+      />
+      <div className="-mt-2 mb-4 grid grid-cols-2 gap-2">
+        {[
+          { months: 1, label: "1 ay ekle" },
+          { months: 12, label: "1 yıl ekle" },
+        ].map(({ months, label }) => (
+          <button
+            key={months}
+            type="button"
+            onClick={() => change(addMonths(from, months))}
+            className="min-h-12 rounded-xl bg-accent-soft px-4 font-semibold text-accent hover:ring-1 hover:ring-accent"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {!isWrong && <SaveStatus save={save} />}
+      {typed !== (endsOn ?? "") ? (
+        <button type="submit" disabled={save.pending} className={primaryButton}>
+          {save.pending
+            ? "Kaydediliyor…"
+            : typed
+              ? "Son günü kaydet"
+              : "Süresiz yap"}
+        </button>
+      ) : (
+        !typed && <p className="text-muted">Şu anda süresiz. Bitiş günü yok.</p>
+      )}
+    </form>
+  );
+}
+
 export function SubscriptionControls({
   salonId,
   isActive,
+  isOver = false,
 }: {
   salonId: string;
   isActive: boolean;
+  /** The last day has passed. */
+  isOver?: boolean;
 }) {
   const [isAsking, setIsAsking] = useState(false);
   const save = useSave();
@@ -72,6 +147,14 @@ export function SubscriptionControls({
       () => submitSubscription(salonId, next),
       () => setIsAsking(false),
     );
+  if (isOver) {
+    return (
+      <p className="text-danger">
+        Süresi dolduğu için yeni randevu alınmıyor. Yukarıya yeni bir son gün
+        yazın.
+      </p>
+    );
+  }
   if (!isActive) {
     return (
       <>

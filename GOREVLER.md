@@ -76,7 +76,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Yalnızca salon sahibi görüyor; başka salonun kaydı karışmıyor; KVKK metni güncel.
 - [x] **Görev 28.** Müşterinin aynı randevuyu tek dokunuşla yeniden alması
   - Bitti: Hizmet ve çalışan seçili geliyor, müşteri yalnızca saat seçiyor; kaldırılmış hizmet ya da ayrılmış çalışan sorun çıkarmıyor.
-- [ ] **Görev 29.** Abonelik bitiş tarihi: site yöneticisi tarih yazar
+- [x] **Görev 29.** Abonelik bitiş tarihi: site yöneticisi tarih yazar
   - Bitti: Tarihi geçen salon kendiliğinden yeni randevu almıyor; sahip bitmeden önce panelde uyarı görüyor.
 - [ ] **Görev 30.** Hata ekranı ve hata haberi
   - Bitti: Hata olunca anlaşılır bir ekran çıkıyor; site yöneticisi hatayı `/yonetim` sayfasında görüyor; kayıtta müşteri bilgisi yok.

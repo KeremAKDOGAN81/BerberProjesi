@@ -51,7 +51,7 @@ Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı 
 - Panel girişinde (sahip, çalışan, site yöneticisi) Supabase Auth, müşteri doğrulamasında kendi SMS kodumuz kullanılır.
 - Site yöneticisi de aynı yöntemle girer; yetkisi veritabanında elle verilir, siteden alınamaz.
 - Çalışan hiçbir şeyi değiştiremez.
-- Site yöneticisi salon ekler, aboneliği açıp kapatır. Ödeme başta elden ya da havaleyle alınır.
+- Site yöneticisi salon ekler, aboneliği açıp kapatır, son gününü yazar. Ödeme başta elden ya da havaleyle alınır.
 
 ## Bildirimler
 
@@ -82,6 +82,7 @@ Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı 
 - **Hizmet ve çalışan:** hangi çalışanın hangi hizmeti yaptığını sahip seçer. Müşteri yalnızca o hizmeti yapan çalışanları görür.
 - **Aktif randevu sınırı:** bir numara aynı salonda en fazla 2 aktif (saati geçmemiş, iptal edilmemiş) randevu tutabilir.
 - **SMS kötüye kullanımı:** numara ve cihaz başına kod sayısı sınırlanır; kodun süresi ve deneme hakkı da sınırlıdır.
+- **Abonelik süresi:** site yöneticisi son günü yazar (boşsa süresizdir). Son gün geçince salon kendiliğinden yeni randevu almaz; sahip son 7 gün panelde uyarı görür.
 - **Abonelik kapanırsa:** sayfa yeni randevu almaz, eski kayıtlar silinmez.
 - **Kişisel veri:** KVKK aydınlatma metni gerekir (uzmana kontrol ettirilecek) ve telefonun istendiği formda gösterilir. Verinin yurt dışındaki sunucuda tutulması da uzmana sorulur.
 - **Öneri:** randevu en fazla 30 gün ileriye alınır; "fark etmez" seçilirse o hizmeti yapan ve o saatte boş olan bir çalışan atanır.

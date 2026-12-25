@@ -2,6 +2,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { findFreeSlots } from "./find-free-slots";
 import { istanbulDate } from "./istanbul-time";
 import { normalizePhone } from "./phone";
+import {
+  isSubscribed,
+  subscriptionColumns,
+  type SubscriptionRow,
+} from "./subscription";
 
 export type BookingRequest = {
   salonSlug: string;
@@ -85,15 +90,16 @@ export async function findOffer(
 
   const salon = await db
     .from("salons")
-    .select("id")
+    .select(`id, ${subscriptionColumns}`)
     .eq("slug", salonSlug)
-    .eq("subscription_active", true)
-    .maybeSingle();
+    .maybeSingle<{ id: string } & SubscriptionRow>();
   if (salon.error) {
     throw new Error("Could not load salon", { cause: salon.error });
   }
-  if (!salon.data) return refuse("salon_closed");
-  const salonId = salon.data.id as string;
+  if (!salon.data || !isSubscribed(salon.data, now)) {
+    return refuse("salon_closed");
+  }
+  const salonId = salon.data.id;
 
   const slots = await findFreeSlots(db, {
     salonId,

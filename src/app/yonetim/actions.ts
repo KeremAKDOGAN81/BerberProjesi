@@ -8,6 +8,7 @@ import {
   saveOwnerPhone,
   setCustomerSms,
   setSubscription,
+  setSubscriptionEnd,
   type CustomerSms,
 } from "@/lib/site-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -31,6 +32,13 @@ export async function submitNewSalon(input: Parameters<typeof addSalon>[1]) {
 
 export async function submitSubscription(salonId: string, isActive: boolean) {
   return save((clients) => setSubscription(clients, salonId, isActive));
+}
+
+export async function submitSubscriptionEnd(
+  salonId: string,
+  endsOn: string | null,
+) {
+  return save((clients) => setSubscriptionEnd(clients, salonId, endsOn));
 }
 
 export async function submitOwnerPhone(salonId: string, phone: string) {

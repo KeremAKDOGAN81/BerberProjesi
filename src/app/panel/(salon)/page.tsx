@@ -24,6 +24,7 @@ import { EmptyDay } from "./empty-day";
 import { FreeTimes } from "./free-times";
 import { LeaveNotice } from "./leave-notice";
 import { PeriodNav } from "./period-nav";
+import { SubscriptionNotice } from "./subscription-notice";
 
 const EVERYONE = "herkes";
 
@@ -116,11 +117,7 @@ async function PanelHome({
       <AutoRefresh />
       <h1 className="sr-only">Takvim</h1>
 
-      {isOwner && !member.salon.subscriptionActive && (
-        <p className="mb-5 rounded-xl bg-surface px-4 py-3 text-danger ring-1 ring-danger">
-          Aboneliğiniz kapalı, yeni randevu alınmıyor. Kayıtlarınız duruyor.
-        </p>
-      )}
+      {isOwner && <SubscriptionNotice salon={member.salon} now={now} />}
       <div className="lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-8 lg:gap-y-5">
         <PeriodNav
           title={dayAndMonth}

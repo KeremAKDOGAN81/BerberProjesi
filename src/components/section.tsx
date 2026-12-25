@@ -9,7 +9,7 @@ export function Section({
   children,
 }: {
   title: string;
-  detail: string;
+  detail: ReactNode;
   openLabel?: string;
   closeLabel?: string;
   children: ReactNode;

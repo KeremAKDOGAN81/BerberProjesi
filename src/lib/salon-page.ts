@@ -1,5 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SalonContact } from "./salon-contact";
+import {
+  isSubscribed,
+  subscriptionColumns,
+  type SubscriptionRow,
+} from "./subscription";
 
 export type SalonPageData = {
   name: string;
@@ -17,27 +22,27 @@ export type SalonPageData = {
   hours: { weekday: number; from: string; to: string }[];
 };
 
-type SalonRow = SalonContact & {
-  name: string;
-  subscription_active: boolean;
-  services: {
-    id: string;
+type SalonRow = SalonContact &
+  SubscriptionRow & {
     name: string;
-    duration_minutes: number;
-    price: number;
-    is_active: boolean;
-  }[];
-  staff: {
-    id: string;
-    name: string;
-    role: "owner" | "employee";
-    is_active: boolean;
-    is_bookable: boolean;
-    staff_services: { service_id: string }[];
-    staff_hours: { weekday: number; is_off: boolean }[];
-  }[];
-  salon_hours: { weekday: number; opens_at: string; closes_at: string }[];
-};
+    services: {
+      id: string;
+      name: string;
+      duration_minutes: number;
+      price: number;
+      is_active: boolean;
+    }[];
+    staff: {
+      id: string;
+      name: string;
+      role: "owner" | "employee";
+      is_active: boolean;
+      is_bookable: boolean;
+      staff_services: { service_id: string }[];
+      staff_hours: { weekday: number; is_off: boolean }[];
+    }[];
+    salon_hours: { weekday: number; opens_at: string; closes_at: string }[];
+  };
 
 export type SalonPage =
   | { status: "not_found" }
@@ -54,7 +59,7 @@ export async function loadSalonPage(
   const { data, error } = await db
     .from("salons")
     .select(
-      `name, phone, address, instagram, subscription_active,
+      `name, phone, address, instagram, ${subscriptionColumns},
        services(id, name, duration_minutes, price, is_active),
        staff(id, name, role, is_active, is_bookable,
          staff_services(service_id), staff_hours(weekday, is_off)),
@@ -69,7 +74,7 @@ export async function loadSalonPage(
     address: data.address,
     instagram: data.instagram,
   };
-  if (!data.subscription_active) {
+  if (!isSubscribed(data)) {
     return { status: "closed", name: data.name, contact };
   }
 

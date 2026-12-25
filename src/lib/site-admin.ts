@@ -1,16 +1,28 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isCalendarDate, istanbulDate } from "./istanbul-time";
 import type { OwnerClients } from "./owner-schedule";
 import { loadPanelSession } from "./panel-session";
 import { normalizePhone } from "./phone";
 import { isUuid, refuse, type SettingsResult } from "./settings-result";
 import { isSlug } from "./slug";
+import {
+  addMonths,
+  isSubscribed,
+  subscriptionColumns,
+  type SubscriptionRow,
+} from "./subscription";
 import { cleanName, linkPhone } from "./team-settings";
 
 export type SalonRecord = {
   id: string;
   name: string;
   slug: string;
+  /** What was set by hand. */
   subscriptionActive: boolean;
+  /** The last paid day, or null for no end. */
+  subscriptionEndsOn: string | null;
+  /** Both together: whether it takes new appointments today. */
+  isOpen: boolean;
   confirmationSms: boolean;
   reminderSms: boolean;
   createdAt: string;
@@ -32,7 +44,7 @@ export async function loadSalons({
   const { data, error } = await db
     .from("salons")
     .select(
-      `id, name, slug, subscription_active, confirmation_sms, reminder_sms,
+      `id, name, slug, ${subscriptionColumns}, confirmation_sms, reminder_sms,
        created_at, staff(name, user_id)`,
     )
     .eq("staff.role", "owner");
@@ -54,6 +66,8 @@ export async function loadSalons({
         name: salon.name as string,
         slug: salon.slug as string,
         subscriptionActive: salon.subscription_active as boolean,
+        subscriptionEndsOn: salon.subscription_ends_on as string | null,
+        isOpen: isSubscribed(salon as SubscriptionRow),
         confirmationSms: salon.confirmation_sms as boolean,
         reminderSms: salon.reminder_sms as boolean,
         createdAt: salon.created_at as string,
@@ -143,6 +157,30 @@ export async function setSubscription(
   if (!isUuid(salonId)) return refuse("changed");
   if (typeof isActive !== "boolean") return refuse("invalid_request");
   return updateSalon(db, salonId, { subscription_active: isActive });
+}
+
+const MAX_MONTHS_AHEAD = 60;
+
+/** `endsOn` is the last day that counts; null for no end. */
+export async function setSubscriptionEnd(
+  { session, db }: OwnerClients,
+  salonId: string,
+  endsOn: string | null,
+  now = new Date(),
+): Promise<SettingsResult> {
+  if (!(await isSiteAdmin(session))) return refuse("not_allowed");
+  if (!isUuid(salonId)) return refuse("changed");
+  const today = istanbulDate(now);
+  if (
+    endsOn !== null &&
+    (typeof endsOn !== "string" ||
+      !isCalendarDate(endsOn) ||
+      endsOn < today ||
+      endsOn > addMonths(today, MAX_MONTHS_AHEAD))
+  ) {
+    return refuse("invalid_end_date");
+  }
+  return updateSalon(db, salonId, { subscription_ends_on: endsOn });
 }
 
 const customerSmsColumns = {

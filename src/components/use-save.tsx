@@ -28,6 +28,8 @@ export const settingsErrorText: Record<SaveError, string> = {
   invalid_days: "En az bir gün seçin.",
   invalid_date:
     "Günleri kontrol edin. İlk gün bugün ya da sonrası, son gün en çok bir yıl sonrası olabilir.",
+  invalid_end_date:
+    "Bugün ya da sonrası için, en çok 5 yıl ileriye bir gün seçin. Süresiz olsun isterseniz boş bırakın.",
   changed: "Bu kayıt bulunamadı. Sayfayı yenileyip yeniden deneyin.",
   failed: "Kaydedilemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.",
 };

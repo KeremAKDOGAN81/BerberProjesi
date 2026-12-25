@@ -1,4 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  isSubscribed,
+  subscriptionColumns,
+  type SubscriptionRow,
+} from "./subscription";
 
 export type PanelSession = {
   userId: string;
@@ -12,7 +17,9 @@ export type PanelSession = {
       id: string;
       name: string;
       slug: string;
+      /** False also when the last paid day has passed. */
       subscriptionActive: boolean;
+      subscriptionEndsOn: string | null;
     };
   } | null;
 };
@@ -21,12 +28,7 @@ type StaffRow = {
   id: string;
   name: string;
   role: "owner" | "employee";
-  salons: {
-    id: string;
-    name: string;
-    slug: string;
-    subscriptionActive: boolean;
-  };
+  salons: { id: string; name: string; slug: string } & SubscriptionRow;
 };
 
 /**
@@ -44,7 +46,9 @@ export async function loadPanelSession(
   const [staff, admins] = await Promise.all([
     session
       .from("staff")
-      .select("id, name, role, salons(id, name, slug, subscriptionActive:subscription_active)")
+      .select(
+        `id, name, role, salons(id, name, slug, ${subscriptionColumns})`,
+      )
       .eq("user_id", userId)
       .eq("is_active", true)
       .order("created_at")
@@ -61,7 +65,13 @@ export async function loadPanelSession(
       staffId: staff.data.id,
       name: staff.data.name,
       role: staff.data.role,
-      salon: staff.data.salons,
+      salon: {
+        id: staff.data.salons.id,
+        name: staff.data.salons.name,
+        slug: staff.data.salons.slug,
+        subscriptionActive: isSubscribed(staff.data.salons),
+        subscriptionEndsOn: staff.data.salons.subscription_ends_on,
+      },
     },
   };
 }

@@ -13,6 +13,7 @@ export type SettingsError =
   | "invalid_time"
   | "invalid_days"
   | "invalid_date"
+  | "invalid_end_date"
   | "changed";
 
 export type SettingsResult =

@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { freeStartTimes, isBookableDate } from "./availability";
 import { loadStaffDays, rows } from "./staff-days";
+import {
+  isSubscribed,
+  subscriptionColumns,
+  type SubscriptionRow,
+} from "./subscription";
 
 export type FreeSlot = {
   startsAt: string;
@@ -36,10 +41,9 @@ export async function findFreeSlots(
   const [salons, services, staff, able, dayOf] = await Promise.all([
     db
       .from("salons")
-      .select("min_notice_minutes")
+      .select(`min_notice_minutes, ${subscriptionColumns}`)
       .eq("id", salonId)
-      .eq("subscription_active", true)
-      .then(rows<{ min_notice_minutes: number }>),
+      .then(rows<{ min_notice_minutes: number } & SubscriptionRow>),
     inSalon("services", "duration_minutes")
       .eq("id", serviceId)
       .eq("is_active", true)
@@ -56,7 +60,7 @@ export async function findFreeSlots(
 
   const [salon] = salons;
   const [service] = services;
-  if (!salon || !service) return [];
+  if (!salon || !isSubscribed(salon, now) || !service) return [];
   const notice = Math.max(salon.min_notice_minutes - grace, 0);
 
   const ableIds = new Set(able.map((row) => row.staff_id));
