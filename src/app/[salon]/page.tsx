@@ -18,9 +18,14 @@ export async function generateMetadata({
   const page = await getSalonPage((await params).salon);
   if (page.status === "not_found") return { title: "Salon bulunamadı" };
   const name = page.status === "open" ? page.salon.name : page.name;
+  const description =
+    page.status === "open"
+      ? "Boş saatleri görün, randevunuzu telefonunuzdan alın."
+      : "Salonun telefonu ve adresi.";
   return {
     title: `${name} randevu`,
-    description: `${name} için randevu alın.`,
+    description,
+    openGraph: { title: name, description, locale: "tr_TR", type: "website" },
   };
 }
 

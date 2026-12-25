@@ -30,4 +30,10 @@ export const settingsSections: {
     detail: "Açılış, kapanış, mola ve tatil günleri",
     icon: "clock",
   },
+  {
+    href: "/panel/ayarlar/afis",
+    title: "Afiş ve QR kod",
+    detail: "Dükkânın camına asın, müşteriler okutsun",
+    icon: "code",
+  },
 ];

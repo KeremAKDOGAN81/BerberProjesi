@@ -129,6 +129,24 @@ button:not(:disabled) {
   }
 }
 
+/* Printed from its own page: the poster alone, on the whole sheet. */
+@media print {
+  [data-print="poster"] {
+    * {
+      visibility: hidden;
+    }
+    .poster {
+      visibility: visible;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 0;
+    }
+  }
+}
+
 /* A row to swipe. A finger needs no scrollbar; a mouse does. */
 .strip {
   scrollbar-width: thin;

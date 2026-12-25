@@ -64,7 +64,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: İptal edip yeniden yazmadan taşınıyor; dolu saate taşınamıyor; müşteriye "iptal" değil yeni saat haber veriliyor.
 - [x] **Görev 22.** Salon sayfasında telefon, adres, yol tarifi ve Instagram; sahip panelden düzenler
   - Bitti: Aboneliği kapalı salonun sayfasında da telefon görünüyor.
-- [ ] **Görev 23.** Paylaşılan bağlantının görseli, sekme ikonu ve cama asılacak QR kodlu afiş
+- [x] **Görev 23.** Paylaşılan bağlantının görseli, sekme ikonu ve cama asılacak QR kodlu afiş
   - Bitti: Bağlantı görselle açılıyor; afiş panelden yazdırılıyor ve QR kod salonun sayfasını açıyor.
 - [ ] **Görev 24.** "Bugün gelemiyorum": izin verilince çakışan randevuların listesi ve oradan iptali
   - Bitti: Hangi randevuların durduğu görülüyor ve aynı ekrandan iptal ediliyor.
@@ -78,4 +78,5 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
 - **Görev 2'den önce:** Bilgisayarda Docker yok, bu yüzden Supabase yerelde çalışmaz. Öneri: kullanıcı yalnızca geliştirme için ücretsiz bir Supabase projesi açar ve anahtarları `.env.local` dosyasına kendisi yazar. Anahtarlar sohbete yazılmaz.
 - **Gerçek müşteriye açılmadan önce:** Gerçek SMS sağlayıcısı seçilip SMS modülüne ayrı bir iş olarak eklenir; KVKK metni uzmana onaylatılır.
 - **Hatırlatma SMS'i için:** Vercel'de `CRON_SECRET` ayarı olmalı; yoksa hatırlatma gitmez. Zamanlama `vercel.json` içindedir ve UTC'dir. SMS sağlayıcısı bağlanırken onay ve hatırlatma için kod (OTP) paketi değil, normal SMS paketi gerekir.
+- **Afiş bastırmadan önce:** Alan adı kesinleşmeli. QR kod o günkü site adresini açar; adres değişirse eski afişler çalışmaz.
 - **Satıştan önce:** Vercel'in ücretli planına geçilir; ücretsiz plan ticari kullanıma kapalı.
