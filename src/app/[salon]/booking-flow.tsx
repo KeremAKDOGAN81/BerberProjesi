@@ -36,6 +36,7 @@ import type { SalonPageData } from "@/lib/salon-page";
 import type { VerifiedBookingResult } from "@/lib/verified-booking";
 import { submitBooking, submitBookingCode } from "./actions";
 import { Contact } from "./contact";
+import { rememberBooking, useLastBooking } from "./last-booking";
 import { OpeningHours, Team, Welcome } from "./welcome";
 
 const steps = ["service", "staff", "time", "details", "code", "done"] as const;
@@ -109,6 +110,8 @@ export function BookingFlow({
   const historyDepth = useRef(0);
   const isBooked = useRef(false);
 
+  const last = useLastBooking(slug);
+
   const service = salon.services.find((s) => s.id === serviceId);
   const staffFor = (id?: string) =>
     salon.staff.filter((s) => id && s.serviceIds.includes(id));
@@ -117,6 +120,12 @@ export function BookingFlow({
     staffId === null
       ? "Fark etmez"
       : salon.staff.find((s) => s.id === staffId)?.name;
+
+  // Left out once the salon no longer has that service.
+  const lastService = salon.services.find((s) => s.id === last?.serviceId);
+  const lastPerson = staffFor(lastService?.id).find(
+    (s) => s.id === last?.staffId,
+  );
 
   const slotsKey = [serviceId, staffId ?? "any", date, attempt].join("|");
   const currentSlots = slots?.key === slotsKey ? slots : undefined;
@@ -244,16 +253,23 @@ export function BookingFlow({
     showStep("done");
   }
 
-  function chooseService(id: string) {
+  /** Null for `wantedId` means "fark etmez". */
+  function chooseService(
+    id: string,
+    wantedId: string | null | undefined = preferredId,
+  ) {
     const able = staffFor(id);
     setServiceId(id);
     setStartsAt(undefined);
     // With a single person, or one already picked, there is nothing to choose.
     const known =
-      able.find((s) => s.id === preferredId) ??
-      (able.length === 1 ? able[0] : undefined);
-    setStaffId(known?.id);
-    goTo(known ? "time" : "staff");
+      able.length === 1
+        ? able[0].id
+        : wantedId === null
+          ? null
+          : able.find((s) => s.id === wantedId)?.id;
+    setStaffId(known);
+    goTo(known === undefined ? "staff" : "time");
   }
 
   function choosePreferred(id: string, time?: string) {
@@ -306,6 +322,7 @@ export function BookingFlow({
         ? await submitBookingCode(request, code)
         : await submitBooking(request);
       if (result.ok) {
+        rememberBooking(slug, { serviceId, staffId });
         setStaffId(result.staffId);
         finish();
         return;
@@ -417,6 +434,15 @@ export function BookingFlow({
             setInvited((n) => n + 1);
             showServices();
           }}
+          again={
+            last &&
+            lastService && {
+              text: [lastService.name, lastPerson?.name]
+                .filter(Boolean)
+                .join(", "),
+              onChoose: () => chooseService(lastService.id, last.staffId),
+            }
+          }
         />
       ) : (
         <Sign title={salon.name} morphName="salon-name">

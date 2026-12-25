@@ -86,6 +86,8 @@ export function PrivacyText({ salonName }: { salonName: string }) {
         Randevu kayıtları [saklama süresi] saklanır. SMS kodu kayıtları kısa
         sürelidir; bir günü geçenler silinir. Numaranızı doğruladığınızda
         tarayıcınıza konan zorunlu çerez 15 dakika sonra geçersiz olur.
+        Tarayıcınız, sonraki randevunuzda kolaylık olsun diye son seçtiğiniz
+        hizmeti ve çalışanı hatırlar; adınız ve numaranız burada tutulmaz.
       </p>
 
       <h3 className={heading}>Haklarınız</h3>

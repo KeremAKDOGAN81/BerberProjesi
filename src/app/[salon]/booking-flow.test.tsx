@@ -50,6 +50,7 @@ const slotCalls = () =>
   );
 
 beforeEach(() => {
+  localStorage.clear();
   window.scrollTo = vi.fn() as never;
   // Browsers have this and React's transitions use it; jsdom lacks it.
   vi.stubGlobal("CSS", { escape: (name: string) => name });
@@ -229,6 +230,45 @@ test("a wrong code can be retried and a new one asked for", async () => {
   await wentBack;
   screen.getByRole("button", { name: "Kod gönder" });
   expect(screen.queryByLabelText("SMS kodu")).toBeNull();
+});
+
+test("a returning customer only has to pick a time", async () => {
+  const again = { name: /^Geçen seferki gibi/ };
+  expect(screen.queryByRole("button", again)).toBeNull();
+  confirm.mockResolvedValue({ ok: true, startsAt: TEN, staffId: "iki" });
+  await reachDetails();
+  fillAndAskForCode();
+  await typeCode();
+  await screen.findByRole("heading", { name: "Randevunuz alındı" });
+  // Nothing about the person stays on the device.
+  expect({ ...localStorage }).toEqual({
+    "last-booking:deneme-berber": '{"serviceId":"sac","staffId":null}',
+  });
+
+  const open = (last: object, shop = salon) => {
+    cleanup();
+    localStorage.setItem("last-booking:deneme-berber", JSON.stringify(last));
+    render(
+      <BookingFlow slug="deneme-berber" salon={shop} today="2027-02-28" />,
+    );
+    return screen.queryByRole("button", again);
+  };
+  fireEvent.click(open({ serviceId: "sac", staffId: null })!);
+  await screen.findByRole("button", { name: "10:00" });
+  expect(slotCalls().at(-1)?.has("staff")).toBe(false);
+
+  const withPerson = open({ serviceId: "sac", staffId: "iki" })!;
+  expect(withPerson.textContent).toContain("Saç, Usta İki");
+  fireEvent.click(withPerson);
+  await screen.findByRole("button", { name: "10:00" });
+  expect(slotCalls().at(-1)?.get("staff")).toBe("iki");
+
+  // Someone who has left: the service is kept and the person chosen anew.
+  fireEvent.click(open({ serviceId: "sac", staffId: "gitti" })!);
+  await screen.findByRole("heading", { name: "Çalışan seçin" });
+  // A service that is gone, or something unreadable, leaves no shortcut.
+  expect(open({ serviceId: "eski", staffId: null })).toBeNull();
+  expect(open([1])).toBeNull();
 });
 
 test("the receipt is gone when the page is opened again", async () => {

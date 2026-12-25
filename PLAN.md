@@ -29,6 +29,8 @@ Düzce'deki berber ve kadın kuaförlerine aylık abonelikle satılacak, tek ort
 4. Boş gün ve saatlerden birini seçer.
 5. Adını ve cep numarasını yazar, SMS kodunu girer. Randevu **anında kesinleşir**; salon onayı beklenmez.
 
+Müşteri aynı cihazdan yeniden gelirse "Geçen seferki gibi" düğmesi hizmeti ve çalışanı seçili getirir; yalnızca saat seçmesi kalır.
+
 İptal: "Randevum" bölümüne numarasını ve yeni SMS kodunu girer. Randevu saatine kadar istediği zaman iptal edebilir; saat yeniden boşa çıkar.
 
 Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı da görünür; sahip bunları panelden yazar. Aboneliği kapalı salonun sayfasında da dururlar. Paylaşılan bağlantı salonun adını taşıyan bir görselle açılır; sahip, sayfasını açan QR kodlu A4 afişi panelden yazdırır.

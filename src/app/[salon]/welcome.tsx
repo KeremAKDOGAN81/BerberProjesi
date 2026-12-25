@@ -32,11 +32,14 @@ export function Welcome({
   today,
   times,
   onStart,
+  again,
 }: {
   name: string;
   today: string;
   times?: Times;
   onStart: () => void;
+  /** The way to what was booked here last. */
+  again?: { text: string; onChoose: () => void } | null;
 }) {
   const longestWord = Math.max(...name.split(/\s+/).map((word) => word.length));
   return (
@@ -70,6 +73,18 @@ export function Welcome({
           >
             Randevu al
           </button>
+          {again && (
+            <button
+              type="button"
+              onClick={again.onChoose}
+              className="arrive mt-3 min-h-14 w-full rounded-3xl px-6 py-2 leading-tight ring-1 ring-white hover:bg-white/10"
+            >
+              Geçen seferki gibi
+              <strong className="mt-0.5 block text-lg leading-tight break-words">
+                {again.text}
+              </strong>
+            </button>
+          )}
         </div>
       </Scene>
     </header>

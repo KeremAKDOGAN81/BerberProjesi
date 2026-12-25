@@ -13,6 +13,7 @@ Metnin kendisi `src/components/privacy.tsx` dosyasındadır. Müşteriye, telefo
 | Müşterinin cep numarası | Ayrı tablo | Salon sahibi ve randevunun çalışanı | Şu anda süresiz |
 | SMS kodu (şifrelenmiş özet), numara, internet adresinin şifrelenmiş özeti | Kod tablosu | Hiçbir kullanıcı | Bir günü geçenler, sonraki kod istenince silinir |
 | Numara doğrulama çerezi | Müşterinin tarayıcısı | Yalnızca sunucu okur | 15 dakika |
+| Son seçilen hizmet ve çalışan (ad ve numara yok) | Müşterinin kendi tarayıcısı | O cihazı kullanan | Müşteri tarayıcı verisini silene kadar |
 | Salon çalışanının adı ve cep numarası | Ekip ve giriş tabloları | Adı salon ekibi görür; numarayı salon sahibi ve site yöneticisi | Hesap durdukça |
 
 Müşteri geçmişi: salon sahibi takvimde, aynı numaranın o salondaki eski randevularından çıkarılan kısa bir özet görür (kaç kez geldi, en son ne yaptırdı, kaç kez gelmedi). Bu özet ayrıca saklanmaz; çalışanlar ve başka salonlar göremez. Sistem bu bilgiye göre kendiliğinden bir şey yapmaz, kimsenin randevusunu engellemez.
@@ -27,6 +28,7 @@ Veritabanı Supabase üzerinde, AWS'nin Frankfurt (Almanya) bölgesindedir. Site
 2. Verinin Almanya'daki sunucuda tutulması ve Vercel kullanılması Kanun'un 9. maddesine göre neye dayanmalı (standart sözleşme gibi) ve Kurum'a bildirim gerekir mi?
 3. Seçilen hukuki sebepler (sözleşmenin kurulması ya da ifası, meşru menfaat) doğru mu? Açık rıza gereken bir işlem var mı?
    Salon sahibine gösterilen müşteri geçmişi özeti (özellikle gelmediği randevu sayısı) için meşru menfaat yeterli mi?
+   Son seçilen hizmet ve çalışanın müşterinin tarayıcısında hatırlanması için çerez rızası gerekir mi?
 4. Randevu kayıtları ne kadar saklanmalı? Sistemde şu anda otomatik silme yok; süre belli olunca eklenmeli.
 5. Salon, müşteriyi telefonla ya da yüz yüze kaydederse aydınlatma nasıl yapılmalı?
 6. Onay, hatırlatma, iptal ve doğrulama SMS'leri ticari ileti sayılır mı, İYS kaydı gerekir mi?
