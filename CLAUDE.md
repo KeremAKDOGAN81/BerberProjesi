@@ -38,3 +38,5 @@ Next.js (App Router, TypeScript), Tailwind, Supabase (Postgres), Vercel.
 ## Tasarım
 
 Önce telefon ekranı. Sade ve güven veren: bol boşluk, tek vurgu rengi, büyük düğmeler. Uydurma yorum, puan ya da müşteri sayısı koyma.
+
+Arayüz işlerinde design-taste-frontend skill'ini kullan; çelişirse bu dosyadaki kurallar geçerlidir.
