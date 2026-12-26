@@ -128,3 +128,19 @@ export async function loadSalonPage(
     },
   };
 }
+
+/**
+ * The addresses of the salons search engines hear about: those that take
+ * appointments and have written down where they are. Leaves out salons that
+ * are still being set up or only tried out.
+ */
+export async function loadListedSalons(db: SupabaseClient): Promise<string[]> {
+  const { data, error } = await db
+    .from("salons")
+    .select(`slug, ${subscriptionColumns}`)
+    .not("address", "is", null)
+    .order("slug")
+    .overrideTypes<({ slug: string } & SubscriptionRow)[], { merge: false }>();
+  if (error) throw new Error("Could not load salons");
+  return data.filter((salon) => isSubscribed(salon)).map(({ slug }) => slug);
+}

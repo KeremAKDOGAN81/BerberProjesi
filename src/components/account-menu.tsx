@@ -20,11 +20,11 @@ export function AccountMenu({
     <>
       <button
         type="button"
-        aria-label={`Hesap: ${name}`}
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
         className="shrink-0 rounded-full ring-2 ring-white/40"
       >
+        <span className="sr-only">Hesap: {name}</span>
         <Initials name={name} />
       </button>
       <dialog

@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/back-link";
 import { FreshForm } from "@/components/fresh-form";
 import { Loading, Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
@@ -6,6 +7,7 @@ import { formatPhone } from "@/lib/format";
 import { isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
 import { isClock, loadBookingOptions } from "@/lib/owner-schedule";
 import { requireOwner } from "@/lib/require-owner";
+import { ownerErrorText } from "../owner-errors";
 import { AppointmentForm } from "./appointment-form";
 
 export default function AddAppointmentPage({
@@ -25,6 +27,14 @@ async function Content({
   searchParams,
 }: Pick<PageProps<"/panel/randevu-ekle">, "searchParams">) {
   const { db, member } = await requireOwner();
+  if (!member.salon.subscriptionActive) {
+    return (
+      <>
+        <p className="mt-6 text-lg">{ownerErrorText.salon_closed}</p>
+        <BackLink href="/panel">Takvime dön</BackLink>
+      </>
+    );
+  }
   const [{ gun, kisi, saat, musteri }, options] = await Promise.all([
     searchParams,
     loadBookingOptions(db, member.salon.id),

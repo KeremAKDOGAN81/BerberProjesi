@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { findNextFreeTimes } from "@/lib/next-free-times";
-import { loadSalonPage } from "@/lib/salon-page";
+import { loadListedSalons, loadSalonPage } from "@/lib/salon-page";
 import {
   admin,
   cleanUp,
@@ -110,4 +110,18 @@ test("unknown and closed salons are told apart", async () => {
     name: "Test Salonu",
     contact: { phone: null, address: null, instagram: null },
   });
+});
+
+test("search engines hear of open salons with an address only", async () => {
+  const change = async (values: object) =>
+    must(await admin.from("salons").update(values).eq("id", salon.id).select());
+  const isListed = async () => (await loadListedSalons(admin)).includes(slug);
+  expect(await isListed()).toBe(false);
+  await change({
+    subscription_active: true,
+    address: "Kültür Mahallesi, Deneme Caddesi No: 1",
+  });
+  expect(await isListed()).toBe(true);
+  await change({ subscription_ends_on: "2020-01-01" });
+  expect(await isListed()).toBe(false);
 });

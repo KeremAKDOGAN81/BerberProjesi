@@ -89,7 +89,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
   - Bitti: Site yöneticisi hangi salonun ayda kaç SMS harcadığını görüyor; sınır dolunca SMS gitmiyor, panele giriş kodu yine gidiyor.
 - [x] **Görev 33.** Müşteri isteyince bilgilerini silmek
   - Bitti: Ad ve numara siliniyor, gelir toplamı değişmiyor; gelecek randevusu olan müşteri silinemiyor; çalışan silemiyor.
-- [ ] **Görev 34.** Küçük düzeltmeler: site haritası, ekran okuyucu etiketleri, aboneliği kapalı salonda "Randevu ekle" düğmesi, ortak internet adresinde kod sınırı
+- [x] **Görev 34.** Küçük düzeltmeler: site haritası, ekran okuyucu etiketleri, aboneliği kapalı salonda "Randevu ekle" düğmesi, ortak internet adresinde kod sınırı
   - Bitti: Erişilebilirlik taramasında panel sayfaları temiz; numarasını doğrulayan müşteriler ortak adresin sınırını doldurmuyor.
 
 ## Notlar

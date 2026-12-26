@@ -83,9 +83,10 @@ Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı 
 - **Çalışma saatleri:** varsayılan salonun saatleridir; çalışana özel saat tanımlanabilir.
 - **Hizmet ve çalışan:** hangi çalışanın hangi hizmeti yaptığını sahip seçer. Müşteri yalnızca o hizmeti yapan çalışanları görür.
 - **Aktif randevu sınırı:** bir numara aynı salonda en fazla 2 aktif (saati geçmemiş, iptal edilmemiş) randevu tutabilir.
-- **SMS kötüye kullanımı:** numara ve cihaz başına kod sayısı sınırlanır; kodun süresi ve deneme hakkı da sınırlıdır.
+- **SMS kötüye kullanımı:** numara ve internet adresi başına kod sayısı sınırlanır. Adres sınırında yalnızca girilmeyen kodlar sayılır, çünkü mobil hatta çok kişi aynı adresi paylaşabilir; kodun süresi ve deneme hakkı da sınırlıdır.
 - **Günlük SMS sınırı:** bütün sitenin bir günde gönderebileceği SMS sayısını site yöneticisi yazar (başta 300). Sınır dolunca o gün SMS gitmez, panele giriş kodu yine gider. Müşteri kodları sınırın en çok yarısını kullanır. Site yöneticisi hangi salonun ayda kaç SMS harcadığını görür.
 - **Abonelik süresi:** site yöneticisi son günü yazar (boşsa süresizdir). Son gün geçince salon kendiliğinden yeni randevu almaz; sahip son 7 gün panelde uyarı görür.
+- **Google:** aboneliği açık ve adresi yazılı salonların sayfaları site haritasıyla Google'a bildirilir.
 - **Abonelik kapanırsa:** sayfa yeni randevu almaz, eski kayıtlar silinmez.
 - **Hata haberi:** sunucuda bir hata olunca site yöneticisi bunu `/yonetim/hatalar` sayfasında görür; liste boşken gelen ilk hatada bir SMS alır. Kayda müşteri bilgisi yazılmaz.
 - **Müşteri bilgisini silme:** müşteri isterse sahip onun adını ve numarasını siler. Randevunun günü, hizmeti ve fiyatı kimin olduğu belli olmadan durur; gelir değişmez. Gelecek randevusu varken silinemez. Eski kayıtlar kendiliğinden silinmez; süresine uzmanla karar verilir.

@@ -18,12 +18,13 @@ export function Shell({
 }) {
   return (
     <div className="flex flex-1 flex-col bg-canvas lg:grid lg:grid-cols-[17rem_1fr]">
-      <div className="on-blue hidden bg-accent text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:px-4 lg:py-8">
+      {/* Only one of the two is there at a time. */}
+      <header className="on-blue hidden bg-accent text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:px-4 lg:py-8">
         <Suspense>{menu}</Suspense>
-      </div>
-      <div className="shell-head min-h-24 rounded-b-[28px] bg-accent px-5 text-white lg:hidden">
+      </header>
+      <header className="shell-head min-h-24 rounded-b-[28px] bg-accent px-5 text-white lg:hidden">
         <Suspense>{head}</Suspense>
-      </div>
+      </header>
       <main className="mx-auto w-full max-w-lg min-w-0 flex-1 px-5 pt-6 pb-32 lg:max-w-none lg:px-10 lg:pt-10 lg:pb-16 xl:px-12">
         <div className="lg:mx-auto lg:max-w-7xl">{children}</div>
       </main>

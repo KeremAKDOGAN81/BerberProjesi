@@ -147,15 +147,17 @@ async function PanelHome({
         </PeriodNav>
 
         {isOwner && (
-          <div className="mt-4 grid grid-cols-2 gap-3 lg:mt-0 lg:flex">
-            <Link
-              href={`/panel/randevu-ekle?gun=${date}`}
-              transitionTypes={["forward"]}
-              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-2 text-lg font-semibold text-white hover:bg-accent-strong lg:order-last lg:pr-7 lg:pl-5"
-            >
-              <Icon name="plus" className="size-5" />
-              Randevu ekle
-            </Link>
+          <div className="mt-4 flex gap-3 *:flex-1 lg:mt-0 lg:*:flex-none">
+            {member.salon.subscriptionActive && (
+              <Link
+                href={`/panel/randevu-ekle?gun=${date}`}
+                transitionTypes={["forward"]}
+                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-2 text-lg font-semibold text-white hover:bg-accent-strong lg:order-last lg:pr-7 lg:pl-5"
+              >
+                <Icon name="plus" className="size-5" />
+                Randevu ekle
+              </Link>
+            )}
             <Link
               href={`/panel/saat-kapat?gun=${date}`}
               transitionTypes={["forward"]}

@@ -192,7 +192,11 @@ describe("sending limit", () => {
 
   const fill = async (
     count: number,
-    row: (i: number) => { phone: string; requester_hash?: string },
+    row: (i: number) => {
+      phone: string;
+      requester_hash?: string;
+      used_at?: string;
+    },
     minutesAgo: number,
   ) =>
     must(
@@ -228,7 +232,7 @@ describe("sending limit", () => {
     expect(await request(fine)).toEqual({ ok: true });
   });
 
-  test("twenty per hour for one connection across phones", async () => {
+  test("twenty unused ones per hour for one connection across phones", async () => {
     const requester = randomUUID();
     const first = newPhone();
     await request(first, undefined, requester);
@@ -241,6 +245,16 @@ describe("sending limit", () => {
     );
     expect(requester_hash).not.toContain(requester);
     await fill(18, () => ({ phone: newPhone(), requester_hash }), 30);
+    // Many customers may share one address: those who typed their code are fine.
+    await fill(
+      25,
+      () => ({
+        phone: newPhone(),
+        requester_hash,
+        used_at: new Date().toISOString(),
+      }),
+      30,
+    );
     expect(await request(newPhone(), undefined, requester)).toEqual({
       ok: true,
     });

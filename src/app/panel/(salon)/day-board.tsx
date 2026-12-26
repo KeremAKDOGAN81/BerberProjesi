@@ -101,9 +101,9 @@ export function DayBoard({
           >
             <Initials name={person.name} />
             <div className="min-w-0">
-              <h4 className="text-lg leading-tight font-bold break-words">
+              <h3 className="text-lg leading-tight font-bold break-words">
                 {person.name}
-              </h4>
+              </h3>
               <p className="text-muted">{detailFor(person)}</p>
             </div>
           </div>
