@@ -8,6 +8,7 @@ import {
 } from "@/lib/format";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { EntryActions } from "../entry-actions";
+import { RemoveCustomer } from "./remove-customer";
 
 /** One customer: how to reach them, what is ahead and what was before. */
 export function CustomerCard({
@@ -15,13 +16,16 @@ export function CustomerCard({
   canAdd,
   now,
   onChanged,
+  onRemoved,
 }: {
   customer: Customer;
   /** False while the salon takes no new appointments. */
   canAdd: boolean;
   now: Date;
   onChanged: () => void;
+  onRemoved: () => void;
 }) {
+  const { id: anyId } = ahead[0] ?? before[0];
   const details = (a: CustomerAppointment) =>
     [
       a.serviceName,
@@ -88,7 +92,7 @@ export function CustomerCard({
 
         {canAdd && (
           <Link
-            href={`/panel/randevu-ekle?musteri=${(ahead[0] ?? before[0]).id}`}
+            href={`/panel/randevu-ekle?musteri=${anyId}`}
             transitionTypes={["forward"]}
             className="mt-4 inline-flex min-h-12 items-center rounded-full bg-accent-soft px-5 font-semibold text-accent hover:ring-1 hover:ring-accent"
           >
@@ -131,6 +135,14 @@ export function CustomerCard({
             </ul>
           </details>
         )}
+        <div className="mt-1">
+          <RemoveCustomer
+            appointmentId={anyId}
+            hasUpcoming={ahead.length > 0}
+            hasPhone={!!phone}
+            onRemoved={onRemoved}
+          />
+        </div>
       </div>
     </article>
   );

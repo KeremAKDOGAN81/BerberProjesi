@@ -24,16 +24,18 @@ export function CustomerSearch({ canAdd }: { canAdd: boolean }) {
     text: string;
     result: CustomerSearchResult | { ok: false; error: "failed" };
     at: Date;
+    /** Whose details have just been deleted. */
+    removed?: string;
   }>();
   const [pending, startTransition] = useTransition();
 
-  function search(wanted: string) {
+  function search(wanted: string, removed?: string) {
     startTransition(async () => {
       const result = await findCustomers(wanted).catch(() => ({
         ok: false as const,
         error: "failed" as const,
       }));
-      setFound({ text: wanted, result, at: new Date() });
+      setFound({ text: wanted, result, at: new Date(), removed });
     });
   }
 
@@ -90,7 +92,13 @@ export function CustomerSearch({ canAdd }: { canAdd: boolean }) {
         </div>
       )}
       <p role="status" className="mt-6 text-muted empty:hidden lg:mt-3">
+        {found?.removed && (
+          <strong className="block text-accent">
+            Silindi: {found.removed}
+          </strong>
+        )}
         {result?.ok &&
+          !(found?.removed && customers.length === 0) &&
           (result.customers.length === 0
             ? "Bu ada ya da numaraya uyan müşteri yok."
             : result.hasMore
@@ -110,6 +118,7 @@ export function CustomerSearch({ canAdd }: { canAdd: boolean }) {
                 canAdd={canAdd}
                 now={found.at}
                 onChanged={() => search(found.text)}
+                onRemoved={() => search(found.text, customer.name)}
               />
             </li>
           ))}

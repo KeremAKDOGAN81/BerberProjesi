@@ -45,6 +45,7 @@ Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı 
 | Müşterinin o salondaki geçmişini görme (kaç kez geldi, en son ne yaptırdı, kaç kez gelmedi) | Evet | Hayır |
 | Müşteriyi ad ya da numarayla arama | Evet | Hayır |
 | Randevu ekleme, taşıma, iptal, saat kapatma | Evet | Hayır |
+| Müşteri isteyince adını ve numarasını silme | Evet | Hayır |
 | Salon bilgileri, ekip, hizmet, süre, fiyat, saat, mola düzenleme | Evet | Hayır |
 | Randevu geliri istatistikleri | Evet | Hayır |
 
@@ -87,6 +88,7 @@ Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı 
 - **Abonelik süresi:** site yöneticisi son günü yazar (boşsa süresizdir). Son gün geçince salon kendiliğinden yeni randevu almaz; sahip son 7 gün panelde uyarı görür.
 - **Abonelik kapanırsa:** sayfa yeni randevu almaz, eski kayıtlar silinmez.
 - **Hata haberi:** sunucuda bir hata olunca site yöneticisi bunu `/yonetim/hatalar` sayfasında görür; liste boşken gelen ilk hatada bir SMS alır. Kayda müşteri bilgisi yazılmaz.
+- **Müşteri bilgisini silme:** müşteri isterse sahip onun adını ve numarasını siler. Randevunun günü, hizmeti ve fiyatı kimin olduğu belli olmadan durur; gelir değişmez. Gelecek randevusu varken silinemez. Eski kayıtlar kendiliğinden silinmez; süresine uzmanla karar verilir.
 - **Kişisel veri:** KVKK aydınlatma metni gerekir (uzmana kontrol ettirilecek) ve telefonun istendiği formda gösterilir. Verinin yurt dışındaki sunucuda tutulması da uzmana sorulur.
 - **Öneri:** randevu en fazla 30 gün ileriye alınır; "fark etmez" seçilirse o hizmeti yapan ve o saatte boş olan bir çalışan atanır.
 

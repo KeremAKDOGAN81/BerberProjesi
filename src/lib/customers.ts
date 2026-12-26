@@ -145,3 +145,31 @@ export async function loadCustomerOf(
     }
   );
 }
+
+export type RemoveCustomerResult =
+  | { ok: true }
+  | { ok: false; error: "not_allowed" | "has_upcoming" | "changed" };
+
+/**
+ * Takes the name and number of a customer out of the owner's own salon for
+ * good. The customer is named by one of their appointments.
+ */
+export async function removeCustomer(
+  { session, db }: OwnerClients,
+  appointmentId: string,
+  now = new Date(),
+): Promise<RemoveCustomerResult> {
+  const salonId = await loadOwnedSalonId(session);
+  if (!salonId) return { ok: false, error: "not_allowed" };
+  if (!isUuid(appointmentId)) return { ok: false, error: "changed" };
+  const { data: cleared, error } = await db.rpc("remove_customer", {
+    p_salon_id: salonId,
+    p_appointment_id: appointmentId,
+    p_now: now.toISOString(),
+  });
+  if (error?.message === "has_upcoming") {
+    return { ok: false, error: "has_upcoming" };
+  }
+  if (error) throw new Error(`Could not remove customer (${error.code})`);
+  return cleared ? { ok: true } : { ok: false, error: "changed" };
+}

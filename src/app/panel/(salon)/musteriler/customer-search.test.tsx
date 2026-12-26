@@ -8,10 +8,13 @@ import {
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Customer, CustomerAppointment } from "@/lib/customers";
 import { submitEntryChange } from "../owner-actions";
-import { findCustomers } from "./actions";
+import { findCustomers, submitRemoveCustomer } from "./actions";
 import { CustomerSearch } from "./customer-search";
 
-vi.mock("./actions", () => ({ findCustomers: vi.fn() }));
+vi.mock("./actions", () => ({
+  findCustomers: vi.fn(),
+  submitRemoveCustomer: vi.fn(),
+}));
 vi.mock("../owner-actions", () => ({ submitEntryChange: vi.fn() }));
 
 const appointment = (
@@ -101,4 +104,30 @@ test("says so when nobody fits, too many do or it goes wrong", async () => {
   vi.mocked(findCustomers).mockRejectedValue(new Error());
   search("ayşe");
   expect(await screen.findByText(/Aranamadı/)).toBeTruthy();
+});
+
+test("details are deleted only when asked twice, and never with one ahead", async () => {
+  answer([ayse]);
+  render(<CustomerSearch canAdd />);
+  search("ayşe");
+  const ask = async () =>
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Bilgilerini sil" }),
+    );
+  await ask();
+  expect(screen.getByText(/gelecek randevusu var/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Evet, sil" })).toBeNull();
+
+  cleanup();
+  answer([{ ...ayse, ahead: [] }]);
+  render(<CustomerSearch canAdd />);
+  search("ayşe");
+  await ask();
+  expect(submitRemoveCustomer).not.toHaveBeenCalled();
+  answer([]);
+  vi.mocked(submitRemoveCustomer).mockResolvedValue({ ok: true });
+  fireEvent.click(screen.getByRole("button", { name: "Evet, sil" }));
+  expect(await screen.findByText("Silindi: Ayşe Deneme")).toBeTruthy();
+  expect(submitRemoveCustomer).toHaveBeenCalledExactlyOnceWith("eski");
+  expect(screen.queryByRole("article")).toBeNull();
 });

@@ -20,6 +20,8 @@ Sunucu hataları: hatanın türü, hangi sayfada olduğu ve sayısı kaydedilir,
 
 SMS sayacı: hangi gün, hangi salon için, ne sebeple kaç SMS gittiği sayılır. Numara, ad ya da mesaj metni bu sayaçta tutulmaz.
 
+Silme: müşteri isterse salon sahibi panelden onun adını ve numarasını o salonun bütün kayıtlarından siler. Yerine "Silinmiş müşteri" yazılır ve silme zamanı saklanır; randevunun günü, hizmeti, çalışanı, fiyatı ve durumu durur. Gelecek randevusu olan müşteri silinemez. Başka salonlardaki kayıtlar etkilenmez.
+
 Müşteri geçmişi: salon sahibi takvimde, aynı numaranın o salondaki eski randevularından çıkarılan kısa bir özet görür (kaç kez geldi, en son ne yaptırdı, kaç kez gelmedi). Ad ya da numarayla arama yapınca gelecek randevularını ve iptal edilenler dahil son beş randevusunu da görür. Bu özet ayrıca saklanmaz; çalışanlar ve başka salonlar göremez. Sistem bu bilgiye göre kendiliğinden bir şey yapmaz, kimsenin randevusunu engellemez.
 
 SMS bildirimleri: çalışana ve isteyen salon sahibine giden mesajda müşterinin adı, hizmet ve saat yazar; müşterinin numarası yazmaz. Müşteriye randevusu alınınca onay, bir gün önce akşam hatırlatma, salon iptal ederse haber gider; bu mesajlarda salonun adı, randevunun günü ve saati ile iptal sayfasının adresi yazar, müşterinin adı ve hizmet yazmaz.
@@ -33,9 +35,9 @@ Veritabanı Supabase üzerinde, AWS'nin Frankfurt (Almanya) bölgesindedir. Site
 3. Seçilen hukuki sebepler (sözleşmenin kurulması ya da ifası, meşru menfaat) doğru mu? Açık rıza gereken bir işlem var mı?
    Salon sahibine gösterilen müşteri geçmişi özeti (özellikle gelmediği randevu sayısı) için meşru menfaat yeterli mi?
    Son seçilen hizmet ve çalışanın müşterinin tarayıcısında hatırlanması için çerez rızası gerekir mi?
-4. Randevu kayıtları ne kadar saklanmalı? Sistemde şu anda otomatik silme yok; süre belli olunca eklenmeli.
+4. Randevu kayıtları ne kadar saklanmalı? Sistemde şu anda kendiliğinden silme yok, yalnızca istek üzerine silme var; süre belli olunca eklenmeli.
 5. Salon, müşteriyi telefonla ya da yüz yüze kaydederse aydınlatma nasıl yapılmalı?
 6. Onay, hatırlatma, iptal ve doğrulama SMS'leri ticari ileti sayılır mı, İYS kaydı gerekir mi?
 7. Salonların VERBİS'e kayıt yükümlülüğü var mı?
 8. Panel kullanan salon sahibi ve çalışanlar için ayrı bir metin gerekir mi?
-9. Müşteri silme talebini salona iletirse izlenecek yol ne olmalı? Numara silinirken gelir kaydı kalabilir mi?
+9. Yukarıda anlatılan silme yeterli mi? Ad ve numara silinirken gelir kaydı (gün, hizmet, çalışan, fiyat) kalabilir mi? Salon talebi ne kadar sürede yerine getirmeli?
