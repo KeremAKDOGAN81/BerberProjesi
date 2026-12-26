@@ -102,9 +102,13 @@ button:not(:disabled) {
   }
 }
 
+/* Two lines on a computer, as large as they fit. */
+.hero-title {
+  font-size: clamp(3rem, 13.4vw, 5rem);
+}
 @media (width >= 64rem) {
-  .hero-title {
-    font-size: clamp(3.75rem, 6vw, 6rem);
+  .on-blue .hero-title {
+    font-size: clamp(4.5rem, 7.9vw, 7rem);
     line-height: 0.95;
   }
 }
@@ -158,7 +162,7 @@ button:not(:disabled) {
 }
 
 /* Hours nobody can book. */
-.hatched {
+@utility hatched {
   background: repeating-linear-gradient(
     -45deg,
     var(--color-accent-soft) 0 8px,
@@ -338,6 +342,11 @@ button:not(:disabled) {
     }
   }
 
+  .fold {
+    transition:
+      grid-template-rows 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0.3s;
+  }
   .unfold {
     interpolate-size: allow-keywords;
   }
@@ -515,6 +524,22 @@ button:not(:disabled) {
   }
   to {
     clip-path: inset(0);
+  }
+}
+
+/* Folded away on a phone, always open beside the work on a computer. */
+@media (width < 64rem) {
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+  .fold > * {
+    overflow: hidden;
+  }
+  .fold-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
   }
 }
 

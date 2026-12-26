@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { Initials } from "@/components/icons";
 import { Scene } from "@/components/motion";
 import { formatClock, formatDay, weekdayNames } from "@/lib/format";
 import { addDays, istanbulDate } from "@/lib/istanbul-time";
@@ -15,16 +16,24 @@ import type { SalonPageData } from "@/lib/salon-page";
 
 type Times = Promise<NextFreeTimes>;
 
-function timeLabel(time: string, today: string) {
+// Calendar days have no time zone; they are handled as UTC midnights.
+const shortDay = new Intl.DateTimeFormat("tr-TR", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+});
+
+function dayName(time: string, today: string, isShort = false) {
   const day = istanbulDate(new Date(time));
-  const name =
-    day === today
-      ? "Bugün"
-      : day === addDays(today, 1)
-        ? "Yarın"
-        : formatDay(day);
-  return `${name} ${formatClock(time)}`;
+  if (day === today) return "Bugün";
+  if (day === addDays(today, 1)) return "Yarın";
+  return isShort
+    ? shortDay.format(new Date(`${day}T00:00:00Z`))
+    : formatDay(day);
 }
+
+const timeLabel = (time: string, today: string) =>
+  `${dayName(time, today)} ${formatClock(time)}`;
 
 /** The first thing a customer sees: whose shop it is and how soon to come. */
 export function Welcome({
@@ -125,10 +134,13 @@ export function Team({
   return (
     <section className="mt-14">
       <h2 className="font-display text-2xl">Ekipten birini seçin</h2>
-      <ul className="stagger strip -mx-5 mt-4 [--wait:0.3s] flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 py-1 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0">
+      <p className="mt-1 text-lg text-muted">
+        Sağdaki, o kişinin ilk boş saatidir.
+      </p>
+      <ul className="sheet stagger mt-4 [--wait:0.3s]">
         {team.map((person) => {
           const isChosen = person.id === chosenId;
-          const button = (time?: string) => (
+          const row = (time?: string) => (
             <button
               type="button"
               onClick={() => onChoose(person.id, time)}
@@ -137,36 +149,45 @@ export function Team({
                   ? `${person.name}, ilk boş saat ${timeLabel(time, today)}`
                   : `${person.name} ile randevu al`
               }
-              className={`mt-auto min-h-12 w-full rounded-full px-3 font-semibold ${
+              className={`slide-on flex min-h-20 w-full items-center gap-4 px-4 py-3 text-left lg:px-6 ${
                 isChosen
-                  ? "bg-white text-accent hover:bg-accent-soft"
-                  : "bg-accent text-white hover:bg-accent-strong"
+                  ? "bg-accent text-white"
+                  : "hover:bg-accent-soft active:bg-accent-soft"
               }`}
             >
-              {time ? timeLabel(time, today) : "Randevu al"}
+              <Initials name={person.name} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg leading-tight font-bold break-words lg:text-xl">
+                  {person.name}
+                </span>
+                <span className={isChosen ? "" : "text-muted"}>
+                  {servicesOf(person, salon.services)}
+                </span>
+              </span>
+              {time && (
+                <span className="late shrink-0 text-right leading-tight">
+                  <span className={isChosen ? "" : "text-muted"}>
+                    {dayName(time, today, true)}
+                  </span>
+                  <strong
+                    className={`block text-xl ${isChosen ? "" : "text-accent"}`}
+                  >
+                    {formatClock(time)}
+                  </strong>
+                </span>
+              )}
             </button>
           );
           return (
-            <li
-              key={person.id}
-              className={`flex min-h-60 w-56 shrink-0 lg:w-auto lg:last:odd:col-span-2 snap-start flex-col rounded-3xl p-5 transition-colors only:w-full ${
-                isChosen ? "bg-accent text-white" : "bg-accent-soft"
-              }`}
-            >
-              <h3 className="font-display text-3xl leading-none break-words">
-                {person.name}
-              </h3>
-              <p className={`mt-2 mb-6 ${isChosen ? "" : "text-muted"}`}>
-                {servicesOf(person, salon.services)}
-              </p>
+            <li key={person.id}>
               {times ? (
-                <Suspense fallback={button()}>
+                <Suspense fallback={row()}>
                   <WithTime times={times} staffId={person.id}>
-                    {button}
+                    {row}
                   </WithTime>
                 </Suspense>
               ) : (
-                button()
+                row()
               )}
             </li>
           );

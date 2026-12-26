@@ -11,6 +11,7 @@ export function DayList({
   showStaff,
   canEdit,
   isLeaveList,
+  highlightId,
   now,
 }: {
   schedule: DaySchedule;
@@ -21,6 +22,8 @@ export function DayList({
   canEdit: boolean;
   /** Not a day of the calendar but what needs another one. */
   isLeaveList?: boolean;
+  /** The entry this is about; it stands out from the rest. */
+  highlightId?: string;
   now: Date;
 }) {
   if (schedule.entries.length === 0) {
@@ -35,11 +38,21 @@ export function DayList({
         const isOver = new Date(entry.endsAt) <= now;
         const isNow = !isOver && new Date(entry.startsAt) <= now;
         const isBlock = entry.kind === "block";
+        const isHighlighted = entry.id === highlightId;
         return (
           <li
             key={entry.id}
             aria-current={isNow ? "time" : undefined}
-            className={`flex ${isBlock ? "hatched" : isNow ? "bg-accent-soft" : ""} ${
+            data-highlight={isHighlighted || undefined}
+            className={`flex ${
+              isHighlighted
+                ? "on-blue bg-accent text-white"
+                : isBlock
+                  ? "hatched"
+                  : isNow
+                    ? "bg-accent-soft"
+                    : ""
+            } ${
               isOver ? "text-muted" : ""
             }`}
           >
@@ -57,7 +70,11 @@ export function DayList({
             </p>
             <div
               className={`min-w-0 flex-1 border-l-2 px-4 py-3 ${
-                isNow ? "border-accent" : "border-accent/30"
+                isHighlighted
+                  ? "border-white/40"
+                  : isNow
+                    ? "border-accent"
+                    : "border-accent/30"
               }`}
             >
               <p className="text-lg font-semibold break-words">

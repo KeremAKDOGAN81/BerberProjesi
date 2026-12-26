@@ -56,6 +56,9 @@ const dayPart = (options: Intl.DateTimeFormatOptions) => {
 };
 const weekdayName = dayPart({ weekday: "short" });
 const monthName = dayPart({ month: "short" });
+const weekDays = Array.from({ length: 7 }, (_, i) =>
+  weekdayName(addDays("2027-01-04", i)),
+);
 
 const errorText: Record<BookingProblem, string> = {
   ...codeErrorText,
@@ -378,9 +381,24 @@ export function BookingFlow({
 
   const nextDay = nextOpenDay(date, today, salon);
   const canChangeStaff = staffFor(serviceId).length > 1;
+  const time =
+    startsAt &&
+    `${formatDay(istanbulDate(new Date(startsAt)))}, ${formatClock(startsAt)}`;
   const slip = service && (
     <Slip
       done={step === "done"}
+      summary={{
+        title: `${service.name}, ${formatMoney(service.price)}`,
+        detail: [
+          step === "staff" || step === "time"
+            ? `${service.durationMinutes} dakika`
+            : time,
+          step !== "staff" &&
+            (staffId === null ? "çalışan fark etmez" : staffName),
+        ]
+          .filter(Boolean)
+          .join(", "),
+      }}
       rows={[
         {
           label: "Hizmet",
@@ -397,12 +415,11 @@ export function BookingFlow({
               },
             ]
           : []),
-        ...(startsAt &&
-        (step === "details" || step === "code" || step === "done")
+        ...(time && (step === "details" || step === "code" || step === "done")
           ? [
               {
                 label: "Zaman",
-                value: `${formatDay(istanbulDate(new Date(startsAt)))}, ${formatClock(startsAt)}`,
+                value: time,
                 emphasis: true,
                 onChange: () => goTo("time"),
               },
@@ -445,12 +462,16 @@ export function BookingFlow({
           }
         />
       ) : (
-        <Sign title={salon.name} morphName="salon-name">
+        <Sign
+          title={salon.name}
+          morphName="salon-name"
+          isSmall={step !== "done"}
+        >
           {step === "done" && (
             <h2
               ref={headingRef}
               tabIndex={-1}
-              className="mt-1 text-xl font-semibold text-muted outline-none"
+              className="mt-2 font-display text-2xl outline-none lg:mt-3 lg:text-3xl"
             >
               Randevunuz alındı
             </h2>
@@ -466,7 +487,11 @@ export function BookingFlow({
   );
 
   return (
-    <Stage aside={aside} center={step === "done"}>
+    <Stage
+      aside={aside}
+      center={step === "done"}
+      compact={step !== "service" && step !== "done"}
+    >
       {step !== "done" && <Progress step={step} />}
       {step === "done" ? (
         <Scene>
@@ -577,16 +602,17 @@ export function BookingFlow({
                 contact={salon.contact}
                 className="mt-14"
               />
-              <section className="mt-14 rounded-3xl p-6 ring-1 ring-line lg:p-8">
-                <h2 className="font-display text-2xl">Randevunuz var mı?</h2>
-                <p className="mt-2 mb-5 text-lg">
-                  Cep numaranızla randevunuzu görebilir, isterseniz iptal
-                  edebilirsiniz.
-                </p>
+              <section className="mt-14 items-center gap-8 rounded-[28px] bg-accent-soft p-6 sm:flex lg:p-8">
+                <div className="flex-1">
+                  <h2 className="font-display text-2xl">Randevunuz var mı?</h2>
+                  <p className="mt-1 text-lg text-pretty">
+                    Cep numaranızla görebilir, isterseniz iptal edebilirsiniz.
+                  </p>
+                </div>
                 <Link
                   href={`/${slug}/randevum`}
                   transitionTypes={["forward"]}
-                  className={`flex items-center justify-center ${secondaryButton}`}
+                  className="mt-5 flex min-h-14 shrink-0 items-center justify-center rounded-full bg-surface px-7 text-lg font-semibold text-accent ring-1 ring-accent hover:bg-accent hover:text-white sm:mt-0"
                 >
                   Randevumu gör
                 </Link>
@@ -635,69 +661,74 @@ export function BookingFlow({
             <Scene>
               {heading("Gün ve saat seçin")}
               {error && <ErrorNote>{errorText[error]}</ErrorNote>}
-              <DayPicker
-                today={today}
-                selected={date}
-                openWeekdays={salon.openWeekdays}
-                onSelect={(day) => {
-                  setError(undefined);
-                  setDate(day);
-                }}
-              />
-              <h3 className="mt-6 mb-3 text-lg font-semibold">
-                {formatDay(date)}
-              </h3>
-              <div aria-live="polite" className="min-h-80">
-                {!currentSlots && (
-                  <p className="late text-muted">Boş saatlere bakılıyor…</p>
-                )}
-                {currentSlots?.times === null && (
-                  <>
-                    <p>
-                      Saatler yüklenemedi. İnternet bağlantınızı kontrol edin.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setAttempt((n) => n + 1)}
-                      className="mt-3 min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-accent"
-                    >
-                      Yeniden dene
-                    </button>
-                  </>
-                )}
-                {currentSlots?.times?.length === 0 && (
-                  <>
-                    <p>Bu günde boş saat yok. Başka bir gün seçin.</p>
-                    {nextDay && (
-                      <button
-                        type="button"
-                        onClick={() => setDate(nextDay)}
-                        className="mt-3 min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft"
-                      >
-                        {formatDay(nextDay)} gününe bak
-                      </button>
+              <div className="xl:grid xl:grid-cols-[7fr_6fr] xl:items-start xl:gap-10">
+                <DayPicker
+                  today={today}
+                  selected={date}
+                  openWeekdays={salon.openWeekdays}
+                  onSelect={(day) => {
+                    setError(undefined);
+                    setDate(day);
+                  }}
+                />
+                <div>
+                  <h3 className="mt-6 mb-3 text-lg font-semibold lg:mt-8 lg:text-xl xl:mt-0">
+                    {formatDay(date)}
+                  </h3>
+                  <div aria-live="polite" className="min-h-80">
+                    {!currentSlots && (
+                      <p className="late text-muted">Boş saatlere bakılıyor…</p>
                     )}
-                  </>
-                )}
-                {currentSlots?.times &&
-                  partsOfDay(currentSlots.times).map(({ name, times }) => (
-                    <section key={name} className="arrive mb-6">
-                      <h4 className="mb-2 text-muted">{name}</h4>
-                      <ul className="stagger grid grid-cols-3 gap-3 sm:grid-cols-4">
-                        {times.map((time) => (
-                          <li key={time}>
-                            <button
-                              type="button"
-                              onClick={() => chooseTime(time)}
-                              className="min-h-13 w-full rounded-xl bg-surface text-lg font-semibold ring-1 ring-edge hover:ring-2 hover:ring-accent active:bg-accent-soft"
-                            >
-                              {formatClock(time)}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  ))}
+                    {currentSlots?.times === null && (
+                      <>
+                        <p>
+                          Saatler yüklenemedi. İnternet bağlantınızı kontrol
+                          edin.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setAttempt((n) => n + 1)}
+                          className="mt-3 min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-accent"
+                        >
+                          Yeniden dene
+                        </button>
+                      </>
+                    )}
+                    {currentSlots?.times?.length === 0 && (
+                      <>
+                        <p>Bu günde boş saat yok. Başka bir gün seçin.</p>
+                        {nextDay && (
+                          <button
+                            type="button"
+                            onClick={() => setDate(nextDay)}
+                            className="mt-3 min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft"
+                          >
+                            {formatDay(nextDay)} gününe bak
+                          </button>
+                        )}
+                      </>
+                    )}
+                    {currentSlots?.times &&
+                      partsOfDay(currentSlots.times).map(({ name, times }) => (
+                        <section key={name} className="arrive mb-6">
+                          <h4 className="mb-2 text-muted">{name}</h4>
+                          <ul className="stagger grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-3">
+                            {times.map((time) => (
+                              <li key={time}>
+                                <button
+                                  type="button"
+                                  onClick={() => chooseTime(time)}
+                                  className="min-h-13 w-full rounded-xl bg-surface text-lg font-semibold ring-1 ring-edge hover:ring-2 hover:ring-accent active:bg-accent-soft"
+                                >
+                                  {formatClock(time)}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      ))}
+                  </div>
+                </div>
               </div>
             </Scene>
           )}
@@ -793,19 +824,19 @@ const stops: { label: string; steps: Step[] }[] = [
   { label: "Bilgiler", steps: ["details", "code"] },
 ];
 
-/** How far the booking is. */
+/** How far the booking is. On a phone the bars say enough. */
 function Progress({ step }: { step: Step }) {
   const current = stops.findIndex((stop) => stop.steps.includes(step));
   return (
     <ol
       aria-label="Adımlar"
-      className="mb-8 grid grid-cols-4 gap-2 lg:mb-12 lg:gap-3"
+      className={`mb-6 grid grid-cols-4 gap-2 lg:mb-12 lg:gap-3 ${step === "service" ? "max-lg:hidden" : ""}`}
     >
       {stops.map(({ label }, index) => (
         <li
           key={label}
           aria-current={index === current ? "step" : undefined}
-          className={`relative border-t-4 border-line pt-2 text-sm font-semibold transition-colors duration-300 lg:pt-3 lg:text-base ${
+          className={`relative border-t-4 border-line font-semibold transition-colors duration-300 lg:pt-3 ${
             index <= current ? "text-accent" : "text-muted"
           }`}
         >
@@ -815,7 +846,7 @@ function Progress({ step }: { step: Step }) {
               index <= current ? "" : "scale-x-0"
             }`}
           />
-          {label}
+          <span className="max-lg:sr-only">{label}</span>
         </li>
       ))}
     </ol>
@@ -872,6 +903,7 @@ function DayPicker({
   onSelect: (date: string) => void;
 }) {
   const listRef = useRef<HTMLUListElement>(null);
+  const isEverClosed = openWeekdays.length < 7;
   // The day may have been picked elsewhere and lie outside the strip.
   useEffect(() => {
     const list = listRef.current;
@@ -885,43 +917,75 @@ function DayPicker({
   const days = Array.from({ length: MAX_DAYS_AHEAD + 1 }, (_, i) =>
     addDays(today, i),
   );
+  // A finger swipes along a strip; a mouse gets the whole month at once.
   return (
-    <ul
-      ref={listRef}
-      className="strip -mx-5 flex snap-x lg:pb-3 scroll-px-5 gap-2 overflow-x-auto px-5 py-1"
-    >
-      {days.map((day) => {
-        const isOpen = openWeekdays.includes(isoWeekday(day));
-        const isSelected = day === selected;
-        return (
-          <li key={day} className="snap-start">
-            <button
-              type="button"
-              disabled={!isOpen}
-              aria-pressed={isSelected}
-              aria-label={`${formatDay(day)}${isOpen ? "" : ", kapalı"}`}
-              onClick={() => onSelect(day)}
-              className={`flex min-h-20 w-16 flex-col items-center justify-center rounded-xl ${
-                isSelected
-                  ? "bg-accent text-white"
-                  : isOpen
-                    ? "bg-surface ring-1 ring-edge hover:ring-accent"
-                    : "text-muted"
-              }`}
+    <div>
+      <div
+        aria-hidden
+        className="mb-2 hidden grid-cols-7 gap-1.5 text-center text-muted lg:grid"
+      >
+        {weekDays.map((name) => (
+          <span key={name}>{name}</span>
+        ))}
+      </div>
+      <ul
+        ref={listRef}
+        className="strip -mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-1.5 lg:overflow-visible lg:p-0"
+      >
+        {days.map((day, index) => {
+          const isOpen = openWeekdays.includes(isoWeekday(day));
+          const isSelected = day === selected;
+          const isToday = day === today;
+          const startsMonth = index === 0 || day.endsWith("-01");
+          return (
+            <li
+              key={day}
+              className="snap-start lg:first:[grid-column-start:var(--column)]"
+              style={
+                index === 0
+                  ? ({ "--column": isoWeekday(day) } as CSSProperties)
+                  : undefined
+              }
             >
-              <span className="text-sm">
-                {day === today ? "Bugün" : weekdayName(day)}
-              </span>
-              <span className="text-xl leading-tight font-semibold">
-                {Number(day.slice(8))}
-              </span>
-              <span className="text-sm">
-                {isOpen ? monthName(day) : "Kapalı"}
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+              <button
+                type="button"
+                disabled={!isOpen}
+                aria-pressed={isSelected}
+                aria-label={`${formatDay(day)}${isOpen ? "" : ", kapalı"}`}
+                onClick={() => onSelect(day)}
+                className={`flex min-h-20 w-16 flex-col items-center justify-center rounded-xl lg:min-h-14 lg:w-full ${
+                  isSelected
+                    ? "bg-accent text-white"
+                    : isOpen
+                      ? "bg-surface ring-1 ring-edge hover:ring-accent lg:bg-accent-soft lg:ring-0 lg:hover:ring-2"
+                      : "text-muted lg:hatched"
+                }`}
+              >
+                <span className="text-sm lg:hidden">
+                  {isToday ? "Bugün" : weekdayName(day)}
+                </span>
+                <span className="text-xl leading-tight font-semibold">
+                  {Number(day.slice(8))}
+                </span>
+                <span className="text-sm lg:hidden">
+                  {isOpen ? monthName(day) : "Kapalı"}
+                </span>
+                {(isToday || startsMonth) && (
+                  <span className="hidden text-xs leading-tight font-semibold lg:block">
+                    {isToday ? "Bugün" : monthName(day)}
+                  </span>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {isEverClosed && (
+        <p className="mt-4 hidden items-center gap-3 text-muted lg:flex">
+          <span aria-hidden className="hatched size-6 shrink-0 rounded-md" />
+          Salonun kapalı olduğu günler
+        </p>
+      )}
+    </div>
   );
 }

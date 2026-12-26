@@ -116,6 +116,24 @@ test("books from start to finish and shows who was assigned", async () => {
   expect(screen.queryByRole("button", { name: /değiştir/ })).toBeNull();
 });
 
+test("the slip sums up the choices and unfolds to change them", async () => {
+  await reachDetails();
+  const summary = () =>
+    screen.getByRole("button", { name: /1 Mart Pazartesi, 10:00.*Değiştir$/ });
+  expect(summary().textContent).toMatch(/^Saç, 300 TL.*çalışan fark etmez/);
+  expect(summary().getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(summary());
+  expect(
+    screen
+      .getByRole("button", { name: /Kapat$/ })
+      .getAttribute("aria-expanded"),
+  ).toBe("true");
+  click("Çalışan seçimini değiştir");
+  await screen.findByRole("heading", { name: "Çalışan seçin" });
+  // Folded again, so the new question has the screen.
+  expect(screen.queryByRole("button", { name: /Kapat$/ })).toBeNull();
+});
+
 test("opens on the first open day; closed days cannot be chosen", async () => {
   click(/^Saç/);
   click(/Fark etmez/);

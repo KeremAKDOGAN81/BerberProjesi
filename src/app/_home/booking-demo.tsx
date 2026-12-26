@@ -7,18 +7,17 @@ import {
   useRef,
   useState,
 } from "react";
-import { secondaryButton } from "@/components/form";
+import { Icon } from "@/components/icons";
 import { Scene } from "@/components/motion";
 import { PriceRow } from "@/components/price-row";
 import { Slip } from "@/components/slip";
-
-const services = [
-  { name: "Saç", detail: "30 dakika", amount: "300 TL" },
-  { name: "Sakal", detail: "30 dakika", amount: "200 TL" },
-  { name: "Saç + sakal", detail: "60 dakika", amount: "450 TL" },
-];
-const team = ["Usta Bir", "Usta İki"];
-const times = ["10:30", "11:00", "14:30", "15:00", "16:30", "18:00"];
+import {
+  freeTimes,
+  sampleServices,
+  sampleStaff,
+  type SamplePerson,
+  type Trial,
+} from "./sample-day";
 
 const steps = ["service", "staff", "time", "done"] as const;
 type Step = (typeof steps)[number];
@@ -30,11 +29,20 @@ const titles: Record<Step, string> = {
 };
 
 /** The booking itself, on a made-up salon. Nothing leaves the page. */
-export function BookingDemo() {
+export function BookingDemo({
+  onPerson,
+  onBook,
+  onReset,
+}: {
+  onPerson: (person: SamplePerson) => void;
+  /** Also hands over the button that was pressed. */
+  onBook: (trial: Trial, button: HTMLElement) => void;
+  onReset: () => void;
+}) {
   const [step, setStep] = useState<Step>("service");
-  const [service, setService] = useState(services[0]);
-  const [person, setPerson] = useState(team[0]);
-  const [time, setTime] = useState(times[0]);
+  const [service, setService] = useState(sampleServices[0]);
+  const [person, setPerson] = useState(sampleStaff[0]);
+  const [time, setTime] = useState<string>();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(step);
 
@@ -57,12 +65,17 @@ export function BookingDemo() {
   }
 
   return (
-    <div className="flex min-h-108 lg:min-h-120 flex-col">
+    <div className="flex min-h-112 flex-col lg:min-h-120">
       <h3
         ref={headingRef}
         tabIndex={-1}
-        className="scroll-mt-6 font-display text-2xl outline-none"
+        className="flex scroll-mt-6 items-center gap-3 font-display text-2xl outline-none"
       >
+        {step === "done" && (
+          <span className="pop flex size-9 items-center justify-center rounded-full bg-accent text-white">
+            <Icon name="check" />
+          </span>
+        )}
         {titles[step]}
       </h3>
       {step !== "service" && (
@@ -72,7 +85,7 @@ export function BookingDemo() {
             {
               label: "Hizmet",
               value: service.name,
-              detail: `${service.detail}, ${service.amount}`,
+              detail: `${service.minutes} dakika, ${service.amount}`,
               onChange: () => goTo("service"),
             },
             ...(step === "staff"
@@ -80,7 +93,7 @@ export function BookingDemo() {
               : [
                   {
                     label: "Çalışan",
-                    value: person,
+                    value: person.name,
                     onChange: () => goTo("staff"),
                   },
                 ]),
@@ -94,37 +107,45 @@ export function BookingDemo() {
       {step === "service" && (
         <Scene>
           <ul className="mt-2">
-            {services.map((s) => (
-              <li key={s.name} className="border-b-2 border-foreground">
+            {sampleServices.map((s) => (
+              <li key={s.name}>
                 <button
                   type="button"
                   onClick={() => {
                     setService(s);
                     goTo("staff");
                   }}
-                  className="min-h-20 w-full py-4 text-left hover:bg-accent-soft"
+                  className="slide-on min-h-20 w-full border-b-2 border-foreground py-4 text-left hover:border-accent hover:text-accent active:bg-accent-soft"
                 >
-                  <PriceRow {...s} />
+                  <PriceRow
+                    name={s.name}
+                    detail={`${s.minutes} dakika`}
+                    amount={s.amount}
+                  />
                 </button>
               </li>
             ))}
           </ul>
+          <p className="mt-5 text-muted">
+            Dokunup deneyin. Seçtiğiniz saat takvime düşer.
+          </p>
         </Scene>
       )}
       {step === "staff" && (
         <Scene>
           <ul className="sheet mt-6">
-            {team.map((name) => (
-              <li key={name}>
+            {sampleStaff.map((s) => (
+              <li key={s.id}>
                 <button
                   type="button"
                   onClick={() => {
-                    setPerson(name);
+                    setPerson(s);
+                    onPerson(s);
                     goTo("time");
                   }}
-                  className="min-h-16 w-full px-5 text-left text-lg font-semibold hover:bg-accent-soft"
+                  className="min-h-16 w-full px-5 text-left text-lg font-semibold hover:bg-accent-soft active:bg-accent-soft"
                 >
-                  {name}
+                  {s.name}
                 </button>
               </li>
             ))}
@@ -134,13 +155,15 @@ export function BookingDemo() {
       {step === "time" && (
         <Scene>
           <ul className="mt-6 grid grid-cols-3 gap-3">
-            {times.map((t) => (
+            {freeTimes(person.id, service.minutes).map((t) => (
               <li key={t}>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={(event) => {
+                    // Not a transition: the hour takes off right away.
                     setTime(t);
-                    goTo("done");
+                    setStep("done");
+                    onBook({ service, person, time: t }, event.currentTarget);
                   }}
                   className="min-h-13 w-full rounded-xl bg-surface text-lg font-semibold ring-1 ring-edge hover:ring-2 hover:ring-accent active:bg-accent-soft"
                 >
@@ -149,22 +172,27 @@ export function BookingDemo() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-muted">
+            Dolu saatler müşteriye hiç gösterilmez.
+          </p>
         </Scene>
       )}
       {step === "done" && (
-        <Scene>
-          <p className="mt-5 text-lg">
+        <div className="arrive mt-auto pt-5">
+          <p>
             Gerçek salonda müşteri bir de adını ve SMS ile gelen kodu yazar.
-            Randevu aynı anda sizin takviminizde görünür.
           </p>
           <button
             type="button"
-            onClick={() => goTo("service")}
-            className={`mt-5 ${secondaryButton}`}
+            onClick={() => {
+              onReset();
+              goTo("service");
+            }}
+            className="mt-4 min-h-12 w-full rounded-full px-6 font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft"
           >
             Baştan dene
           </button>
-        </Scene>
+        </div>
       )}
     </div>
   );

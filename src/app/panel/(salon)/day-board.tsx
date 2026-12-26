@@ -32,6 +32,7 @@ export function DayBoard({
   hours,
   canEdit,
   bookable = [],
+  highlightId,
   now,
 }: {
   schedule: DaySchedule;
@@ -44,6 +45,8 @@ export function DayBoard({
   canEdit: boolean;
   /** Whose empty hours lead to a new appointment. */
   bookable?: string[];
+  /** The entry this is about; it stands out from the rest. */
+  highlightId?: string;
   now: Date;
 }) {
   const [openId, setOpenId] = useState<string>();
@@ -175,6 +178,7 @@ export function DayBoard({
                     height={place(minute(entry.endsAt)) - top}
                     now={now}
                     canEdit={canEdit}
+                    isHighlighted={entry.id === highlightId}
                     isOpen={entry.id === openId}
                     onToggle={() =>
                       setOpenId(entry.id === openId ? undefined : entry.id)
@@ -198,6 +202,7 @@ function BoardEntry({
   height,
   now,
   canEdit,
+  isHighlighted,
   isOpen,
   onToggle,
 }: {
@@ -209,6 +214,7 @@ function BoardEntry({
   height: number;
   now: Date;
   canEdit: boolean;
+  isHighlighted: boolean;
   isOpen: boolean;
   onToggle: () => void;
 }) {
@@ -220,7 +226,7 @@ function BoardEntry({
     ? "z-10 bg-surface ring-2 ring-accent"
     : isBlock
       ? "hatched"
-      : isNow
+      : isNow || isHighlighted
         ? "bg-accent text-white"
         : isOver
           ? "bg-accent-soft text-muted"
@@ -246,7 +252,8 @@ function BoardEntry({
   return (
     <li
       aria-current={isNow ? "time" : undefined}
-      className={`board-entry absolute inset-x-1 rounded-xl transition-shadow ${color}`}
+      data-highlight={isHighlighted || undefined}
+      className={`absolute inset-x-1 rounded-xl transition-shadow ${color} ${isHighlighted ? "" : "board-entry"}`}
       style={
         {
           top,
