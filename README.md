@@ -66,6 +66,7 @@ Her çalışan kendi hesabıyla girer, salonun takvimini görür ve kendi randev
 - Salonunuzun kayıtlarını başka salonlar göremez.
 - Salonunuzda müşterinin telefonunu yalnızca siz ve o randevuya bakan çalışan görür.
 - Randevu sayfasında yalnızca boş saatler görünür, müşteri adı ya da numarası görünmez.
+- Müşteriniz isterse adını ve numarasını panelden silersiniz.
 
 ## Nasıl başlanır?
 
