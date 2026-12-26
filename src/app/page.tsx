@@ -5,6 +5,7 @@ import { formatPhone } from "@/lib/format";
 import { normalizePhone } from "@/lib/phone";
 import { Words } from "@/components/words";
 import { ChairStory } from "./_home/chair-story";
+import { Film } from "./_home/film";
 import { IncomeSample } from "./_home/income-sample";
 import { SmoothScroll } from "./_home/smooth-scroll";
 import { TryIt } from "./_home/try-it";
@@ -103,13 +104,14 @@ export default function Home() {
                   telefonundan seçer, randevu takviminize düşer. Uygulama
                   indirmez, üye olmaz.
                 </p>
-                <div className="rise-in mt-8 flex shrink-0 flex-col gap-3 [--wait:0.45s] sm:flex-row lg:mt-0">
+                <div className="rise-in mt-8 flex shrink-0 flex-col gap-3 [--wait:0.45s] sm:flex-row sm:flex-wrap lg:mt-0 lg:max-w-lg">
                   <a
                     href="#dene"
                     className="flex min-h-14 items-center justify-center rounded-full bg-white px-7 text-lg font-bold text-accent hover:bg-accent-soft"
                   >
                     Örnek randevu alın
                   </a>
+                  <Film />
                   {call}
                 </div>
               </div>

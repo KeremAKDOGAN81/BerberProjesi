@@ -31,6 +31,7 @@ vi.mock("./panel/(salon)/owner-actions", () => ({
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 const click = (name: string | RegExp) =>
@@ -100,4 +101,41 @@ test("the contact number shows only once it is set", () => {
   for (const link of links) {
     expect(link.getAttribute("href")).toBe("tel:+905001112233");
   }
+});
+
+test.each([
+  ["a phone held upright", true, "/tanitim-dikey.mp4"],
+  ["a computer", false, "/tanitim-yatay.mp4"],
+])("the film loads only once asked for, on %s", (_, isUpright, file) => {
+  // jsdom has neither dialogs that open nor films that play.
+  const play = vi.fn(async () => {});
+  const Dialog = HTMLDialogElement.prototype;
+  Dialog.showModal = function () {
+    this.open = true;
+  };
+  Dialog.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play);
+  vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+  const matchMedia = window.matchMedia;
+  vi.spyOn(window, "matchMedia").mockImplementation((query) =>
+    query.includes("orientation")
+      ? ({ matches: isUpright } as MediaQueryList)
+      : matchMedia(query),
+  );
+
+  render(<Home />);
+  const film = screen.getByLabelText("Salon Randevu tanıtım filmi");
+  expect(film.getAttribute("src")).toBeNull();
+  expect(film.getAttribute("poster")).toBeNull();
+
+  click("46 saniyede izleyin");
+  expect(film.getAttribute("src")).toBe(file);
+  expect(play).toHaveBeenCalledOnce();
+
+  // Closing also stops the sound and the download.
+  click("Kapat");
+  expect(film.getAttribute("src")).toBeNull();
 });
