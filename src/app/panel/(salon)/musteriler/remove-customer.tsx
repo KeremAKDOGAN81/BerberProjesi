@@ -51,14 +51,18 @@ export function RemoveCustomer({
       <button
         type="button"
         onClick={() => setIsAsking(true)}
-        className="-ml-2 min-h-12 px-2 font-semibold text-muted underline-offset-4 hover:underline"
+        className="min-h-12 font-semibold text-muted underline-offset-4 hover:underline lg:ml-auto"
       >
         Bilgilerini sil
       </button>
     );
   }
   return (
-    <div role="group" aria-label="Müşterinin bilgilerini sil" className="mt-3">
+    <div
+      role="group"
+      aria-label="Müşterinin bilgilerini sil"
+      className="arrive mt-2 w-full border-t border-line pt-4"
+    >
       <p className="mb-3">
         {hasUpcoming
           ? errorText.has_upcoming
@@ -73,7 +77,7 @@ export function RemoveCustomer({
             type="button"
             disabled={pending}
             onClick={remove}
-            className="min-h-12 rounded-xl bg-danger px-4 font-semibold text-white disabled:opacity-60"
+            className="min-h-12 rounded-full bg-danger px-5 font-semibold text-white disabled:opacity-60"
           >
             {pending ? "Siliniyor…" : "Evet, sil"}
           </button>
@@ -85,7 +89,7 @@ export function RemoveCustomer({
             setIsAsking(false);
             setError(undefined);
           }}
-          className="min-h-12 rounded-xl px-4 font-semibold ring-1 ring-edge hover:ring-accent disabled:opacity-60"
+          className="min-h-12 rounded-full px-5 font-semibold text-accent ring-1 ring-line hover:ring-accent disabled:opacity-60"
         >
           Vazgeç
         </button>

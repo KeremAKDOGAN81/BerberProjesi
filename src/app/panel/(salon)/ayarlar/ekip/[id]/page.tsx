@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { BackLink } from "@/components/back-link";
+import { Suspense } from "react";
 import { FreshForm } from "@/components/fresh-form";
-import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { Scene } from "@/components/motion";
+import { PanelHead } from "@/components/panel-head";
 import { formatPhone } from "@/lib/format";
 import { loadHoursSettings } from "@/lib/hours-settings";
 import { istanbulDate } from "@/lib/istanbul-time";
@@ -21,12 +21,20 @@ import {
 
 type Props = PageProps<"/panel/ayarlar/ekip/[id]">;
 
+const toTeam = { href: "/panel/ayarlar/ekip", label: "Ekip" };
+
 export default function StaffPage({ params }: Props) {
   return (
     <Scene>
-      <Loading>
+      <Suspense
+        fallback={
+          <PanelHead title="Çalışan" back={toTeam}>
+            <p className="late text-muted">Yükleniyor…</p>
+          </PanelHead>
+        }
+      >
         <Content params={params} />
-      </Loading>
+      </Suspense>
     </Scene>
   );
 }
@@ -54,14 +62,14 @@ async function Content({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <Sign title={person.name} />
+      <PanelHead title={person.name} back={toTeam} />
       {!person.isActive && (
-        <p className="mt-6 text-lg">
+        <p className="text-lg">
           Ekipten çıkarıldı. Müşteriler göremez, panele giremez.
         </p>
       )}
       <FreshForm>
-        <div className="sheet mt-6 empty:hidden">
+        <div className="sheet empty:hidden">
           {person.isActive && (
             <>
               <Section
@@ -108,7 +116,6 @@ async function Content({ params }: Pick<Props, "params">) {
           <MembershipControls id={id} isActive={person.isActive} />
         )}
       </FreshForm>
-      <BackLink href="/panel/ayarlar/ekip">Ekibe dön</BackLink>
     </>
   );
 }

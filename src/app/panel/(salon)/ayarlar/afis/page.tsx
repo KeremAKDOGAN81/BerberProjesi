@@ -1,6 +1,5 @@
-import { BackLink } from "@/components/back-link";
 import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { PanelHead } from "@/components/panel-head";
 import { siteUrl } from "@/lib/customer-sms";
 import { requireOwner } from "@/lib/require-owner";
 import { Poster } from "./poster";
@@ -8,7 +7,10 @@ import { Poster } from "./poster";
 export default function PosterPage() {
   return (
     <Scene>
-      <Sign title="Afiş ve QR kod" />
+      <PanelHead
+        title="Afiş ve QR kod"
+        back={{ href: "/panel/ayarlar", label: "Ayarlar" }}
+      />
       <Loading>
         <Content />
       </Loading>
@@ -24,7 +26,7 @@ async function Content() {
     <>
       {site ? (
         <>
-          <p className="mt-6 max-w-2xl text-muted">
+          <p className="max-w-2xl text-muted">
             Dükkânın camına ya da aynanın yanına asın. Müşteri kodu telefonunun
             kamerasıyla okutunca randevu sayfanız açılır.
           </p>
@@ -36,11 +38,10 @@ async function Content() {
           />
         </>
       ) : (
-        <p className="mt-6 text-lg">
+        <p className="text-lg">
           Sitenin adresi henüz belli olmadığı için afiş hazırlanamıyor.
         </p>
       )}
-      <BackLink href="/panel/ayarlar">Ayarlara dön</BackLink>
     </>
   );
 }

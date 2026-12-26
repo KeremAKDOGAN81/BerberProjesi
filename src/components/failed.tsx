@@ -15,10 +15,7 @@ export function Failed({
 }) {
   return (
     <>
-      <p
-        role="alert"
-        className={isPanel ? "mt-6 text-lg" : "text-lg lg:text-2xl"}
-      >
+      <p role="alert" className={isPanel ? "text-lg" : "text-lg lg:text-2xl"}>
         {children}
       </p>
       <button

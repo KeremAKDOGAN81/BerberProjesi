@@ -1,19 +1,21 @@
-import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { Suspense } from "react";
+import { Scene } from "@/components/motion";
+import { PanelHead } from "@/components/panel-head";
 import { requireOwner } from "@/lib/require-owner";
 import { CustomerSearch } from "./customer-search";
 
 export default function CustomersPage() {
   return (
     <Scene>
-      <Sign title="Müşteriler">
-        <p className="mt-2 max-w-prose text-muted">
-          Arayan müşterinin randevusunu günlere bakmadan bulun.
-        </p>
-      </Sign>
-      <Loading>
+      <Suspense
+        fallback={
+          <PanelHead title="Müşteriler">
+            <p className="late mt-3 min-h-28 text-muted">Yükleniyor…</p>
+          </PanelHead>
+        }
+      >
         <Content />
-      </Loading>
+      </Suspense>
     </Scene>
   );
 }

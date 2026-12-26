@@ -217,20 +217,20 @@ export function MyAppointments({
           )}
           <ul className="stagger grid gap-4">
             {appointments.map((appointment) => (
-              <li key={appointment.id} className="slip px-6 py-5">
+              <li key={appointment.id} className="slip p-6 lg:p-8">
                 <Details appointment={appointment} />
                 {confirmingId === appointment.id ? (
-                  <div className="arrive mt-4">
+                  <div className="arrive mt-5 border-t border-accent/20 pt-5">
                     <p className="mb-3">
                       Randevu iptal edilsin mi? Bu saat başkalarına açılır.
                     </p>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-3 lg:max-w-md">
                       <button
                         type="button"
                         autoFocus
                         disabled={pending}
                         onClick={() => setConfirmingId(undefined)}
-                        className="min-h-13 rounded-full bg-surface px-4 font-semibold text-accent ring-1 ring-accent disabled:opacity-60"
+                        className="min-h-13 rounded-full bg-surface px-4 font-semibold text-accent hover:ring-1 hover:ring-accent disabled:opacity-60"
                       >
                         Vazgeç
                       </button>
@@ -253,7 +253,7 @@ export function MyAppointments({
                       setConfirmingId(appointment.id);
                     }}
                     aria-label={`${when(appointment.startsAt)} randevusunu iptal et`}
-                    className="mt-4 min-h-13 w-full rounded-full bg-surface px-4 font-semibold text-danger ring-1 ring-danger disabled:opacity-60"
+                    className="mt-5 min-h-13 w-full rounded-full bg-surface px-8 font-semibold text-danger hover:ring-1 hover:ring-danger disabled:opacity-60 lg:w-fit"
                   >
                     İptal et
                   </button>
@@ -279,18 +279,36 @@ export function MyAppointments({
 const when = (startsAt: string) =>
   `${formatDay(istanbulDate(new Date(startsAt)))}, ${formatClock(startsAt)}`;
 
+/** "Bugün", "Yarın" or "3 gün sonra" */
+function daysAway(day: string): string {
+  const days = Math.round(
+    (Date.parse(day) - Date.parse(istanbulDate(new Date()))) / 86_400_000,
+  );
+  return days < 1 ? "Bugün" : days === 1 ? "Yarın" : `${days} gün sonra`;
+}
+
+/** The hour is what a customer has to remember, so it stands largest. */
 function Details({ appointment }: { appointment: MyAppointment }) {
+  const day = istanbulDate(new Date(appointment.startsAt));
   return (
-    <>
-      <p className="font-display text-3xl leading-tight text-balance">
-        {when(appointment.startsAt)}
-      </p>
-      <p className="mt-2 text-lg font-semibold break-words">
-        {appointment.serviceName}, {appointment.staffName}
-      </p>
-      <p>
-        {appointment.durationMinutes} dakika, {formatMoney(appointment.price)}
-      </p>
-    </>
+    <div className="sm:flex sm:items-end sm:justify-between sm:gap-8">
+      <div>
+        <p className="text-lg">
+          <strong>{formatDay(day)}</strong>
+          <span className="ml-3 text-muted">{daysAway(day)}</span>
+        </p>
+        <p className="font-display text-6xl leading-none lg:mt-1 lg:text-7xl">
+          {formatClock(appointment.startsAt)}
+        </p>
+      </div>
+      <div className="mt-4 min-w-0 sm:mt-0 sm:text-right">
+        <p className="text-lg font-semibold break-words">
+          {appointment.serviceName}, {appointment.staffName}
+        </p>
+        <p className="text-muted">
+          {appointment.durationMinutes} dakika, {formatMoney(appointment.price)}
+        </p>
+      </div>
+    </div>
   );
 }

@@ -1,14 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { CallLink } from "@/components/call-link";
 import { emptySpots } from "@/lib/availability";
 import type {
   CustomerHistories,
   CustomerHistory,
 } from "@/lib/customer-history";
 import type { DaySchedule, ScheduleEntry } from "@/lib/day-schedule";
-import { formatClock, formatPhone } from "@/lib/format";
+import { formatClock } from "@/lib/format";
 import { istanbulDate, istanbulInstant } from "@/lib/istanbul-time";
 import { Icon, Initials } from "@/components/icons";
 import { addAppointmentLink } from "./add-appointment-link";
@@ -33,6 +40,7 @@ export function DayBoard({
   canEdit,
   bookable = [],
   highlightId,
+  scrolls = false,
   now,
 }: {
   schedule: DaySchedule;
@@ -47,8 +55,11 @@ export function DayBoard({
   bookable?: string[];
   /** The entry this is about; it stands out from the rest. */
   highlightId?: string;
+  /** Fits the screen and scrolls by itself; today opens at this hour. */
+  scrolls?: boolean;
   now: Date;
 }) {
+  const box = useRef<HTMLDivElement>(null);
   const [openId, setOpenId] = useState<string>();
   const midnight = istanbulInstant(date, 0).getTime();
   const minute = (instant: string) =>
@@ -69,6 +80,16 @@ export function DayBoard({
     (_, i) => first + i * 60,
   );
   const current = (now.getTime() - midnight) / 60_000;
+  const isToday = date === istanbulDate(now);
+  const showsNow = isToday && current >= first && current <= last;
+  // The hour before stays in sight. Once only: later the reader has scrolled.
+  const start = isToday ? Math.max(place(current - 60), 0) : 0;
+  const isPlaced = useRef(false);
+  useLayoutEffect(() => {
+    if (!scrolls || isPlaced.current || !box.current) return;
+    isPlaced.current = true;
+    box.current.scrollTop = start;
+  }, [scrolls, start]);
   const isCrowded = staff.length > 3;
   const minWidth = `${staff.length * 9 + 4}rem`;
 
@@ -94,8 +115,26 @@ export function DayBoard({
     }));
 
   return (
-    <div className={isCrowded ? "overflow-x-auto pb-48" : undefined}>
-      <div className="flex border-b border-line pb-4" style={{ minWidth }}>
+    <div
+      ref={box}
+      {...(scrolls && {
+        // Reached with the keyboard too, where nothing in it can be pressed.
+        tabIndex: 0,
+        role: "region",
+        "aria-label": "Günün saatleri",
+      })}
+      className={
+        scrolls
+          ? "strip max-h-[max(28rem,calc(100dvh-26rem))] overflow-auto overscroll-x-contain rounded-xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          : isCrowded
+            ? "overflow-x-auto pb-48"
+            : undefined
+      }
+    >
+      <div
+        className={`flex border-b border-line pb-4 ${scrolls ? "sticky top-0 z-20 bg-surface" : ""}`}
+        style={{ minWidth }}
+      >
         <div className="w-14 shrink-0" />
         {staff.map((person) => (
           <div
@@ -104,16 +143,19 @@ export function DayBoard({
           >
             <Initials name={person.name} />
             <div className="min-w-0">
-              <h3 className="text-lg leading-tight font-bold break-words">
+              <h3
+                title={person.name}
+                className="truncate text-lg leading-tight font-bold"
+              >
                 {person.name}
               </h3>
-              <p className="text-muted">{detailFor(person)}</p>
+              <p className="truncate text-muted">{detailFor(person)}</p>
             </div>
           </div>
         ))}
       </div>
       <div
-        className="relative mt-5 flex"
+        className="relative mt-5 mb-3 flex"
         style={{ height: place(last), minWidth }}
       >
         {lines.map((at) => (
@@ -123,23 +165,28 @@ export function DayBoard({
             className="absolute inset-x-0 border-t border-line"
             style={{ top: place(at) }}
           >
-            <span className="absolute -top-3 bg-surface pr-3 text-muted">
-              {String(at / 60).padStart(2, "0")}:00
-            </span>
+            {/* Makes room for the clock on the line of this moment. */}
+            {!(showsNow && Math.abs(at - current) < 15) && (
+              <span className="absolute -top-3 bg-surface pr-3 text-muted">
+                {String(at / 60).padStart(2, "0")}:00
+              </span>
+            )}
           </div>
         ))}
         {/* Before the entries, so it passes behind them. */}
-        {date === istanbulDate(now) && current >= first && current <= last && (
+        {showsNow && (
           <div
             aria-hidden
-            className="pointer-events-none absolute right-0 left-14 border-t-2 border-accent"
+            className="pointer-events-none absolute inset-x-0 border-t-2 border-accent"
             style={{ top: place(current) }}
           >
-            <span className="absolute -top-[7px] -left-1.5 live size-3 rounded-full bg-accent" />
+            <span className="live absolute -top-[13px] left-0 rounded-full bg-accent px-1.5 text-sm leading-6 font-semibold text-white">
+              {formatClock(now.toISOString())}
+            </span>
           </div>
         )}
         <div className="w-14 shrink-0" />
-        {staff.map((person) => (
+        {staff.map((person, column) => (
           <ol
             key={person.id}
             aria-label={person.name}
@@ -180,6 +227,7 @@ export function DayBoard({
                     canEdit={canEdit}
                     isHighlighted={entry.id === highlightId}
                     isOpen={entry.id === openId}
+                    opensLeft={column >= staff.length / 2}
                     onToggle={() =>
                       setOpenId(entry.id === openId ? undefined : entry.id)
                     }
@@ -204,6 +252,7 @@ function BoardEntry({
   canEdit,
   isHighlighted,
   isOpen,
+  opensLeft,
   onToggle,
 }: {
   entry: ScheduleEntry;
@@ -216,8 +265,21 @@ function BoardEntry({
   canEdit: boolean;
   isHighlighted: boolean;
   isOpen: boolean;
+  /** An open entry may be wider than its column; this is where it goes. */
+  opensLeft: boolean;
   onToggle: () => void;
 }) {
+  const item = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    const isCalm = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    item.current?.scrollIntoView?.({
+      block: "nearest",
+      behavior: isCalm ? "auto" : "smooth",
+    });
+  }, [isOpen]);
   const isOver = new Date(entry.endsAt) <= now;
   const isNow = !isOver && new Date(entry.startsAt) <= now;
   const isBlock = entry.kind === "block";
@@ -231,8 +293,13 @@ function BoardEntry({
         : isOver
           ? "bg-accent-soft text-muted"
           : "bg-accent-soft";
+  // Whole lines only: in a short entry the last one would show cut in half.
+  const lines = Math.max(1, Math.floor((height - 8) / 20));
   const summary = (
-    <span className="flex h-full flex-wrap content-start gap-x-2 overflow-hidden px-3 py-1 leading-5">
+    <span
+      className="mx-3 my-1 flex flex-wrap content-start gap-x-2 overflow-hidden leading-5"
+      style={isOpen ? undefined : { maxHeight: lines * 20 }}
+    >
       <span className="w-full truncate font-semibold">
         {isBlock ? "Kapalı" : entry.customerName}
       </span>
@@ -251,9 +318,14 @@ function BoardEntry({
   );
   return (
     <li
+      ref={item}
       aria-current={isNow ? "time" : undefined}
       data-highlight={isHighlighted || undefined}
-      className={`absolute inset-x-1 rounded-xl transition-shadow ${color} ${isHighlighted ? "" : "board-entry"}`}
+      className={`absolute scroll-mt-24 scroll-mb-3 rounded-xl ${
+        isOpen
+          ? `w-[calc(100%-0.5rem)] min-w-60 ${opensLeft ? "right-1" : "left-1"}`
+          : "inset-x-1"
+      } transition-shadow ${color} ${isHighlighted ? "" : "board-entry"}`}
       style={
         {
           top,
@@ -270,7 +342,7 @@ function BoardEntry({
           type="button"
           aria-expanded={isOpen}
           onClick={onToggle}
-          className={`block w-full rounded-xl text-left ${
+          className={`flex w-full flex-col rounded-xl text-left ${
             isOpen ? "" : "h-full hover:ring-2 hover:ring-accent"
           }`}
         >
@@ -282,12 +354,9 @@ function BoardEntry({
       {isOpen && (
         <div className="arrive px-3 pb-3">
           {entry.phone && (
-            <a
-              href={`tel:${entry.phone}`}
-              className="flex min-h-10 items-center font-semibold text-accent underline underline-offset-4"
-            >
-              {formatPhone(entry.phone)}
-            </a>
+            <div className="pt-1">
+              <CallLink phone={entry.phone} />
+            </div>
           )}
           <CustomerNote history={history} now={now} />
           {canEdit && <EntryActions entry={entry} now={now} />}

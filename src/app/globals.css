@@ -27,6 +27,18 @@
   letter-spacing: 0;
 }
 
+/* What stands on the blue head of a page in the panel, see .slab. */
+@custom-variant on-slab {
+  @media (width < 64rem) {
+    .slab & {
+      @slot;
+    }
+  }
+  .slab-blue & {
+    @slot;
+  }
+}
+
 body {
   background: var(--color-background);
   color: var(--color-foreground);
@@ -36,7 +48,7 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
-:where(button, input, a):focus-visible {
+:where(button, input, a, summary):focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
@@ -53,6 +65,12 @@ button:not(:disabled) {
 }
 .sheet :where(a, button, summary):focus-visible {
   outline-offset: -3px;
+}
+/* A line that is blue itself: the ring takes the colour of its text. */
+.sheet
+  > :is([aria-current], [data-highlight])
+  :where(a, summary):focus-visible {
+  outline-color: currentColor;
 }
 
 /* What stands on the blue part of a page. */
@@ -87,6 +105,42 @@ button:not(:disabled) {
   outline-color: var(--color-accent);
 }
 
+/*
+ * The head of a page in the panel. On a phone it is blue and grows out of the
+ * bar above it, from edge to edge. On a computer only .slab-blue is.
+ */
+.slab {
+  margin-bottom: 2rem;
+}
+.slab-blue {
+  padding: 2rem;
+  background: var(--color-accent);
+  border-radius: 28px;
+  color: #ffffff;
+}
+.slab-blue .text-muted {
+  color: #dfe2ff;
+}
+.slab-blue :where(button, a):focus-visible {
+  outline-color: #ffffff;
+}
+@media (width < 64rem) {
+  .slab {
+    margin: calc(-1.5rem - 28px) calc(50% - 50vw) 1.25rem;
+    padding: calc(28px + 0.25rem) calc(50vw - 50%) 1.5rem;
+    background: var(--color-accent);
+    border-radius: 0 0 28px 28px;
+    color: #ffffff;
+    view-transition-name: shell-slab;
+  }
+  .slab .text-muted {
+    color: #dfe2ff;
+  }
+  .slab :where(button, a, input):focus-visible {
+    outline-color: #ffffff;
+  }
+}
+
 /* A shop's name, as large as its longest word allows. */
 .shop-name {
   font-size: clamp(
@@ -115,7 +169,6 @@ button:not(:disabled) {
 
 /* A form in the panel: its buttons are as wide as they need on a computer. */
 .desk {
-  margin-top: 1.5rem;
   padding: 1.25rem;
   background: var(--color-surface);
   border-radius: 28px;
@@ -124,8 +177,15 @@ button:not(:disabled) {
 @media (width >= 64rem) {
   .desk {
     max-width: 56rem;
-    margin-top: 2rem;
     padding: 2.5rem;
+  }
+  /* With what it is about to do at its side. */
+  .desk-recap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    grid-template-rows: auto 1fr;
+    column-gap: 2.5rem;
+    max-width: 72rem;
   }
   .desk :where(button, a).w-full.rounded-full {
     width: fit-content;
@@ -421,6 +481,17 @@ button:not(:disabled) {
 ::view-transition-new(shell-head),
 ::view-transition-new(shell-tabs) {
   animation: none;
+}
+/* From page to page the blue grows and shrinks; what stands on it changes. */
+::view-transition-image-pair(shell-slab) {
+  overflow: clip;
+  border-radius: 0 0 28px 28px;
+}
+::view-transition-old(shell-slab),
+::view-transition-new(shell-slab) {
+  height: 100%;
+  object-fit: none;
+  object-position: top;
 }
 /* The card changes size without stretching its text. */
 ::view-transition-image-pair(.morph-card) {

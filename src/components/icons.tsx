@@ -46,6 +46,21 @@ export function Icon({
   );
 }
 
+/** Points on; turned round it points back, turned down it opens something. */
+export function Chevron({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 10 16"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`h-3.5 w-2.5 shrink-0 fill-none stroke-current stroke-2 ${className}`}
+    >
+      <path d="m2 2 6 6-6 6" />
+    </svg>
+  );
+}
+
 /** The first letters of a name, where there is no photo. */
 export function Initials({ name }: { name: string }) {
   return (

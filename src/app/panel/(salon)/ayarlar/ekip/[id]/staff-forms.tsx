@@ -158,7 +158,7 @@ export function MembershipControls({
       <SaveStatus save={save} savedText={isActive ? "Yeniden ekipte." : ""} />
       <StillBooked count={save.saved?.affected} />
       {confirming ? (
-        <div className="rounded-xl bg-surface p-4 ring-1 ring-line">
+        <div className="arrive rounded-3xl bg-surface p-5 ring-1 ring-line lg:max-w-xl lg:p-7">
           <p className="mb-4 text-lg">
             Müşteriler artık bu kişiyi seçemez, kendisi de panele giremez.
             Alınmış randevular takvimde kalır.
@@ -186,7 +186,7 @@ export function MembershipControls({
         <button
           type="button"
           disabled={save.pending}
-          className={secondaryButton}
+          className={`${secondaryButton} lg:w-fit lg:px-10`}
           onClick={() => (isActive ? setConfirming(true) : change(true))}
         >
           {isActive ? "Ekipten çıkar" : "Yeniden ekibe al"}

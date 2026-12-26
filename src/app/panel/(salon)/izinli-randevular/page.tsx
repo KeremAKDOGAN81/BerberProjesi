@@ -1,6 +1,5 @@
-import { BackLink } from "@/components/back-link";
 import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { PanelHead } from "@/components/panel-head";
 import { formatDay } from "@/lib/format";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { loadLeaveClashes } from "@/lib/leave-clashes";
@@ -11,7 +10,10 @@ import { CancelAll } from "./cancel-all";
 export default function LeaveClashesPage() {
   return (
     <Scene>
-      <Sign title="İzne denk gelen randevular" />
+      <PanelHead
+        title="İzne denk gelen randevular"
+        back={{ href: "/panel", label: "Takvim" }}
+      />
       <Loading>
         <Content />
       </Loading>
@@ -29,12 +31,12 @@ async function Content() {
   return (
     <>
       {entries.length === 0 ? (
-        <p className="mt-6 text-lg">
+        <p className="text-lg">
           İzinli ya da kapalı bir güne kalan randevu yok.
         </p>
       ) : (
         <>
-          <p className="mt-6 max-w-2xl text-muted">
+          <p className="max-w-2xl text-muted">
             Bu randevular duruyor ama çalışanı o gün yok. Başka bir güne ya da
             çalışana taşıyın, iptal edin ya da yerinde bırakın.
           </p>
@@ -56,7 +58,6 @@ async function Content() {
           />
         </>
       )}
-      <BackLink href="/panel">Takvime dön</BackLink>
     </>
   );
 }

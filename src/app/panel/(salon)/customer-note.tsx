@@ -12,7 +12,7 @@ export function CustomerNote({
   if (!history) return null;
   const { visits, noShows, last } = history;
   return (
-    <div className="mt-1 text-muted">
+    <div className="mt-2 text-muted">
       {last ? (
         <p>
           {visits} kez geldi, en son {formatPastDay(last.startsAt, now)}:{" "}

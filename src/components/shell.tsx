@@ -22,11 +22,14 @@ export function Shell({
       <header className="on-blue hidden bg-accent text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:px-4 lg:py-8">
         <Suspense>{menu}</Suspense>
       </header>
-      <header className="shell-head min-h-24 rounded-b-[28px] bg-accent px-5 text-white lg:hidden">
+      <header className="shell-head relative z-10 min-h-20 rounded-b-[28px] bg-accent px-5 text-white lg:hidden">
         <Suspense>{head}</Suspense>
       </header>
-      <main className="mx-auto w-full max-w-lg min-w-0 flex-1 px-5 pt-6 pb-32 lg:max-w-none lg:px-10 lg:pt-10 lg:pb-16 xl:px-12">
-        <div className="lg:mx-auto lg:max-w-7xl">{children}</div>
+      {/* The blue of a page's head runs to both edges and no further. */}
+      <main className="min-w-0 flex-1 overflow-x-clip lg:px-10 lg:py-10 xl:px-12">
+        <div className="mx-auto max-w-lg px-5 pt-6 pb-32 lg:max-w-7xl lg:p-0">
+          {children}
+        </div>
       </main>
       <Suspense>{tabs}</Suspense>
     </div>
@@ -56,11 +59,9 @@ export function ShellHead({
   account: ReactNode;
 }) {
   return (
-    <div className="on-blue mx-auto flex min-h-24 max-w-lg items-center justify-between gap-4 py-4">
+    <div className="on-blue mx-auto flex min-h-20 max-w-lg items-center justify-between gap-4 py-3">
       <div className="min-w-0">
-        <p className="font-display text-2xl leading-tight break-words">
-          {title}
-        </p>
+        <p className="text-lg leading-snug font-bold break-words">{title}</p>
         <p className="text-muted">{who}</p>
       </div>
       {account}

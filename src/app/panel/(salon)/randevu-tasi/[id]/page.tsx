@@ -1,6 +1,6 @@
 import { FreshForm } from "@/components/fresh-form";
 import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { PanelHead } from "@/components/panel-head";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { loadMovable } from "@/lib/move-appointment";
 import { requireOwner } from "@/lib/require-owner";
@@ -13,7 +13,7 @@ type Props = PageProps<"/panel/randevu-tasi/[id]">;
 export default function MoveAppointmentPage(props: Props) {
   return (
     <Scene>
-      <Sign title="Randevuyu taşı" />
+      <PanelHead title="Randevuyu taşı" />
       <Loading>
         <Content {...props} />
       </Loading>
@@ -31,7 +31,7 @@ async function Content({ params, searchParams }: Props) {
   if (!appointment) {
     return (
       <>
-        <p className="mt-8 text-lg">
+        <p className="text-lg">
           Bu randevu artık takvimde yok. İptal edilmiş olabilir.
         </p>
         <BackLink href="/panel">Takvime dön</BackLink>

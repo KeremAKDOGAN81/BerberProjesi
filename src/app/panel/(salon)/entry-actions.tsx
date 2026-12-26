@@ -8,8 +8,12 @@ import type { ListName } from "./lists";
 import { submitEntryChange } from "./owner-actions";
 import { ownerErrorText } from "./owner-errors";
 
-const actionButton =
-  "min-h-12 rounded-xl px-4 font-semibold ring-1 ring-edge hover:ring-accent disabled:opacity-60";
+const pill =
+  "inline-flex min-h-12 items-center rounded-full px-5 font-semibold disabled:opacity-60";
+const actionButton = `${pill} bg-surface text-accent ring-1 ring-line hover:ring-accent`;
+/** The way to a cancellation, and the button that carries it out. */
+const cancelButton = `${pill} bg-surface text-danger ring-1 ring-line hover:ring-danger`;
+const sureButton = `${pill} bg-danger text-white`;
 
 /** The owner's buttons under one calendar entry. */
 export function EntryActions({
@@ -55,29 +59,35 @@ export function EntryActions({
     });
   }
 
-  const button = (label: string, onClick: () => void) => (
+  const button = (
+    label: string,
+    onClick: () => void,
+    className = actionButton,
+  ) => (
     <button
       type="button"
       disabled={pending}
       onClick={onClick}
-      className={actionButton}
+      className={className}
     >
       {label}
     </button>
   );
 
   return (
-    <div className="mt-2 text-foreground">
+    <div className="mt-3 text-foreground">
       {confirming ? (
         <>
-          <p className="mb-2">
+          <p className="arrive mb-3">
             {isBlock
               ? "Bu saatler yeniden randevuya açılsın mı?"
               : "Randevu iptal edilsin mi? Saat yeniden boşa çıkar."}
           </p>
           <div className="flex flex-wrap gap-2">
-            {button(isBlock ? "Evet, aç" : "Evet, iptal et", () =>
-              apply("cancel"),
+            {button(
+              isBlock ? "Evet, aç" : "Evet, iptal et",
+              () => apply("cancel"),
+              isBlock ? undefined : sureButton,
             )}
             {button("Vazgeç", () => setConfirming(false))}
           </div>
@@ -95,13 +105,15 @@ export function EntryActions({
                 <Link
                   href={`/panel/randevu-tasi/${id}${from ? `?don=${from}` : ""}`}
                   transitionTypes={["forward"]}
-                  className={`inline-flex items-center ${actionButton}`}
+                  className={actionButton}
                 >
                   Taşı
                 </Link>
               )}
-              {button(isBlock ? "Saati aç" : "İptal et", () =>
-                setConfirming(true),
+              {button(
+                isBlock ? "Saati aç" : "İptal et",
+                () => setConfirming(true),
+                isBlock ? undefined : cancelButton,
               )}
             </>
           )}

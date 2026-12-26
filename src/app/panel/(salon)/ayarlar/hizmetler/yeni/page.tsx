@@ -1,13 +1,16 @@
 import { FreshForm } from "@/components/fresh-form";
 import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { PanelHead } from "@/components/panel-head";
 import { requireOwner } from "@/lib/require-owner";
 import { ServiceForm } from "../service-form";
 
 export default function NewServicePage() {
   return (
     <Scene>
-      <Sign title="Hizmet ekle" />
+      <PanelHead
+        title="Hizmet ekle"
+        back={{ href: "/panel/ayarlar/hizmetler", label: "Hizmetler" }}
+      />
       <Loading>
         <Content />
       </Loading>

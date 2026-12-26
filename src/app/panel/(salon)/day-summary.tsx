@@ -3,7 +3,10 @@ import { formatClock } from "@/lib/format";
 
 type Card = { title: string; value: string; detail?: string };
 
-/** The day in three cards. */
+/**
+ * The day in one line. A phone leaves out who is next: the list below starts
+ * with them.
+ */
 export function DaySummary({
   entries,
   isToday,
@@ -20,26 +23,24 @@ export function DaySummary({
     ? todayCards(booked, now)
     : dayCards(booked);
   return (
-    <dl className="stagger mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
+    <dl className="rise-in mt-4 lg:mt-6 lg:grid lg:grid-cols-3 lg:overflow-clip lg:rounded-3xl lg:bg-surface lg:ring-1 lg:ring-line">
       {[count, ...times].map(({ title, value, detail }, index) => (
         <div
           key={title}
-          className={`rounded-3xl p-4 lg:p-6 ${
+          className={
             index === 0
-              ? "col-span-2 flex flex-wrap items-baseline justify-between gap-x-4 bg-accent px-5 text-white lg:col-span-1 lg:block"
-              : "bg-surface ring-1 ring-line"
-          }`}
+              ? "flex flex-wrap items-baseline justify-between gap-x-4 lg:block lg:bg-accent lg:px-7 lg:py-5 lg:text-white"
+              : "hidden border-line px-7 py-5 last:border-l lg:block"
+          }
         >
           <dt className={index === 0 ? "sr-only lg:not-sr-only" : "text-muted"}>
             {title}
           </dt>
-          <dd className="font-display lg:mt-1 text-2xl leading-tight lg:text-3xl break-words">
+          <dd className="font-display text-2xl leading-tight break-words lg:mt-0.5">
             {value}
           </dd>
           {detail && (
-            <dd className={`mt-1 ${index === 0 ? "" : "text-muted"}`}>
-              {detail}
-            </dd>
+            <dd className={index === 0 ? "" : "text-muted"}>{detail}</dd>
           )}
         </div>
       ))}

@@ -8,7 +8,6 @@ import {
   useSave,
   type SaveError,
 } from "@/components/use-save";
-import { BackLink } from "@/components/back-link";
 import { Field, primaryButton } from "@/components/form";
 import { toSlug } from "@/lib/slug";
 import { submitNewSalon } from "../actions";
@@ -92,7 +91,6 @@ export function NewSalonForm() {
       <button type="submit" disabled={pending} className={primaryButton}>
         {pending ? "Ekleniyor…" : "Salonu ekle"}
       </button>
-      <BackLink href="/yonetim">Salonlara dön</BackLink>
     </form>
   );
 }

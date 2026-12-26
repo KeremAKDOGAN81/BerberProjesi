@@ -11,7 +11,7 @@ export function BackLink({
     <Link
       href={href}
       transitionTypes={["back"]}
-      className="mt-3 flex min-h-12 items-center justify-center lg:justify-start font-semibold text-accent underline-offset-4 hover:underline"
+      className="mt-3 flex min-h-12 items-center justify-center font-semibold lg:mt-0 lg:justify-start text-accent underline-offset-4 hover:underline"
     >
       {children}
     </Link>

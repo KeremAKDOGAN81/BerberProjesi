@@ -1,8 +1,7 @@
-import { BackLink } from "@/components/back-link";
 import { FreshForm } from "@/components/fresh-form";
 import { Loading, Scene } from "@/components/motion";
 import { Section } from "@/components/section";
-import { Sign } from "@/components/sign";
+import { PanelHead } from "@/components/panel-head";
 import { loadHoursSettings } from "@/lib/hours-settings";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { loadMinNotice, noticeChoices } from "@/lib/min-notice";
@@ -14,7 +13,10 @@ import { noticeText } from "./notice-text";
 export default function SalonHoursPage() {
   return (
     <Scene>
-      <Sign title="Salonun saatleri" />
+      <PanelHead
+        title="Salonun saatleri"
+        back={{ href: "/panel/ayarlar", label: "Ayarlar" }}
+      />
       <Loading>
         <Content />
       </Loading>
@@ -30,12 +32,12 @@ async function Content() {
   ]);
   return (
     <>
-      <p className="mt-6 text-muted">
+      <p className="max-w-prose text-muted">
         Bütün çalışanlar için geçerlidir. Bir çalışanın saati farklıysa onu Ekip
         sayfasından ayarlayın.
       </p>
       <FreshForm>
-        <div className="sheet mt-6">
+        <div className="sheet mt-4">
           <HoursSections
             staffId={null}
             hours={hours}
@@ -53,7 +55,6 @@ async function Content() {
           </Section>
         </div>
       </FreshForm>
-      <BackLink href="/panel/ayarlar">Ayarlara dön</BackLink>
     </>
   );
 }

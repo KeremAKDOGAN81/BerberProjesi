@@ -44,10 +44,11 @@ async function Content({ slug }: { slug: string }) {
   return (
     <Stage
       center
+      compact
       aside={
         <>
           <Sign title={name} morphName="salon-name" />
-          <p className="mt-3 max-w-md text-lg text-muted lg:mt-6 lg:text-2xl">
+          <p className="mt-2 max-w-md text-muted lg:mt-6 lg:text-2xl">
             Gelemeyecekseniz randevunuzu buradan iptal edin. Saat hemen
             başkasına açılır.
           </p>

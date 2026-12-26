@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import { signOut } from "@/app/panel/actions";
 import { secondaryButton } from "@/components/form";
 import { Icon } from "@/components/icons";
-import { Scene } from "@/components/motion";
+import { Scene, type Direction } from "@/components/motion";
+import { PanelHead } from "@/components/panel-head";
 import { PeriodNav } from "@/components/period-nav";
-import { Sign } from "@/components/sign";
 import { loadCustomerHistories } from "@/lib/customer-history";
 import {
   loadDaySchedule,
@@ -20,6 +20,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { AutoRefresh, DateJump } from "./day-controls";
 import { DayBoard } from "./day-board";
 import { DayList } from "./day-list";
+import { DayStrip, stripStart } from "./day-strip";
 import { DaySummary } from "./day-summary";
 import { EmptyDay } from "./empty-day";
 import { FreeTimes } from "./free-times";
@@ -33,7 +34,9 @@ export default function PanelPage({ searchParams }: PageProps<"/panel">) {
     <Suspense
       fallback={
         <Scene>
-          <p className="late text-muted">Yükleniyor…</p>
+          <div className="slab min-h-56 lg:min-h-0">
+            <p className="late text-muted">Yükleniyor…</p>
+          </div>
         </Scene>
       }
     >
@@ -58,8 +61,8 @@ async function PanelHome({
   if (!member) {
     return (
       <>
-        <Sign title="Salon paneli" />
-        <p className="mt-6 text-lg">
+        <PanelHead title="Salon paneli" />
+        <p className="text-lg">
           Hesabınız şu anda bir salona bağlı değil. Salon sahibiyle görüşün.
         </p>
         <form action={signOut} className="mt-8">
@@ -117,42 +120,54 @@ async function PanelHome({
       <AutoRefresh />
       <h1 className="sr-only">Takvim</h1>
 
-      {isOwner && <SubscriptionNotice salon={member.salon} now={now} />}
-      <div className="lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-8 lg:gap-y-5">
-        <PeriodNav
-          title={dayAndMonth}
-          detail={
-            date === today
-              ? `Bugün, ${weekday}`
-              : date === addDays(today, 1)
-                ? `Yarın, ${weekday}`
-                : weekday
-          }
-          unit="gün"
-          previous={link(addDays(date, -1))}
-          next={link(addDays(date, 1))}
-        >
-          <div className="mt-4 flex flex-wrap gap-2 lg:mt-0">
+      {/* On a computer the buttons stand beside the day, not below it. */}
+      <div className="lg:mb-5 lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-x-5">
+        <header className="slab lg:contents">
+          <PeriodNav
+            title={dayAndMonth}
+            detail={
+              date === today
+                ? `Bugün, ${weekday}`
+                : date === addDays(today, 1)
+                  ? `Yarın, ${weekday}`
+                  : weekday
+            }
+            unit="gün"
+            previous={link(addDays(date, -1))}
+            next={link(addDays(date, 1))}
+          >
             <DateJump date={date} person={chosen} />
-            {date !== today && (
-              <Link
-                href={link(today)}
-                transitionTypes={[date < today ? "forward" : "back"]}
-                className="inline-flex min-h-12 flex-auto items-center justify-center rounded-full bg-white px-5 font-semibold whitespace-nowrap text-accent ring-1 ring-line hover:ring-accent"
-              >
-                Bugüne dön
-              </Link>
-            )}
+          </PeriodNav>
+          <DayStrip
+            date={date}
+            today={today}
+            link={link}
+            className="-mx-1.5 mt-4 lg:hidden"
+          />
+          {stripStart(date, today) !== today && (
+            <TodayLink
+              href={link(today)}
+              direction={date < today ? "forward" : "back"}
+              className="mt-3 w-full lg:hidden"
+            />
+          )}
+          <div className="lg:order-last lg:col-span-2">
+            <DaySummary
+              // Another day comes in anew.
+              key={date}
+              entries={schedule.entries}
+              isToday={date === today}
+              now={now}
+            />
           </div>
-        </PeriodNav>
-
+        </header>
         {isOwner && (
-          <div className="mt-4 flex gap-3 *:flex-1 lg:mt-0 lg:*:flex-none">
+          <div className="mb-5 flex gap-3 *:flex-1 lg:mb-0 lg:*:flex-none">
             {member.salon.subscriptionActive && (
               <Link
                 href={`/panel/randevu-ekle?gun=${date}`}
                 transitionTypes={["forward"]}
-                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-2 text-lg font-semibold text-white hover:bg-accent-strong lg:order-last lg:pr-7 lg:pl-5"
+                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-2 text-lg font-semibold text-white hover:bg-accent-strong lg:order-last lg:pr-5 lg:pl-4 xl:pr-7 xl:pl-5"
               >
                 <Icon name="plus" className="size-5" />
                 Randevu ekle
@@ -161,30 +176,24 @@ async function PanelHome({
             <Link
               href={`/panel/saat-kapat?gun=${date}`}
               transitionTypes={["forward"]}
-              className="inline-flex min-h-14 items-center justify-center rounded-full bg-surface px-2 text-lg font-semibold text-accent ring-1 ring-accent hover:bg-accent-soft lg:px-7"
+              className="inline-flex min-h-14 items-center justify-center rounded-full bg-surface px-2 text-lg font-semibold text-accent ring-1 ring-line hover:ring-accent lg:px-5 xl:px-7"
             >
               Saat kapat
             </Link>
           </div>
         )}
       </div>
+      {isOwner && <SubscriptionNotice salon={member.salon} now={now} />}
       {isOwner && <LeaveNotice schedule={schedule} now={now} />}
-      <DaySummary
-        // Another day comes in anew.
-        key={date}
-        entries={schedule.entries}
-        isToday={date === today}
-        now={now}
-      />
 
-      <div className="mt-6 lg:mt-5 lg:rounded-3xl lg:bg-surface lg:p-6 lg:ring-1 lg:ring-line">
-        {/* On an empty day only someone who can add has a use for this. */}
-        {(schedule.entries.length > 0 || canAdd) && (
-          <>
-            {schedule.staff.length > 1 && (
+      <div className="lg:rounded-3xl lg:bg-surface lg:p-6 lg:pb-3 lg:ring-1 lg:ring-line">
+        <div className="lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6 lg:gap-y-3">
+          {/* On an empty day only someone who can add has a use for this. */}
+          {(schedule.entries.length > 0 || canAdd) &&
+            schedule.staff.length > 1 && (
               <nav
                 aria-label="Çalışan"
-                className="strip -mx-5 flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:p-0"
+                className="strip -mx-5 mb-4 flex gap-2 overflow-x-auto px-5 py-1 lg:mx-0 lg:mb-0 lg:flex-wrap lg:overflow-visible lg:p-0"
               >
                 {[{ id: EVERYONE, name: "Herkes" }, ...schedule.staff].map(
                   (s) => (
@@ -200,14 +209,24 @@ async function PanelHome({
                 )}
               </nav>
             )}
-          </>
-        )}
-        <Scene
-          key={`${date} ${person}`}
-          className="mt-4 min-w-0 first:mt-0 lg:mt-6"
-        >
+          <div className="hidden lg:ml-auto lg:flex lg:items-center lg:gap-3">
+            {stripStart(date, today) !== today && (
+              <TodayLink
+                href={link(today)}
+                direction={date < today ? "forward" : "back"}
+              />
+            )}
+            <DayStrip date={date} today={today} link={link} />
+          </div>
+        </div>
+        <Scene key={`${date} ${person}`} className="min-w-0 lg:mt-5">
           <div className="lg:hidden">
-            <FreeTimes date={date} staff={shownStaff} freeTimes={freeTimes} />
+            <FreeTimes
+              date={date}
+              staff={shownStaff}
+              freeTimes={freeTimes}
+              startsOpen={schedule.entries.length === 0}
+            />
           </div>
           {schedule.entries.length === 0 ? (
             <EmptyDay
@@ -238,6 +257,7 @@ async function PanelHome({
                 hours={hours}
                 canEdit={isOwner}
                 bookable={freeTimes.map((f) => f.staffId)}
+                scrolls
                 now={now}
               />
             </div>
@@ -245,5 +265,25 @@ async function PanelHome({
         </Scene>
       </div>
     </>
+  );
+}
+
+function TodayLink({
+  href,
+  direction,
+  className = "",
+}: {
+  href: string;
+  direction: Direction;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      transitionTypes={[direction]}
+      className={`inline-flex min-h-11 items-center justify-center rounded-full bg-accent-soft px-5 font-semibold whitespace-nowrap text-accent hover:ring-1 hover:ring-accent on-slab:bg-white/15 on-slab:text-white ${className}`}
+    >
+      Bugüne dön
+    </Link>
   );
 }

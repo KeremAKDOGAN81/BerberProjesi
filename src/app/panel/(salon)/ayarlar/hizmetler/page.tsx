@@ -1,16 +1,21 @@
 import Link from "next/link";
-import { BackLink } from "@/components/back-link";
-import { Icon } from "@/components/icons";
+import { Chevron } from "@/components/icons";
 import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { AddLink, PanelHead } from "@/components/panel-head";
 import { formatMoney } from "@/lib/format";
 import { requireOwner } from "@/lib/require-owner";
 import { loadServices, type ServiceSetting } from "@/lib/service-settings";
 
 export default function ServicesPage() {
   return (
-    <Scene className="relative">
-      <Sign title="Hizmetler" />
+    <Scene>
+      <PanelHead
+        title="Hizmetler"
+        back={{ href: "/panel/ayarlar", label: "Ayarlar" }}
+        action={
+          <AddLink href="/panel/ayarlar/hizmetler/yeni">Hizmet ekle</AddLink>
+        }
+      />
       <Loading>
         <Content />
       </Loading>
@@ -25,16 +30,8 @@ async function Content() {
   const removed = services.filter((s) => !s.isActive);
   return (
     <>
-      <Link
-        href="/panel/ayarlar/hizmetler/yeni"
-        transitionTypes={["forward"]}
-        className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong lg:absolute lg:-top-1 lg:right-0 lg:mt-0"
-      >
-        <Icon name="plus" className="size-5" />
-        Hizmet ekle
-      </Link>
       {active.length === 0 ? (
-        <p className="mt-6 text-lg">
+        <p className="text-lg">
           Henüz hizmet yok. Müşterilerin randevu alabilmesi için ilk hizmeti
           ekleyin.
         </p>
@@ -43,24 +40,25 @@ async function Content() {
       )}
       {removed.length > 0 && (
         <>
-          <h2 className="mt-10 text-xl font-semibold">Kaldırılan hizmetler</h2>
+          <h2 className="mt-10 mb-4 font-display text-2xl">
+            Kaldırılan hizmetler
+          </h2>
           <ServiceList services={removed} />
         </>
       )}
-      <BackLink href="/panel/ayarlar">Ayarlara dön</BackLink>
     </>
   );
 }
 
 function ServiceList({ services }: { services: ServiceSetting[] }) {
   return (
-    <ul className="sheet stagger mt-6">
+    <ul className="sheet stagger">
       {services.map((service) => (
         <li key={service.id}>
           <Link
             href={`/panel/ayarlar/hizmetler/${service.id}`}
             transitionTypes={["forward"]}
-            className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-accent-soft lg:px-7 lg:py-5"
+            className="slide-on flex items-center justify-between gap-4 px-4 py-4 hover:bg-accent-soft lg:px-7 lg:py-5"
           >
             <span className="min-w-0 lg:grid lg:flex-1 lg:grid-cols-[1fr_7rem_8rem] lg:items-baseline lg:gap-x-4">
               <span className="block text-lg font-semibold break-words">
@@ -81,7 +79,7 @@ function ServiceList({ services }: { services: ServiceSetting[] }) {
                 </span>
               )}
             </span>
-            <span className="font-semibold text-accent">Düzenle</span>
+            <Chevron className="text-accent" />
           </Link>
         </li>
       ))}

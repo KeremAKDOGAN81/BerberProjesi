@@ -35,6 +35,43 @@ export function ShellLink({ icon, children, ...place }: Place) {
   );
 }
 
+/** The pages inside a place, listed while one of them is open. */
+export function ShellPages({
+  href,
+  pages,
+}: {
+  href: string;
+  pages: { href: string; title: string }[];
+}) {
+  const path = usePathname();
+  const isOpen = path === href || path.startsWith(`${href}/`);
+  return (
+    <div
+      className={`grid transition-[grid-template-rows,visibility] duration-300 ease-out motion-reduce:transition-none ${
+        isOpen ? "grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+      }`}
+    >
+      <ul className="ml-7 overflow-hidden border-l border-white/35 pl-2">
+        {pages.map((page) => (
+          <li key={page.href}>
+            <Link
+              href={page.href}
+              aria-current={
+                path === page.href || path.startsWith(`${page.href}/`)
+                  ? "page"
+                  : undefined
+              }
+              className="flex min-h-11 items-center rounded-xl px-4 font-semibold hover:bg-white/15 focus-visible:outline-offset-[-3px] aria-[current]:bg-white aria-[current]:text-accent"
+            >
+              {page.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** The same place at the bottom of a phone. */
 export function ShellTab({ icon, children, ...place }: Place) {
   return (

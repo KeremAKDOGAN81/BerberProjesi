@@ -1,16 +1,19 @@
 import Link from "next/link";
-import { BackLink } from "@/components/back-link";
-import { Icon, Initials } from "@/components/icons";
+import { Chevron, Initials } from "@/components/icons";
 import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { AddLink, PanelHead } from "@/components/panel-head";
 import { requireOwner } from "@/lib/require-owner";
 import { loadServices } from "@/lib/service-settings";
 import { loadTeam, type StaffSetting } from "@/lib/team-settings";
 
 export default function TeamPage() {
   return (
-    <Scene className="relative">
-      <Sign title="Ekip" />
+    <Scene>
+      <PanelHead
+        title="Ekip"
+        back={{ href: "/panel/ayarlar", label: "Ayarlar" }}
+        action={<AddLink href="/panel/ayarlar/ekip/yeni">Çalışan ekle</AddLink>}
+      />
       <Loading>
         <Content />
       </Loading>
@@ -32,25 +35,18 @@ async function Content() {
   const left = team.filter((s) => !s.isActive);
   return (
     <>
-      <Link
-        href="/panel/ayarlar/ekip/yeni"
-        transitionTypes={["forward"]}
-        className="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong lg:absolute lg:-top-1 lg:right-0 lg:mt-0"
-      >
-        <Icon name="plus" className="size-5" />
-        Çalışan ekle
-      </Link>
       <TeamList
         team={team.filter((s) => s.isActive)}
         countServices={countServices}
       />
       {left.length > 0 && (
         <>
-          <h2 className="mt-10 text-xl font-semibold">Ekipten çıkarılanlar</h2>
+          <h2 className="mt-10 mb-4 font-display text-2xl">
+            Ekipten çıkarılanlar
+          </h2>
           <TeamList team={left} countServices={countServices} />
         </>
       )}
-      <BackLink href="/panel/ayarlar">Ayarlara dön</BackLink>
     </>
   );
 }
@@ -63,7 +59,7 @@ function TeamList({
   countServices: (person: StaffSetting) => number;
 }) {
   return (
-    <ul className="sheet stagger mt-6">
+    <ul className="sheet stagger">
       {team.map((person) => {
         const count = countServices(person);
         return (
@@ -71,7 +67,7 @@ function TeamList({
             <Link
               href={`/panel/ayarlar/ekip/${person.id}`}
               transitionTypes={["forward"]}
-              className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-accent-soft lg:px-7 lg:py-5"
+              className="slide-on flex items-center justify-between gap-4 px-4 py-4 hover:bg-accent-soft lg:px-7 lg:py-5"
             >
               <Initials name={person.name} />
               <span className="min-w-0 flex-1">
@@ -90,7 +86,7 @@ function TeamList({
                   </span>
                 )}
               </span>
-              <span className="font-semibold text-accent">Düzenle</span>
+              <Chevron className="text-accent" />
             </Link>
           </li>
         );

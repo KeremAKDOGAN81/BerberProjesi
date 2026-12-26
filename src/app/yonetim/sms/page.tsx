@@ -3,7 +3,7 @@ import { Loading, Scene } from "@/components/motion";
 import { PeriodNav } from "@/components/period-nav";
 import { PriceRow } from "@/components/price-row";
 import { Share } from "@/components/share";
-import { Sign } from "@/components/sign";
+import { PanelHead } from "@/components/panel-head";
 import { formatCount, formatMonth } from "@/lib/format";
 import { addMonths, isMonth } from "@/lib/income";
 import { istanbulDate } from "@/lib/istanbul-time";
@@ -18,7 +18,7 @@ type Props = PageProps<"/yonetim/sms">;
 export default function SmsPage({ searchParams }: Props) {
   return (
     <Scene>
-      <Sign title="SMS" />
+      <PanelHead title="SMS" />
       <Loading>
         <Content searchParams={searchParams} />
       </Loading>
@@ -44,13 +44,13 @@ async function Content({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <>
       {isFakeSms() && (
-        <p className="mt-6 max-w-prose rounded-xl bg-surface px-4 py-3 ring-1 ring-accent">
+        <p className="mb-5 max-w-prose rounded-2xl bg-surface px-4 py-3 ring-1 ring-accent">
           <strong>Deneme sürümü:</strong> SMS firması henüz bağlı değil.
           Buradaki SMS’ler sayılır ama kimseye gitmez.
         </p>
       )}
 
-      <div className="mt-6 grid gap-4 lg:mt-8 lg:grid-cols-[1fr_24rem] lg:items-start lg:gap-5">
+      <div className="grid gap-5 lg:grid-cols-[1fr_24rem] lg:items-start lg:gap-5">
         <section className="rounded-3xl bg-surface p-6 ring-1 ring-line lg:order-last lg:p-8">
           <h2 className="font-display text-2xl">Bugün</h2>
           <p className="mt-2 text-lg">

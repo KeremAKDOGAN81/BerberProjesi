@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { FreshForm } from "@/components/fresh-form";
 import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { PanelHead } from "@/components/panel-head";
 import { loadPanelSession } from "@/lib/panel-session";
 import { createSessionClient } from "@/lib/supabase/server";
 import { NewSalonForm } from "./new-salon-form";
@@ -9,7 +9,10 @@ import { NewSalonForm } from "./new-salon-form";
 export default function NewSalonPage() {
   return (
     <Scene>
-      <Sign title="Salon ekle" />
+      <PanelHead
+        title="Salon ekle"
+        back={{ href: "/yonetim", label: "Salonlar" }}
+      />
       <Loading>
         <Content />
       </Loading>

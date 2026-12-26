@@ -16,6 +16,14 @@ export function formatClock(instant: string): string {
   return clock.format(new Date(instant));
 }
 
+/** "23:30" and 45 minutes as "00:15". */
+export function clockAfter(time: string, minutes: number): string {
+  const [hour, minute] = time.split(":").map(Number);
+  const end = hour * 60 + minute + minutes;
+  const two = (number: number) => String(number).padStart(2, "0");
+  return `${two(Math.floor(end / 60) % 24)}:${two(end % 60)}`;
+}
+
 /** A YYYY-MM-DD day as "29 Aralık Salı". */
 export function formatDay(date: string): string {
   return longDay.format(new Date(`${date}T00:00:00Z`));

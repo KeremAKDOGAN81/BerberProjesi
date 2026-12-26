@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { PanelHead } from "@/components/panel-head";
 import { formatClock, formatPastDay } from "@/lib/format";
 import { loadProblems } from "@/lib/site-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,7 +11,7 @@ import { doingText, placeText } from "./problem-text";
 export default function ProblemsPage() {
   return (
     <Scene>
-      <Sign title="Hatalar" />
+      <PanelHead title="Hatalar" />
       <Loading>
         <Content />
       </Loading>
@@ -27,7 +27,7 @@ async function Content() {
   if (!problems) redirect("/panel");
   if (problems.length === 0) {
     return (
-      <p className="mt-6 text-lg">
+      <p className="text-lg">
         Kayıtlı hata yok. Sitede bir sorun olursa burada görünür ve size SMS
         gelir.
       </p>
@@ -36,7 +36,7 @@ async function Content() {
   const now = new Date();
   return (
     <>
-      <p className="mt-6 text-muted">
+      <p className="max-w-prose text-muted">
         Aynı hata tek satırda sayılır. Müşteri bilgisi kaydedilmez. Listeyi
         temizleyince yeni bir hatada yine SMS gelir.
       </p>

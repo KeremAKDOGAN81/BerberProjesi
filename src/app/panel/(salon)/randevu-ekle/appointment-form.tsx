@@ -4,7 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { BackLink } from "@/components/back-link";
 import { ErrorNote, Field, primaryButton, Select } from "@/components/form";
+import { Recap } from "@/components/recap";
+import { clockAfter, formatDay } from "@/lib/format";
+import { isCalendarDate } from "@/lib/istanbul-time";
 import type { BookingOptions } from "@/lib/owner-schedule";
+import { isClock } from "@/lib/settings-result";
 import { submitAppointment } from "../owner-actions";
 import { ownerErrorText } from "../owner-errors";
 
@@ -50,6 +54,7 @@ export function AppointmentForm({
     ? chosenStaff
     : (able[0]?.id ?? "");
   const back = `/panel?gun=${date}`;
+  const service = services.find((s) => s.id === serviceId);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -75,7 +80,7 @@ export function AppointmentForm({
 
   if (services.length === 0) {
     return (
-      <p className="mt-8 text-lg">
+      <p className="text-lg">
         Randevu eklemek için önce bir hizmet ve onu yapan bir çalışan gerekir.
       </p>
     );
@@ -91,64 +96,86 @@ export function AppointmentForm({
   );
 
   return (
-    <form onSubmit={submit} noValidate className="desk mt-8">
-      <div className="lg:grid lg:grid-cols-2 lg:gap-5">
-        <Select label="Hizmet" value={serviceId} onChange={setServiceId}>
-          {services.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name} ({s.durationMinutes} dakika)
-            </option>
-          ))}
-        </Select>
-        <Select label="Çalışan" value={staffId} onChange={setChosenStaff}>
-          {able.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </Select>
+    <form onSubmit={submit} noValidate className="desk desk-recap">
+      <div>
+        <div className="lg:grid lg:grid-cols-2 lg:gap-5">
+          <Select label="Hizmet" value={serviceId} onChange={setServiceId}>
+            {services.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.durationMinutes} dakika)
+              </option>
+            ))}
+          </Select>
+          <Select label="Çalışan" value={staffId} onChange={setChosenStaff}>
+            {able.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:gap-5">
+          <Field
+            label="Gün"
+            type="date"
+            min={today}
+            value={date}
+            onChange={setDate}
+            error={at("invalid_date")}
+          />
+          <Field
+            label="Saat"
+            type="time"
+            step={300}
+            value={time}
+            onChange={setTime}
+            error={error === "invalid_time" ? "Saati yazın." : undefined}
+          />
+        </div>
+        <div className="lg:grid lg:grid-cols-2 lg:gap-5">
+          <Field
+            label="Müşterinin adı"
+            autoComplete="off"
+            value={name}
+            onChange={setName}
+            error={at("invalid_name")}
+          />
+          <Field
+            label="Cep numarası (isteğe bağlı)"
+            type="tel"
+            autoComplete="off"
+            placeholder="05XX XXX XX XX"
+            value={phone}
+            onChange={setPhone}
+            error={at("invalid_phone")}
+          />
+        </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:gap-5">
-        <Field
-          label="Gün"
-          type="date"
-          min={today}
-          value={date}
-          onChange={setDate}
-          error={at("invalid_date")}
-        />
-        <Field
-          label="Saat"
-          type="time"
-          step={300}
-          value={time}
-          onChange={setTime}
-          error={error === "invalid_time" ? "Saati yazın." : undefined}
-        />
+      <Recap
+        isWideOnly
+        label="Eklenecek randevu"
+        title={
+          service && isClock(time)
+            ? `${time} - ${clockAfter(time, service.durationMinutes)}`
+            : "Saati yazın"
+        }
+        lines={[
+          isCalendarDate(date) && formatDay(date),
+          [service?.name, able.find((s) => s.id === staffId)?.name]
+            .filter(Boolean)
+            .join(", "),
+          name.trim(),
+        ]}
+      />
+      <div>
+        {error && !inline && <ErrorNote>{ownerErrorText[error]}</ErrorNote>}
+        <div className="lg:flex lg:items-center lg:gap-6">
+          <button type="submit" disabled={pending} className={primaryButton}>
+            {pending ? "Ekleniyor…" : "Randevu ekle"}
+          </button>
+          <BackLink href={back}>Takvime dön</BackLink>
+        </div>
       </div>
-      <div className="lg:grid lg:grid-cols-2 lg:gap-5">
-        <Field
-          label="Müşterinin adı"
-          autoComplete="off"
-          value={name}
-          onChange={setName}
-          error={at("invalid_name")}
-        />
-        <Field
-          label="Cep numarası (isteğe bağlı)"
-          type="tel"
-          autoComplete="off"
-          placeholder="05XX XXX XX XX"
-          value={phone}
-          onChange={setPhone}
-          error={at("invalid_phone")}
-        />
-      </div>
-      {error && !inline && <ErrorNote>{ownerErrorText[error]}</ErrorNote>}
-      <button type="submit" disabled={pending} className={primaryButton}>
-        {pending ? "Ekleniyor…" : "Randevu ekle"}
-      </button>
-      <BackLink href={back}>Takvime dön</BackLink>
     </form>
   );
 }

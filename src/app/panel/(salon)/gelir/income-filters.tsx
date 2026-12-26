@@ -34,7 +34,7 @@ export function IncomeFilters({
       </option>
     ));
   return (
-    <div className="mt-6 grid grid-cols-2 gap-3 lg:mt-0 lg:w-104 lg:[&>div]:mb-0">
+    <div className="grid grid-cols-2 gap-3">
       <Select
         label="Hizmet"
         value={serviceId}

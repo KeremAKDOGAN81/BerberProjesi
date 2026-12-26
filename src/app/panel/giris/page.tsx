@@ -27,6 +27,7 @@ export default function LoginPage() {
   return (
     <Stage
       center
+      compact
       aside={
         <>
           <Link
@@ -37,10 +38,10 @@ export default function LoginPage() {
             Salon Randevu
           </Link>
           <div className="lg:my-auto lg:py-10">
-            <h1 className="mt-3 font-display text-4xl leading-tight">
+            <h1 className="mt-1 font-display text-4xl leading-tight lg:mt-3">
               <Words>Salon paneli</Words>
             </h1>
-            <p className="rise-in mt-2 [--wait:0.15s] max-w-md text-lg lg:mt-5 lg:text-2xl">
+            <p className="rise-in mt-1 [--wait:0.15s] max-w-md text-muted lg:mt-5 lg:text-2xl lg:text-white">
               Salon sahipleri ve çalışanlar buradan girer.
             </p>
             <ul className="stagger mt-12 [--wait:0.25s] hidden max-w-lg border-t border-white/35 lg:block">

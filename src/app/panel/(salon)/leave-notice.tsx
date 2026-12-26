@@ -25,7 +25,7 @@ export function LeaveNotice({
     <Link
       href="/panel/izinli-randevular"
       transitionTypes={["forward"]}
-      className="slide-on mt-5 flex min-h-14 items-center justify-between gap-4 rounded-2xl bg-surface px-5 py-3 ring-1 ring-danger hover:ring-2"
+      className="slide-on mb-5 flex min-h-14 items-center justify-between gap-4 rounded-2xl bg-surface px-5 py-3 ring-1 ring-danger hover:ring-2"
     >
       <span className="font-semibold text-danger">
         {people.length === 1

@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { BackLink } from "@/components/back-link";
 import {
   ErrorNote,
   Field,
@@ -127,7 +126,7 @@ export function ServiceForm({ service }: { service?: ServiceSetting }) {
         </button>
       )}
       {service && confirming && (
-        <div className="mt-6 rounded-xl bg-surface p-4 ring-1 ring-line">
+        <div className="arrive mt-6 border-t border-line pt-6">
           <p className="mb-4 text-lg">
             Müşteriler artık bu hizmeti seçemez. Alınmış randevular takvimde
             kalır.
@@ -152,7 +151,6 @@ export function ServiceForm({ service }: { service?: ServiceSetting }) {
           </div>
         </div>
       )}
-      <BackLink href={LIST}>Hizmetlere dön</BackLink>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import {
   drawerItem,
   ShellLink,
   shellItem,
+  ShellPages,
   ShellTab,
 } from "@/components/shell-link";
 import { openPanel } from "@/lib/open-panel";
@@ -63,13 +64,13 @@ async function Menu() {
             <ShellLink href="/panel/ayarlar" icon="settings">
               Ayarlar
             </ShellLink>
-            <div className="space-y-1 pl-5">
-              {settingsSections.map(({ href, title, icon }) => (
-                <ShellLink key={href} href={href} icon={icon} within={[href]}>
-                  {title}
-                </ShellLink>
-              ))}
-            </div>
+            <ShellPages
+              href="/panel/ayarlar"
+              pages={settingsSections.map(({ href, title }) => ({
+                href,
+                title,
+              }))}
+            />
           </>
         )}
       </nav>

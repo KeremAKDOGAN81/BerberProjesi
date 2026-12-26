@@ -1,11 +1,8 @@
 import Link from "next/link";
+import { CallLink } from "@/components/call-link";
+import { Initials } from "@/components/icons";
 import type { Customer, CustomerAppointment } from "@/lib/customers";
-import {
-  formatClock,
-  formatDay,
-  formatPastDay,
-  formatPhone,
-} from "@/lib/format";
+import { formatClock, formatDay, formatPastDay } from "@/lib/format";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { EntryActions } from "../entry-actions";
 import { RemoveCustomer } from "./remove-customer";
@@ -39,103 +36,113 @@ export function CustomerCard({
   return (
     <article className="rounded-3xl bg-surface p-5 ring-1 ring-line lg:grid lg:grid-cols-[17rem_1fr] lg:gap-8 lg:p-7">
       <div>
-        <h2 className="font-display text-2xl leading-tight break-words">
-          {name}
-        </h2>
-        {phone ? (
-          <a
-            href={`tel:${phone}`}
-            className="-ml-2 inline-flex min-h-12 items-center px-2 text-lg font-semibold text-accent underline underline-offset-4"
-          >
-            {formatPhone(phone)}
-          </a>
-        ) : (
-          <p className="mt-1 text-muted">
-            Numarası yazılı değil. Aynı addaki kayıtlar birlikte görünür.
-          </p>
-        )}
-        <p className="text-muted">
-          {visits > 0 ? `${visits} kez geldi` : "Henüz gelmiş randevusu yok"}
+        <div className="flex items-center gap-4">
+          <Initials name={name} />
+          <h2 className="min-w-0 font-display text-2xl leading-tight break-words">
+            {name}
+          </h2>
+        </div>
+        <p className="mt-3 flex flex-wrap gap-x-4 text-muted">
+          <span>
+            {visits > 0 ? `${visits} kez geldi` : "Henüz gelmiş randevusu yok"}
+          </span>
+          {noShows > 0 && (
+            <strong className="font-semibold text-danger">
+              {noShows} kez gelmedi
+            </strong>
+          )}
         </p>
-        {noShows > 0 && (
-          <p className="font-semibold text-danger">{noShows} kez gelmedi</p>
-        )}
+        <div className="mt-3">
+          {phone ? (
+            <CallLink phone={phone} />
+          ) : (
+            <p className="text-muted">
+              Numarası yazılı değil. Aynı addaki kayıtlar birlikte görünür.
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="mt-5 min-w-0 border-t border-line pt-5 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-        <h3 className="font-semibold">
-          {ahead.length === 0
-            ? "Gelecek randevusu yok"
-            : ahead.length === 1
-              ? "Gelecek randevusu"
-              : "Gelecek randevuları"}
-        </h3>
-        {ahead.length > 0 && (
-          <ul className="mt-2 space-y-5">
-            {ahead.map((appointment) => (
-              <li key={appointment.id}>
-                <p className="text-lg font-semibold">
-                  {formatDay(istanbulDate(new Date(appointment.startsAt)))}{" "}
-                  {formatClock(appointment.startsAt)}
-                </p>
-                <p className="break-words">{details(appointment)}</p>
-                <EntryActions
-                  entry={{ ...appointment, kind: "appointment" }}
-                  now={now}
-                  from="musteriler"
-                  onChanged={onChanged}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {canAdd && (
-          <Link
-            href={`/panel/randevu-ekle?musteri=${anyId}`}
-            transitionTypes={["forward"]}
-            className="mt-4 inline-flex min-h-12 items-center rounded-full bg-accent-soft px-5 font-semibold text-accent hover:ring-1 hover:ring-accent"
-          >
-            Yeni randevu
-          </Link>
-        )}
-
-        {before.length > 0 && (
-          <details className="unfold group mt-3">
-            <summary className="inline-flex min-h-12 cursor-pointer list-none items-center font-semibold text-accent underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
-              Önceki randevuları&nbsp;
-              <span className="group-open:hidden">göster</span>
-              <span className="hidden group-open:inline">gizle</span>
-            </summary>
-            <ul className="space-y-3 pt-1">
-              {before.map((appointment) => (
-                <li key={appointment.id}>
-                  <p className="font-semibold">
-                    {formatPastDay(appointment.startsAt, now)}{" "}
-                    {formatClock(appointment.startsAt)}
-                    {appointment.status !== "booked" && (
-                      <span
-                        className={
-                          appointment.status === "no_show"
-                            ? "text-danger"
-                            : "text-muted"
-                        }
-                      >
-                        {appointment.status === "no_show"
-                          ? ", gelmedi"
-                          : ", iptal edildi"}
-                      </span>
-                    )}
-                  </p>
-                  <p className="break-words text-muted">
-                    {details(appointment)}
-                  </p>
+      <div className="mt-5 min-w-0 lg:mt-0">
+        <section className="rounded-2xl bg-accent-soft p-4 lg:p-5">
+          <h3 className="text-muted">
+            {ahead.length === 0
+              ? "Gelecek randevusu yok"
+              : ahead.length === 1
+                ? "Gelecek randevusu"
+                : "Gelecek randevuları"}
+          </h3>
+          {ahead.length > 0 && (
+            <ul className="mt-1 divide-y divide-foreground/10">
+              {ahead.map((appointment) => (
+                <li
+                  key={appointment.id}
+                  className="py-4 first:pt-0 last:pb-0 xl:flex xl:items-center xl:justify-between xl:gap-6"
+                >
+                  <div className="min-w-0">
+                    <p className="text-lg font-bold">
+                      {formatDay(istanbulDate(new Date(appointment.startsAt)))}{" "}
+                      {formatClock(appointment.startsAt)}
+                    </p>
+                    <p className="break-words">{details(appointment)}</p>
+                  </div>
+                  <EntryActions
+                    entry={{ ...appointment, kind: "appointment" }}
+                    now={now}
+                    from="musteriler"
+                    onChanged={onChanged}
+                  />
                 </li>
               ))}
             </ul>
-          </details>
-        )}
-        <div className="mt-1">
+          )}
+        </section>
+
+        <div className="mt-3 flex flex-wrap items-start gap-x-6 gap-y-1">
+          {canAdd && (
+            <Link
+              href={`/panel/randevu-ekle?musteri=${anyId}`}
+              transitionTypes={["forward"]}
+              className="inline-flex min-h-12 items-center rounded-full bg-accent px-6 font-semibold text-white hover:bg-accent-strong"
+            >
+              Yeni randevu
+            </Link>
+          )}
+          {before.length > 0 && (
+            <details className="unfold group open:w-full">
+              <summary className="inline-flex min-h-12 cursor-pointer list-none items-center font-semibold text-accent underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+                Önceki randevuları&nbsp;
+                <span className="group-open:hidden">göster</span>
+                <span className="hidden group-open:inline">gizle</span>
+              </summary>
+              <ul className="space-y-3 pt-1 pb-2">
+                {before.map((appointment) => (
+                  <li key={appointment.id}>
+                    <p className="font-semibold">
+                      {formatPastDay(appointment.startsAt, now)}{" "}
+                      {formatClock(appointment.startsAt)}
+                      {appointment.status !== "booked" && (
+                        <span
+                          className={
+                            appointment.status === "no_show"
+                              ? "text-danger"
+                              : "text-muted"
+                          }
+                        >
+                          {appointment.status === "no_show"
+                            ? ", gelmedi"
+                            : ", iptal edildi"}
+                        </span>
+                      )}
+                    </p>
+                    <p className="break-words text-muted">
+                      {details(appointment)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <RemoveCustomer
             appointmentId={anyId}
             hasUpcoming={ahead.length > 0}

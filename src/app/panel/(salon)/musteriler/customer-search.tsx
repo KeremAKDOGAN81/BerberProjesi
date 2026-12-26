@@ -3,11 +3,14 @@
 import {
   useEffect,
   useEffectEvent,
+  useId,
   useState,
   useTransition,
   type FormEvent,
 } from "react";
-import { ErrorNote, Field, primaryButton } from "@/components/form";
+import { ErrorNote } from "@/components/form";
+import { Icon } from "@/components/icons";
+import { PanelHead } from "@/components/panel-head";
 import type { CustomerSearchResult } from "@/lib/customers";
 import { findCustomers } from "./actions";
 import { CustomerCard } from "./customer-card";
@@ -55,43 +58,24 @@ export function CustomerSearch({ canAdd }: { canAdd: boolean }) {
   const customers = result?.ok ? result.customers : [];
   return (
     <>
-      <form
-        role="search"
-        onSubmit={submit}
-        noValidate
-        className="mt-6 lg:mt-8 lg:flex lg:max-w-3xl lg:items-start lg:gap-4"
-      >
-        <div className="lg:flex-1">
-          <Field
-            label="Müşterinin adı ya da cep numarası"
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            maxLength={100}
-            value={text}
-            onChange={setText}
-            error={
-              result && !result.ok && result.error === "too_short"
-                ? errorText.too_short
-                : undefined
-            }
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={pending}
-          className={`${primaryButton} lg:mt-8 lg:w-40`}
-        >
-          {pending ? "Aranıyor…" : "Ara"}
-        </button>
-      </form>
+      <PanelHead title="Müşteriler">
+        <SearchField
+          text={text}
+          onText={setText}
+          onSubmit={submit}
+          pending={pending}
+          error={
+            result && !result.ok && result.error === "too_short"
+              ? errorText.too_short
+              : undefined
+          }
+        />
+      </PanelHead>
 
       {result && !result.ok && result.error !== "too_short" && (
-        <div className="mt-6">
-          <ErrorNote>{errorText[result.error]}</ErrorNote>
-        </div>
+        <ErrorNote>{errorText[result.error]}</ErrorNote>
       )}
-      <p role="status" className="mt-6 text-muted empty:hidden lg:mt-3">
+      <p role="status" className="mb-3 text-muted empty:hidden">
         {found?.removed && (
           <strong className="block text-accent">
             Silindi: {found.removed}
@@ -109,7 +93,7 @@ export function CustomerSearch({ canAdd }: { canAdd: boolean }) {
         <ul
           // Another search comes in anew.
           key={found.text}
-          className="stagger mt-3 grid gap-4 lg:gap-5"
+          className="stagger grid gap-4 lg:gap-5"
         >
           {customers.map((customer) => (
             <li key={customer.phone ?? customer.name}>
@@ -125,5 +109,66 @@ export function CustomerSearch({ canAdd }: { canAdd: boolean }) {
         </ul>
       )}
     </>
+  );
+}
+
+/** The field and its button in one piece, so results stay in sight. */
+function SearchField({
+  text,
+  onText,
+  onSubmit,
+  pending,
+  error,
+}: {
+  text: string;
+  onText: (text: string) => void;
+  onSubmit: (event: FormEvent) => void;
+  pending: boolean;
+  error?: string;
+}) {
+  const id = useId();
+  return (
+    <form
+      role="search"
+      onSubmit={onSubmit}
+      noValidate
+      className="mt-3 lg:mt-5 lg:max-w-3xl"
+    >
+      <label htmlFor={id} className="mb-2 block font-semibold">
+        Müşterinin adı ya da cep numarası
+      </label>
+      <div className="relative">
+        <Icon
+          name="search"
+          className="pointer-events-none absolute top-1/2 left-5 size-6 -translate-y-1/2 text-accent"
+        />
+        <input
+          id={id}
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          maxLength={100}
+          value={text}
+          onChange={(event) => onText(event.target.value)}
+          aria-invalid={!!error}
+          aria-describedby={`${id}-hint`}
+          className="min-h-16 w-full rounded-full bg-surface pr-26 pl-14 text-lg text-foreground ring-1 ring-edge aria-invalid:ring-2 aria-invalid:ring-danger on-slab:ring-0"
+        />
+        <button
+          type="submit"
+          disabled={pending}
+          className="absolute inset-y-2 right-2 min-w-20 rounded-full bg-accent px-5 text-lg font-semibold text-white hover:bg-accent-strong disabled:opacity-60"
+        >
+          {pending ? "…" : "Ara"}
+        </button>
+      </div>
+      <p
+        id={`${id}-hint`}
+        role={error ? "alert" : undefined}
+        className={`mt-2 ${error ? "font-semibold text-danger on-slab:text-white" : "text-muted"}`}
+      >
+        {error ?? "Adın 2 harfi ya da numaranın 3 rakamı yeter."}
+      </p>
+    </form>
   );
 }

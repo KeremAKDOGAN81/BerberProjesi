@@ -1,7 +1,7 @@
 import { BackLink } from "@/components/back-link";
 import { FreshForm } from "@/components/fresh-form";
 import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { PanelHead } from "@/components/panel-head";
 import { loadCustomerOf } from "@/lib/customers";
 import { formatPhone } from "@/lib/format";
 import { isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
@@ -15,7 +15,7 @@ export default function AddAppointmentPage({
 }: PageProps<"/panel/randevu-ekle">) {
   return (
     <Scene>
-      <Sign title="Randevu ekle" />
+      <PanelHead title="Randevu ekle" />
       <Loading>
         <Content searchParams={searchParams} />
       </Loading>
@@ -30,7 +30,7 @@ async function Content({
   if (!member.salon.subscriptionActive) {
     return (
       <>
-        <p className="mt-6 text-lg">{ownerErrorText.salon_closed}</p>
+        <p className="text-lg">{ownerErrorText.salon_closed}</p>
         <BackLink href="/panel">Takvime dön</BackLink>
       </>
     );

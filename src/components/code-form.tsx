@@ -1,5 +1,8 @@
 import type { FormEvent, ReactNode } from "react";
-import { ErrorNote, Field, primaryButton, secondaryButton } from "./form";
+import { ErrorNote, Field, primaryButton } from "./form";
+
+const quietButton =
+  "min-h-12 rounded-full px-2 font-semibold text-accent hover:bg-accent-soft disabled:opacity-60";
 
 /** What can go wrong while a number is verified by SMS. */
 export const codeErrorText = {
@@ -42,6 +45,7 @@ export function CodeForm({
     <form onSubmit={onSubmit} noValidate>
       <p className="mb-6 text-lg">{children}</p>
       <Field
+        isCode
         label="SMS kodu"
         inputMode="numeric"
         autoComplete="one-time-code"
@@ -55,12 +59,12 @@ export function CodeForm({
       <button type="submit" disabled={pending} className={primaryButton}>
         {pending ? "Bekleyin…" : submitLabel}
       </button>
-      <div className="mt-4 grid gap-3">
+      <div className="mt-3 grid grid-cols-2 gap-2">
         <button
           type="button"
           disabled={pending}
           onClick={onNewCode}
-          className={secondaryButton}
+          className={quietButton}
         >
           Yeni kod iste
         </button>
@@ -68,7 +72,7 @@ export function CodeForm({
           type="button"
           disabled={pending}
           onClick={onChangePhone}
-          className={secondaryButton}
+          className={quietButton}
         >
           Numarayı değiştir
         </button>

@@ -2,9 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SaveSwitch } from "@/components/save-switch";
 import { Section } from "@/components/section";
-import { Icon } from "@/components/icons";
 import { Loading, Scene } from "@/components/motion";
-import { Sign } from "@/components/sign";
+import { AddLink, PanelHead } from "@/components/panel-head";
 import { formatDay } from "@/lib/format";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { loadProblems, loadSalons, type SalonRecord } from "@/lib/site-admin";
@@ -23,8 +22,16 @@ const SOON_DAYS = 14;
 
 export default function AdminPage() {
   return (
-    <Scene className="relative">
-      <Sign title="Salonlar" />
+    <Scene>
+      <PanelHead
+        title="Salonlar"
+        action={
+          // A phone has this among its tabs.
+          <div className="hidden lg:block">
+            <AddLink href="/yonetim/yeni">Salon ekle</AddLink>
+          </div>
+        }
+      />
       <Loading>
         <Content />
       </Loading>
@@ -55,19 +62,11 @@ async function Content() {
 
   return (
     <>
-      <Link
-        href="/yonetim/yeni"
-        transitionTypes={["forward"]}
-        className="hidden min-h-14 items-center justify-center gap-2 rounded-full bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong lg:absolute lg:-top-1 lg:right-0 lg:flex"
-      >
-        <Icon name="plus" className="size-5" />
-        Salon ekle
-      </Link>
       {problems.length > 0 && (
         <Link
           href="/yonetim/hatalar"
           transitionTypes={["forward"]}
-          className="slide-on mt-5 flex min-h-14 items-center justify-between gap-4 rounded-2xl bg-surface px-5 py-3 ring-1 ring-danger hover:ring-2 lg:mt-8"
+          className="slide-on mb-5 flex min-h-14 items-center justify-between gap-4 rounded-2xl bg-surface px-5 py-3 ring-1 ring-danger hover:ring-2"
         >
           <span className="font-semibold text-danger">
             Sitede {problems.length} hata kayıtlı.
@@ -75,7 +74,7 @@ async function Content() {
           <span className="shrink-0 font-semibold text-accent">Bak</span>
         </Link>
       )}
-      <dl className="stagger mt-5 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-3 lg:gap-5">
+      <dl className="rise-in grid grid-cols-3 overflow-clip rounded-3xl bg-surface ring-1 ring-line">
         <Count label="Toplam" value={salons.length} isMain />
         <Count label="Randevu alan" value={open.length} />
         <Count label="Kapalı" value={closed.length} />
@@ -196,11 +195,12 @@ function Count({
 }) {
   return (
     <div
-      className={`rounded-3xl p-4 lg:p-6 ${isMain ? "col-span-2 bg-accent text-white lg:col-span-1" : "bg-surface ring-1 ring-line"}`}
+      className={`border-line px-4 py-4 last:border-l lg:px-7 lg:py-5 ${isMain ? "bg-accent text-white" : ""}`}
     >
       <dt className={isMain ? "" : "text-muted"}>{label}</dt>
-      <dd className="mt-1 font-display text-2xl leading-tight lg:text-4xl">
-        {value} salon
+      <dd className="font-display text-2xl leading-tight">
+        {value}
+        <span className="max-lg:sr-only"> salon</span>
       </dd>
     </div>
   );

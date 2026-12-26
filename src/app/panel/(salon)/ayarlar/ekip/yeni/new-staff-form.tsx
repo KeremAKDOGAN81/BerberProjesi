@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BackLink } from "@/components/back-link";
 import { Field, primaryButton } from "@/components/form";
 import { submitNewStaff } from "../../team-actions";
 import { SaveStatus, settingsErrorText, useSave } from "@/components/use-save";
@@ -18,7 +17,7 @@ export function NewStaffForm() {
   return (
     <form
       noValidate
-      className="desk mt-8"
+      className="desk"
       onSubmit={(event) => {
         event.preventDefault();
         run(
@@ -57,7 +56,6 @@ export function NewStaffForm() {
       <button type="submit" disabled={pending} className={primaryButton}>
         {pending ? "Ekleniyor…" : "Çalışan ekle"}
       </button>
-      <BackLink href="/panel/ayarlar/ekip">Ekibe dön</BackLink>
     </form>
   );
 }
