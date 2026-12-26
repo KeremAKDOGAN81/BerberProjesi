@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { CountUp } from "@/components/count-up";
+import { PeriodNav } from "@/components/period-nav";
 import { PriceRow } from "@/components/price-row";
+import { Share } from "@/components/share";
 import { Loading, Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
 import { formatMoney, formatMonth } from "@/lib/format";
@@ -8,7 +10,6 @@ import { addMonths, isMonth, loadIncome, type IncomeLine } from "@/lib/income";
 import { istanbulDate } from "@/lib/istanbul-time";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
-import { PeriodNav } from "../period-nav";
 import { IncomeFilters } from "./income-filters";
 
 type Props = PageProps<"/panel/gelir">;
@@ -129,24 +130,5 @@ function Lines({ title, lines }: { title: string; lines: IncomeLine[] }) {
         ))}
       </ul>
     </div>
-  );
-}
-
-/** How much of the total one line brings in. */
-function Share({ of }: { of: number }) {
-  const percent = Math.round(of * 100);
-  return (
-    <span
-      title={`Toplamın %${percent} kadarı`}
-      className="mt-2 flex items-center gap-3"
-    >
-      <span className="h-2 flex-1 rounded-r-sm bg-accent-soft">
-        <span
-          className="grow block h-full rounded-r-sm bg-accent"
-          style={{ width: `${of * 100}%` }}
-        />
-      </span>
-      <span className="w-11 text-right text-muted">%{percent}</span>
-    </span>
   );
 }

@@ -85,7 +85,7 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
 
 - [x] **Görev 31.** Müşteri arama: sahip ad ya da numarayla müşteriyi ve randevularını bulur
   - Bitti: Arama sonucundan arama, taşıma, iptal ve yeni randevu yapılıyor; çalışan ve başka salon arayamıyor; ad ve numara sayfa adresine yazılmıyor.
-- [ ] **Görev 32.** SMS sayacı ve günlük üst sınır
+- [x] **Görev 32.** SMS sayacı ve günlük üst sınır
   - Bitti: Site yöneticisi hangi salonun ayda kaç SMS harcadığını görüyor; sınır dolunca SMS gitmiyor, panele giriş kodu yine gidiyor.
 - [ ] **Görev 33.** Müşteri isteyince bilgilerini silmek
   - Bitti: Ad ve numara siliniyor, gelir toplamı değişmiyor; gelecek randevusu olan müşteri silinemiyor; çalışan silemiyor.

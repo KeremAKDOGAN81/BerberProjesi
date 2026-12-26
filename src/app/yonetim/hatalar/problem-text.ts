@@ -22,6 +22,7 @@ const doing: Record<string, string> = {
   action: "Bir düğmeye basılınca",
   send: "Gönderilemedi",
   setting: "Ayar eksik",
+  limit: "Günlük SMS sınırı doldu",
 };
 
 export function doingText(kind: string): string {

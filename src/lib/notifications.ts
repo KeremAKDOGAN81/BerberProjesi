@@ -12,6 +12,7 @@ import type { OwnerClients } from "./owner-schedule";
 import { refuse, type SettingsResult } from "./settings-result";
 import { reportProblem } from "./site-errors";
 import { sendSms } from "./sms";
+import { sendCountedSms, type SmsKind, smsProblem } from "./sms-usage";
 
 export type AppointmentNews = {
   event: "booked" | "cancelled" | "moved";
@@ -30,12 +31,16 @@ type Person = {
   is_active: boolean;
   user_id: string | null;
 };
+/** By phone number. */
+type Messages = Map<string, { text: string; kind: SmsKind }>;
+
 type Row = {
   staff_id: string;
   starts_at: string;
   customer_name: string;
   services: { name: string };
   salons: {
+    id: string;
     name: string;
     slug: string;
     owner_sms: boolean;
@@ -57,25 +62,27 @@ export async function notifyAppointment(
   { now = new Date(), send = sendSms } = {},
 ): Promise<void> {
   try {
-    const messages = await prepare(db, news, now);
+    const { salonId, messages } = await prepare(db, news, now);
     const results = await Promise.allSettled(
-      [...messages].map(([phone, text]) => send(phone, text)),
+      [...messages].map(([phone, { text, kind }]) =>
+        sendCountedSms(db, { salonId, kind, now }, phone, text, send),
+      ),
     );
-    if (results.some(({ status }) => status === "rejected")) {
+    const missed = results.find((result) => result.status === "rejected");
+    if (missed) {
       // The provider's error may quote the message, so keep it out of the log.
-      await failed(db, "Notification SMS could not be sent");
+      await failed(db, "Notification SMS could not be sent", missed.reason);
     }
-  } catch {
-    await failed(db, "Notification could not be prepared");
+  } catch (cause) {
+    await failed(db, "Notification could not be prepared", cause);
   }
 }
 
-async function failed(db: SupabaseClient, message: string) {
+async function failed(db: SupabaseClient, message: string, cause: unknown) {
   console.error(message);
   await reportProblem(db, {
     place: "sms-notification",
-    kind: "send",
-    message,
+    ...smsProblem(cause, message),
   });
 }
 
@@ -83,13 +90,13 @@ async function prepare(
   db: SupabaseClient,
   { event, by, appointment, from }: AppointmentNews,
   now: Date,
-): Promise<Map<string, string>> {
-  const messages = new Map<string, string>();
+): Promise<{ salonId: string | null; messages: Messages }> {
+  const messages: Messages = new Map();
   const query = db
     .from("appointments")
     .select(
       `staff_id, starts_at, customer_name, services(name),
-       salons(name, slug, owner_sms, confirmation_sms,
+       salons(id, name, slug, owner_sms, confirmation_sms,
          staff(id, name, role, is_active, user_id)),
        appointment_contacts(phone)`,
     )
@@ -104,13 +111,14 @@ async function prepare(
           .eq("starts_at", appointment.startsAt)
   ).maybeSingle<Row>();
   if (error) throw new Error("Could not load appointment");
-  if (!row) return messages;
+  if (!row) return { salonId: null, messages };
 
   const { salons: salon } = row;
+  const salonId = salon.id;
   const isNewTime =
     from && Date.parse(from.startsAt) !== Date.parse(row.starts_at);
   const isNewPerson = from && from.staffId !== row.staff_id;
-  if (from && !isNewTime && !isNewPerson) return messages;
+  if (from && !isNewTime && !isNewPerson) return { salonId, messages };
   const assigned = salon.staff.find(({ id }) => id === row.staff_id);
   const recipients = salon.staff.filter(
     (person) =>
@@ -153,26 +161,35 @@ async function prepare(
     if (from && isAssigned && !isNewPerson) {
       details.push(`eski saati ${when(from.startsAt)}`);
     }
-    messages.set(phone, `${titleFor(person)}: ${details.join(", ")}`);
+    messages.set(phone, {
+      text: `${titleFor(person)}: ${details.join(", ")}`,
+      kind: "team",
+    });
   }
 
   const customerPhone = row.appointment_contacts[0]?.phone;
   if (customerPhone && event === "booked" && salon.confirmation_sms) {
-    messages.set(customerPhone, confirmationText(salon, row.starts_at));
+    messages.set(customerPhone, {
+      text: confirmationText(salon, row.starts_at),
+      kind: "confirmation",
+    });
   }
   if (customerPhone && from) {
-    messages.set(
-      customerPhone,
-      movedText(salon, from.startsAt, {
+    messages.set(customerPhone, {
+      text: movedText(salon, from.startsAt, {
         startsAt: row.starts_at,
         staffName: isNewPerson ? assigned?.name : undefined,
       }),
-    );
+      kind: "change",
+    });
   }
   if (customerPhone && event === "cancelled" && by === "owner") {
-    messages.set(customerPhone, cancelledText(salon, row.starts_at));
+    messages.set(customerPhone, {
+      text: cancelledText(salon, row.starts_at),
+      kind: "change",
+    });
   }
-  return messages;
+  return { salonId, messages };
 }
 
 /** Turns the owner's own SMS on or off. */

@@ -69,8 +69,14 @@ export async function requestMyAppointments(
   }
   const sent = await sendPhoneCode(
     db,
-    { phone, purpose: "cancel", requester },
-    appointments.length ? send : async () => {},
+    {
+      phone,
+      purpose: "cancel",
+      requester,
+      salonId,
+      isSilent: appointments.length === 0,
+    },
+    send,
   );
   return sent.ok ? { ok: false, error: "code_sent" } : sent;
 }

@@ -56,7 +56,12 @@ export async function requestBooking(
   // Whether this number has appointments is not said before it is verified.
   const sent = await sendPhoneCode(
     db,
-    { phone: offer.phone, purpose: "booking", requester },
+    {
+      phone: offer.phone,
+      purpose: "booking",
+      requester,
+      salonId: offer.salonId,
+    },
     send,
   );
   return sent.ok ? { ok: false, error: "code_sent" } : sent;

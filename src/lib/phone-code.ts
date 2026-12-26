@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizePhone } from "./phone";
 import { reportProblem } from "./site-errors";
 import { sendSms } from "./sms";
+import { sendCountedSms, SmsLimitError, smsProblem } from "./sms-usage";
 
 /** A code sent for one purpose does not work for another. */
 export type CodePurpose = "booking" | "cancel" | "panel";
@@ -10,7 +11,11 @@ export type CodePurpose = "booking" | "cancel" | "panel";
 /** Never carries the code itself. */
 export type SendCodeResult =
   | { ok: true }
-  | { ok: false; error: "invalid_phone" | "wait" | "too_many" | "send_failed" };
+  | {
+      ok: false;
+      error:
+        "invalid_phone" | "wait" | "too_many" | "sms_limit" | "send_failed";
+    };
 
 export type CheckCodeResult =
   | { ok: true; phone: string }
@@ -26,11 +31,19 @@ export function keyedHash(...parts: string[]): string {
 
 /**
  * Sends a new code. Needs a server-side client. `requester` is the visitor's
- * internet address, taken from the request on the server.
+ * internet address, taken from the request on the server. `isSilent` answers
+ * the same but sends nothing.
  */
 export async function sendPhoneCode(
   db: SupabaseClient,
-  input: { phone: string; purpose: CodePurpose; requester: string },
+  input: {
+    phone: string;
+    purpose: CodePurpose;
+    requester: string;
+    /** Whose customer is asking; null for the panel. */
+    salonId: string | null;
+    isSilent?: boolean;
+  },
   send = sendSms,
 ): Promise<SendCodeResult> {
   const phone = normalizePhone(String(input.phone));
@@ -47,19 +60,28 @@ export async function sendPhoneCode(
   if (data !== "ok") return { ok: false, error: data };
 
   try {
-    await send(
+    await sendCountedSms(
+      db,
+      {
+        salonId: input.salonId,
+        kind: input.purpose === "panel" ? "panel_code" : "code",
+        isSilent: input.isSilent,
+      },
       phone,
       `Onay kodunuz: ${code}. 5 dakika geçerli, kimseyle paylaşmayın.`,
+      send,
     );
-  } catch {
+  } catch (cause) {
     // The provider's error may quote the message, so keep it out of the log.
     console.error("SMS could not be sent");
     await reportProblem(db, {
       place: "sms-code",
-      kind: "send",
-      message: "SMS could not be sent",
+      ...smsProblem(cause, "SMS could not be sent"),
     });
-    return { ok: false, error: "send_failed" };
+    return {
+      ok: false,
+      error: cause instanceof SmsLimitError ? "sms_limit" : "send_failed",
+    };
   }
   return { ok: true };
 }

@@ -99,7 +99,11 @@ function customer(at = salon) {
         { slug, phone, id },
       ),
     codeFor: (purpose: CodePurpose) =>
-      sendPhoneCode(admin, { phone, purpose, requester: randomUUID() }, send),
+      sendPhoneCode(
+        admin,
+        { phone, purpose, requester: randomUUID(), salonId: null },
+        send,
+      ),
   };
 }
 const statusOf = async (id: string) =>

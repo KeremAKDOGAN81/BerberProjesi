@@ -85,3 +85,8 @@ const longMonth = new Intl.DateTimeFormat("tr-TR", {
 export function formatMonth(month: string): string {
   return longMonth.format(new Date(`${month}-01T00:00:00Z`));
 }
+
+const count = new Intl.NumberFormat("tr-TR");
+
+/** 1240 as "1.240". */
+export const formatCount = (number: number) => count.format(number);

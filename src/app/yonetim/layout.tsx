@@ -28,6 +28,9 @@ export default function AdminLayout({ children }: LayoutProps<"/yonetim">) {
             <ShellLink href="/yonetim/yeni" icon="plus">
               Salon ekle
             </ShellLink>
+            <ShellLink href="/yonetim/sms" icon="message">
+              SMS
+            </ShellLink>
             <ShellLink href="/yonetim/hatalar" icon="alert">
               Hatalar
             </ShellLink>
@@ -55,6 +58,9 @@ export default function AdminLayout({ children }: LayoutProps<"/yonetim">) {
           </ShellTab>
           <ShellTab href="/yonetim/yeni" icon="plus">
             Salon ekle
+          </ShellTab>
+          <ShellTab href="/yonetim/sms" icon="message">
+            SMS
           </ShellTab>
           <ShellTab href="/yonetim/hatalar" icon="alert">
             Hatalar

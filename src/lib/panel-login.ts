@@ -23,14 +23,19 @@ export async function sendLoginCode(
   const known = (await findActiveAccount(db, phone)) !== null;
   return sendPhoneCode(
     db,
-    { phone, purpose: "panel", requester: input.requester },
-    known ? send : async () => {},
+    {
+      phone,
+      purpose: "panel",
+      requester: input.requester,
+      salonId: null,
+      isSilent: !known,
+    },
+    send,
   );
 }
 
 export type LoginResult =
-  | { ok: true }
-  | Extract<CheckCodeResult, { ok: false }>;
+  { ok: true } | Extract<CheckCodeResult, { ok: false }>;
 
 /**
  * Checks the code and opens a Supabase session on `session`. `db` needs

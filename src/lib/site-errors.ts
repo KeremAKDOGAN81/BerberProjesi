@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { siteUrl } from "./customer-sms";
 import { sendSms } from "./sms";
+import { sendCountedSms } from "./sms-usage";
 
 export type SiteProblem = {
   /** A route such as "/[salon]", or one of the site's own jobs. */
@@ -61,7 +62,11 @@ async function tellAdministrators(db: SupabaseClient, send: typeof sendSms) {
   const text =
     "Salon Randevu sitesinde bir sorun oldu." +
     (site ? ` Ayrıntılar: ${site}/yonetim/hatalar` : "");
-  await Promise.all(accounts.data.map(({ phone }) => send(phone, text)));
+  await Promise.all(
+    accounts.data.map(({ phone }) =>
+      sendCountedSms(db, { salonId: null, kind: "alert" }, phone, text, send),
+    ),
+  );
 }
 
 /** Not problems of the site: visitors who leave, or an old page after an update. */

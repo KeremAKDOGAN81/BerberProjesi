@@ -68,6 +68,12 @@ beforeAll(async () => {
       })
       .select(),
   );
+  must(
+    await admin
+      .from("sms_usage")
+      .insert({ salon_id: salon.id, day: "2030-01-07", kind: "team", sent: 1 })
+      .select(),
+  );
 });
 
 afterAll(() => cleanUp(salonIds, userIds));

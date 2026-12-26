@@ -110,7 +110,7 @@ test("a code that cannot be sent is reported without the number", async () => {
   });
   const result = await sendPhoneCode(
     db,
-    { phone, purpose: "booking", requester: randomUUID() },
+    { phone, purpose: "booking", requester: randomUUID(), salonId: null },
     async () => {
       throw new Error(`${phone} refused`);
     },

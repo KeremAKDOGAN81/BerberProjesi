@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { sendSms, toSmsText } from "./sms";
+import { sendSms, smsParts, toSmsText } from "./sms";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -32,4 +32,11 @@ test("messages leave in plain letters, so each fits one cheap SMS", async () => 
   expect(log).toHaveBeenCalledExactlyOnceWith(
     "[sahte SMS] +905000000000: Onay kodunuz: 123456. 5 dakika gecerli",
   );
+});
+
+test("a text is paid as one SMS up to 160 letters", () => {
+  expect(smsParts("ş".repeat(160))).toBe(1);
+  expect(smsParts("a".repeat(161))).toBe(2);
+  expect(smsParts("a".repeat(306))).toBe(2);
+  expect(smsParts("a".repeat(307))).toBe(3);
 });

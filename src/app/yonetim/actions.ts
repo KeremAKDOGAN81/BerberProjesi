@@ -12,6 +12,7 @@ import {
   setSubscriptionEnd,
   type CustomerSms,
 } from "@/lib/site-admin";
+import { setDailySmsLimit } from "@/lib/sms-report";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSessionClient } from "@/lib/supabase/server";
 
@@ -44,6 +45,10 @@ export async function submitSubscriptionEnd(
 
 export async function submitClearProblems(until: string) {
   return save((clients) => clearProblems(clients, until));
+}
+
+export async function submitSmsLimit(limit: number) {
+  return save((clients) => setDailySmsLimit(clients, limit));
 }
 
 export async function submitOwnerPhone(salonId: string, phone: string) {

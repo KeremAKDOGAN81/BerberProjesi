@@ -5,6 +5,7 @@ import { signOut } from "@/app/panel/actions";
 import { secondaryButton } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { Scene } from "@/components/motion";
+import { PeriodNav } from "@/components/period-nav";
 import { Sign } from "@/components/sign";
 import { loadCustomerHistories } from "@/lib/customer-history";
 import {
@@ -23,7 +24,6 @@ import { DaySummary } from "./day-summary";
 import { EmptyDay } from "./empty-day";
 import { FreeTimes } from "./free-times";
 import { LeaveNotice } from "./leave-notice";
-import { PeriodNav } from "./period-nav";
 import { SubscriptionNotice } from "./subscription-notice";
 
 const EVERYONE = "herkes";

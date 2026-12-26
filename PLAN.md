@@ -17,7 +17,7 @@ Düzce'deki berber ve kadın kuaförlerine aylık abonelikle satılacak, tek ort
 | `/[salon]` | Salon sayfası ve randevu alma |
 | `/[salon]/randevum` | Müşterinin randevusunu görmesi ve iptali |
 | `/panel` | Salon sahibi ve çalışan girişi |
-| `/yonetim` | Site yöneticisi: salon ekleme, abonelik açma/kapatma, hatalar |
+| `/yonetim` | Site yöneticisi: salon ekleme, abonelik açma/kapatma, SMS sayısı ve sınırı, hatalar |
 
 `panel` ve `yonetim` gibi sitenin kendi adresleri salon adresi olarak alınamaz.
 
@@ -83,6 +83,7 @@ Salon sayfasında salonun telefonu, adresi (yol tarifiyle) ve Instagram hesabı 
 - **Hizmet ve çalışan:** hangi çalışanın hangi hizmeti yaptığını sahip seçer. Müşteri yalnızca o hizmeti yapan çalışanları görür.
 - **Aktif randevu sınırı:** bir numara aynı salonda en fazla 2 aktif (saati geçmemiş, iptal edilmemiş) randevu tutabilir.
 - **SMS kötüye kullanımı:** numara ve cihaz başına kod sayısı sınırlanır; kodun süresi ve deneme hakkı da sınırlıdır.
+- **Günlük SMS sınırı:** bütün sitenin bir günde gönderebileceği SMS sayısını site yöneticisi yazar (başta 300). Sınır dolunca o gün SMS gitmez, panele giriş kodu yine gider. Müşteri kodları sınırın en çok yarısını kullanır. Site yöneticisi hangi salonun ayda kaç SMS harcadığını görür.
 - **Abonelik süresi:** site yöneticisi son günü yazar (boşsa süresizdir). Son gün geçince salon kendiliğinden yeni randevu almaz; sahip son 7 gün panelde uyarı görür.
 - **Abonelik kapanırsa:** sayfa yeni randevu almaz, eski kayıtlar silinmez.
 - **Hata haberi:** sunucuda bir hata olunca site yöneticisi bunu `/yonetim/hatalar` sayfasında görür; liste boşken gelen ilk hatada bir SMS alır. Kayda müşteri bilgisi yazılmaz.

@@ -30,6 +30,7 @@ export const settingsErrorText: Record<SaveError, string> = {
     "Günleri kontrol edin. İlk gün bugün ya da sonrası, son gün en çok bir yıl sonrası olabilir.",
   invalid_end_date:
     "Bugün ya da sonrası için, en çok 5 yıl ileriye bir gün seçin. Süresiz olsun isterseniz boş bırakın.",
+  invalid_sms_limit: "0 ile 100.000 arasında bir sayı yazın.",
   changed: "Bu kayıt bulunamadı. Sayfayı yenileyip yeniden deneyin.",
   failed: "Kaydedilemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.",
 };

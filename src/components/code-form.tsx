@@ -6,6 +6,7 @@ export const codeErrorText = {
   invalid_phone: "Cep numaranızı 05XX XXX XX XX biçiminde yazın.",
   wait: "Az önce bir kod istendi. Onu yazın ya da 1 dakika sonra yeni kod isteyin.",
   too_many: "Çok fazla kod istendi. Bir süre sonra yeniden deneyin.",
+  sms_limit: "Bugün başka kod gönderemiyoruz. Lütfen salonu telefonla arayın.",
   send_failed: "SMS gönderilemedi. 1 dakika sonra yeniden deneyin.",
   wrong: "Kod yanlış. SMS ile gelen 6 haneli kodu yazın.",
   expired: "Bu kod artık geçerli değil. Yeni kod isteyin.",

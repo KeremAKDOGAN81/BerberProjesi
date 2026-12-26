@@ -31,7 +31,7 @@ export type SalonRecord = {
 
 // Row Level Security knows nothing of site administrators, so these functions
 // use the server's own rights. Each one asks first who is signed in.
-async function isSiteAdmin(session: SupabaseClient): Promise<boolean> {
+export async function isSiteAdmin(session: SupabaseClient): Promise<boolean> {
   return (await loadPanelSession(session))?.isSiteAdmin === true;
 }
 

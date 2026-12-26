@@ -60,7 +60,11 @@ function customer(phone = newPhone()) {
     confirm: (code: string, startsAt = TEN) =>
       confirmBooking(context, request(startsAt), code),
     codeFor: (purpose: CodePurpose) =>
-      sendPhoneCode(admin, { phone, purpose, requester: randomUUID() }, send),
+      sendPhoneCode(
+        admin,
+        { phone, purpose, requester: randomUUID(), salonId: null },
+        send,
+      ),
   };
 }
 const booked = async () =>

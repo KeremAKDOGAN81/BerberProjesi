@@ -35,7 +35,8 @@ const request = (
   box = inbox(),
   requester: string = randomUUID(),
   purpose: CodePurpose = "booking",
-) => sendPhoneCode(admin, { phone, purpose, requester }, box.send);
+) =>
+  sendPhoneCode(admin, { phone, purpose, requester, salonId: null }, box.send);
 
 const check = (phone: string, code: string, purpose: CodePurpose = "booking") =>
   checkPhoneCode(admin, { phone, purpose, code });
@@ -202,8 +203,12 @@ describe("sending limit", () => {
             purpose: "booking",
             code_hash: "x",
             requester_hash: "x",
-            created_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
-            expires_at: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+            created_at: new Date(
+              Date.now() - minutesAgo * 60_000,
+            ).toISOString(),
+            expires_at: new Date(
+              Date.now() - minutesAgo * 60_000,
+            ).toISOString(),
             ...row(i),
           })),
         )
@@ -236,7 +241,9 @@ describe("sending limit", () => {
     );
     expect(requester_hash).not.toContain(requester);
     await fill(18, () => ({ phone: newPhone(), requester_hash }), 30);
-    expect(await request(newPhone(), undefined, requester)).toEqual({ ok: true });
+    expect(await request(newPhone(), undefined, requester)).toEqual({
+      ok: true,
+    });
     expect(await request(newPhone(), undefined, requester)).toEqual({
       ok: false,
       error: "too_many",
@@ -257,7 +264,12 @@ test("an invalid phone and a failing provider are reported", async () => {
   expect(
     await sendPhoneCode(
       admin,
-      { phone: newPhone(), purpose: "booking", requester: randomUUID() },
+      {
+        phone: newPhone(),
+        purpose: "booking",
+        requester: randomUUID(),
+        salonId: null,
+      },
       failing,
     ),
   ).toEqual({ ok: false, error: "send_failed" });

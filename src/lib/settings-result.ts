@@ -14,6 +14,7 @@ export type SettingsError =
   | "invalid_days"
   | "invalid_date"
   | "invalid_end_date"
+  | "invalid_sms_limit"
   | "changed";
 
 export type SettingsResult =
