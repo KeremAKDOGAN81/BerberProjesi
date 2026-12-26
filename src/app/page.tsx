@@ -89,8 +89,9 @@ export default function Home() {
           </header>
         </div>
 
+        {/* Blue meets blue with a pixel to spare: some screens show a seam. */}
         <main>
-          <div className="on-blue bg-accent text-white">
+          <div className="on-blue -mt-px bg-accent text-white">
             <div className="mx-auto w-full max-w-7xl px-5 pt-12 pb-10 lg:px-10 lg:pt-16 lg:pb-14">
               <h1 className="hero-title font-display leading-[0.95] text-balance">
                 {/* A hard space keeps “de” with its word. */}
@@ -119,7 +120,7 @@ export default function Home() {
             {/* The blue ends behind the demo. */}
             <div
               aria-hidden
-              className="absolute inset-x-0 top-0 h-60 rounded-b-[28px] bg-accent lg:h-72 lg:rounded-none"
+              className="absolute inset-x-0 -top-px h-60 rounded-b-[28px] bg-accent lg:h-72 lg:rounded-none"
             />
             <div className="rise-in relative mx-auto w-full max-w-7xl px-3 [--wait:0.25s] lg:px-10">
               <TryIt />
