@@ -83,7 +83,7 @@ export function DayList({
                 <EntryActions
                   entry={entry}
                   now={now}
-                  isLeaveList={isLeaveList}
+                  from={isLeaveList ? "izin" : undefined}
                 />
               )}
             </div>

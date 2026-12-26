@@ -42,9 +42,10 @@ export function PrivacyText({ salonName }: { salonName: string }) {
           haber vermek ve randevunuzu hatırlatmak için.
         </li>
         <li>
-          Bu salondaki önceki randevularınız (kaç kez geldiğiniz, en son
-          yaptırdığınız hizmet ve gelmediğiniz randevu sayısı): salon sahibinin
-          size daha iyi hizmet vermesi ve boş kalan randevuları azaltması için.
+          Bu salondaki önceki randevularınız ve bunların özeti (kaç kez
+          geldiğiniz, en son yaptırdığınız hizmet ve gelmediğiniz randevu
+          sayısı): salon sahibinin size daha iyi hizmet vermesi ve boş kalan
+          randevuları azaltması için.
         </li>
         <li>
           Cep numaranız ve SMS kodu: numaranın size ait olduğunu doğrulamak

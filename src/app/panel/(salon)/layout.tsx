@@ -54,6 +54,9 @@ async function Menu() {
         <ShellLink {...calendar}>Takvim</ShellLink>
         {viewer.isOwner && (
           <>
+            <ShellLink href="/panel/musteriler" icon="search">
+              Müşteriler
+            </ShellLink>
             <ShellLink href="/panel/gelir" icon="income">
               Gelir
             </ShellLink>
@@ -103,6 +106,9 @@ async function Tabs() {
   return (
     <ShellTabs>
       <ShellTab {...calendar}>Takvim</ShellTab>
+      <ShellTab href="/panel/musteriler" icon="search">
+        Müşteriler
+      </ShellTab>
       <ShellTab href="/panel/gelir" icon="income">
         Gelir
       </ShellTab>

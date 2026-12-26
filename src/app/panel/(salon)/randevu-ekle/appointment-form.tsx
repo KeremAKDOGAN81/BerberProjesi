@@ -14,6 +14,8 @@ export function AppointmentForm({
   initialDate,
   initialStaffId = "",
   initialTime = "",
+  initialName = "",
+  initialPhone = "",
 }: {
   options: BookingOptions;
   today: string;
@@ -21,6 +23,9 @@ export function AppointmentForm({
   /** Both given when an empty hour in the calendar was pressed. */
   initialStaffId?: string;
   initialTime?: string;
+  /** Given when it is for someone who was here before. */
+  initialName?: string;
+  initialPhone?: string;
 }) {
   const router = useRouter();
   const services = options.services.filter((service) =>
@@ -34,8 +39,8 @@ export function AppointmentForm({
   const [chosenStaff, setChosenStaff] = useState(initialStaffId);
   const [date, setDate] = useState(initialDate);
   const [time, setTime] = useState(initialTime);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [name, setName] = useState(initialName);
+  const [phone, setPhone] = useState(initialPhone);
   const [error, setError] = useState<keyof typeof ownerErrorText>();
   const [pending, startTransition] = useTransition();
 

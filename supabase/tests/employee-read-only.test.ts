@@ -75,7 +75,12 @@ afterAll(() => cleanUp(salonIds, userIds));
 test("an employee cannot insert, change or delete a row in any table", async () => {
   const tables = Object.keys(schema.definitions);
   expect(tables).toEqual(
-    expect.arrayContaining(["salons", "staff", "appointments", "panel_accounts"]),
+    expect.arrayContaining([
+      "salons",
+      "staff",
+      "appointments",
+      "panel_accounts",
+    ]),
   );
 
   await Promise.all(
@@ -95,7 +100,10 @@ test("an employee cannot insert, change or delete a row in any table", async () 
         // Not salon data: the employee must have no write rights at all.
         const column = columns[0];
         const [update, remove] = await Promise.all([
-          employee.client.from(table).update({ [column]: null }).is(column, null),
+          employee.client
+            .from(table)
+            .update({ [column]: null })
+            .is(column, null),
           employee.client.from(table).delete().is(column, null),
         ]);
         expect(update.error?.code, `update ${table}`).toBe("42501");
@@ -148,7 +156,11 @@ test("an employee cannot call any database function", async () => {
               ? [salon.id]
               : format?.startsWith("timestamp")
                 ? "2030-01-07T08:00:00Z"
-                : "x",
+                : format === "date"
+                  ? "2030-01-07"
+                  : format?.startsWith("int")
+                    ? 1
+                    : "x",
         ]),
       );
       const { error } = await employee.client.rpc(

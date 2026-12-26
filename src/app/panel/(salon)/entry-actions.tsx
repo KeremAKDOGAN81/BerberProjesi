@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import type { ScheduleEntry } from "@/lib/day-schedule";
 import { istanbulDate } from "@/lib/istanbul-time";
 import type { EntryChange } from "@/lib/owner-schedule";
+import type { ListName } from "./lists";
 import { submitEntryChange } from "./owner-actions";
 import { ownerErrorText } from "./owner-errors";
 
@@ -15,12 +15,20 @@ const actionButton =
 export function EntryActions({
   entry: { id, kind, status, startsAt },
   now,
-  isLeaveList = false,
+  from,
+  onChanged,
 }: {
-  entry: ScheduleEntry;
+  entry: {
+    id: string;
+    kind: "appointment" | "block";
+    status: string;
+    startsAt: string;
+  };
   now: Date;
   /** After a move the owner goes on with the list this stands in. */
-  isLeaveList?: boolean;
+  from?: ListName;
+  /** For lists that do not renew themselves. */
+  onChanged?: () => void;
 }) {
   const isBlock = kind === "block";
   const isNoShow = status === "no_show";
@@ -39,6 +47,8 @@ export function EntryActions({
         const result = await submitEntryChange(id, change);
         if (!result.ok) setError(result.error);
         setConfirming(false);
+        // Also after "changed", to show what it looks like now.
+        onChanged?.();
       } catch {
         setError("failed");
       }
@@ -83,7 +93,7 @@ export function EntryActions({
                 button("Gelmedi", () => apply("no_show"))}
               {canMove && (
                 <Link
-                  href={`/panel/randevu-tasi/${id}${isLeaveList ? "?don=izin" : ""}`}
+                  href={`/panel/randevu-tasi/${id}${from ? `?don=${from}` : ""}`}
                   transitionTypes={["forward"]}
                   className={`inline-flex items-center ${actionButton}`}
                 >

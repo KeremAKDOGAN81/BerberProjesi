@@ -81,6 +81,17 @@ SMS kodu altyapısı (sahte göndericiyle) panelden önce yapılır, çünkü pa
 - [x] **Görev 30.** Hata ekranı ve hata haberi
   - Bitti: Hata olunca anlaşılır bir ekran çıkıyor; site yöneticisi hatayı `/yonetim` sayfasında görüyor; kayıtta müşteri bilgisi yok.
 
+## Aşama 6: İnceleme sonrası
+
+- [x] **Görev 31.** Müşteri arama: sahip ad ya da numarayla müşteriyi ve randevularını bulur
+  - Bitti: Arama sonucundan arama, taşıma, iptal ve yeni randevu yapılıyor; çalışan ve başka salon arayamıyor; ad ve numara sayfa adresine yazılmıyor.
+- [ ] **Görev 32.** SMS sayacı ve günlük üst sınır
+  - Bitti: Site yöneticisi hangi salonun ayda kaç SMS harcadığını görüyor; sınır dolunca SMS gitmiyor, panele giriş kodu yine gidiyor.
+- [ ] **Görev 33.** Müşteri isteyince bilgilerini silmek
+  - Bitti: Ad ve numara siliniyor, gelir toplamı değişmiyor; gelecek randevusu olan müşteri silinemiyor; çalışan silemiyor.
+- [ ] **Görev 34.** Küçük düzeltmeler: site haritası, ekran okuyucu etiketleri, aboneliği kapalı salonda "Randevu ekle" düğmesi, ortak internet adresinde kod sınırı
+  - Bitti: Erişilebilirlik taramasında panel sayfaları temiz; numarasını doğrulayan müşteriler ortak adresin sınırını doldurmuyor.
+
 ## Notlar
 
 - **Görev 2'den önce:** Bilgisayarda Docker yok, bu yüzden Supabase yerelde çalışmaz. Öneri: kullanıcı yalnızca geliştirme için ücretsiz bir Supabase projesi açar ve anahtarları `.env.local` dosyasına kendisi yazar. Anahtarlar sohbete yazılmaz.

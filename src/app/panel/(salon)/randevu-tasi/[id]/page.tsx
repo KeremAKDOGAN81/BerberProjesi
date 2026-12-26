@@ -5,6 +5,7 @@ import { istanbulDate } from "@/lib/istanbul-time";
 import { loadMovable } from "@/lib/move-appointment";
 import { requireOwner } from "@/lib/require-owner";
 import { BackLink } from "@/components/back-link";
+import { isListName, lists } from "../../lists";
 import { MoveForm } from "./move-form";
 
 type Props = PageProps<"/panel/randevu-tasi/[id]">;
@@ -44,7 +45,7 @@ async function Content({ params, searchParams }: Props) {
         key={`${appointment.staffId} ${appointment.startsAt}`}
         appointment={appointment}
         today={istanbulDate(new Date())}
-        backToLeave={don === "izin"}
+        listHref={isListName(don) ? lists[don] : undefined}
       />
     </FreshForm>
   );

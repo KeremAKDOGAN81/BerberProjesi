@@ -1,6 +1,8 @@
 import { FreshForm } from "@/components/fresh-form";
 import { Loading, Scene } from "@/components/motion";
 import { Sign } from "@/components/sign";
+import { loadCustomerOf } from "@/lib/customers";
+import { formatPhone } from "@/lib/format";
 import { isCalendarDate, istanbulDate } from "@/lib/istanbul-time";
 import { isClock, loadBookingOptions } from "@/lib/owner-schedule";
 import { requireOwner } from "@/lib/require-owner";
@@ -23,10 +25,13 @@ async function Content({
   searchParams,
 }: Pick<PageProps<"/panel/randevu-ekle">, "searchParams">) {
   const { db, member } = await requireOwner();
-  const [{ gun, kisi, saat }, options] = await Promise.all([
+  const [{ gun, kisi, saat, musteri }, options] = await Promise.all([
     searchParams,
     loadBookingOptions(db, member.salon.id),
   ]);
+  // Someone who was here before is named by one of their appointments, so
+  // that neither name nor number stands in the address.
+  const customer = await loadCustomerOf(db, member.salon.id, musteri);
   const today = istanbulDate(new Date());
   const date =
     typeof gun === "string" && isCalendarDate(gun) && gun > today ? gun : today;
@@ -38,6 +43,8 @@ async function Content({
         initialDate={date}
         initialStaffId={typeof kisi === "string" ? kisi : undefined}
         initialTime={isClock(saat) ? saat : undefined}
+        initialName={customer?.name}
+        initialPhone={customer?.phone ? formatPhone(customer.phone) : undefined}
       />
     </FreshForm>
   );
