@@ -103,10 +103,10 @@ test("the contact number shows only once it is set", () => {
   unmount();
   vi.stubEnv("CONTACT_PHONE", "05001112233");
   render(<Home />);
-  const links = screen.getAllByRole("link", { name: /Bizi arayın/ });
-  for (const link of links) {
-    expect(link.getAttribute("href")).toBe("tel:+905001112233");
-  }
+  // The one at the top leads to the number at the foot of the page.
+  const [link, number] = screen.getAllByRole("link", { name: /Bizi arayın/ });
+  expect(number.getAttribute("href")).toBe("tel:+905001112233");
+  expect(link.getAttribute("href")).toBe(`#${number.id}`);
 });
 
 test("the foot of the page leads to places that exist", () => {

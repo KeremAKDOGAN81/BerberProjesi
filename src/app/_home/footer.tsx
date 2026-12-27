@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { formatPhone } from "@/lib/format";
 
 const sections = [
   { id: "saat", label: "Takvim nasıl işler" },
@@ -12,7 +12,7 @@ const link =
   "flex min-h-12 w-fit items-center text-lg underline-offset-4 hover:underline";
 
 /** Where the page ends: one more try, and the way on for everyone else. */
-export function Footer({ call }: { call: ReactNode }) {
+export function Footer({ contact }: { contact: string | null }) {
   return (
     <footer className="on-blue relative text-white">
       <CutEdge />
@@ -33,7 +33,20 @@ export function Footer({ call }: { call: ReactNode }) {
               >
                 Örnek randevu alın
               </a>
-              {call}
+              {contact && (
+                <a
+                  id="ara"
+                  href={`tel:${contact}`}
+                  className="answer flex min-h-14 scroll-mt-[45vh] items-center justify-center rounded-full px-5 text-center text-lg font-semibold ring-1 ring-white hover:bg-white/10 sm:px-7"
+                >
+                  <span>
+                    Bizi arayın:{" "}
+                    <span className="whitespace-nowrap">
+                      {formatPhone(contact)}
+                    </span>
+                  </span>
+                </a>
+              )}
             </div>
           </div>
 

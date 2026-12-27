@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import { Scene } from "@/components/motion";
-import { formatPhone } from "@/lib/format";
 import { normalizePhone } from "@/lib/phone";
 import { Words } from "@/components/words";
 import { ChairStory } from "./_home/chair-story";
@@ -67,30 +67,33 @@ const sectionTitle =
 export default function Home() {
   // Shown only once a number for salon owners has been decided.
   const contact = normalizePhone(process.env.CONTACT_PHONE ?? "");
-  const call = contact && (
-    <a
-      href={`tel:${contact}`}
-      className="flex min-h-14 items-center justify-center rounded-full px-5 text-center text-lg font-semibold ring-1 ring-white hover:bg-white/10 sm:px-7"
-    >
-      <span>
-        Bizi arayın:{" "}
-        <span className="whitespace-nowrap">{formatPhone(contact)}</span>
-      </span>
-    </a>
-  );
   return (
     <SmoothScroll>
       <Scene className="flex-1">
         <div id="bas" className="on-blue bg-accent text-white">
           <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 pt-5 lg:px-10 lg:pt-7">
-            <p className="font-display text-xl lg:text-2xl">Salon Randevu</p>
-            <Link
-              href="/panel"
-              transitionTypes={["forward"]}
-              className="flex min-h-12 items-center rounded-full px-5 font-semibold ring-1 ring-white hover:bg-white hover:text-accent lg:px-7"
-            >
-              Panele gir
-            </Link>
+            <p className="font-display text-xl leading-tight lg:text-2xl">
+              Salon Randevu
+            </p>
+            <div className="flex shrink-0 gap-2 lg:gap-3">
+              {contact && (
+                <a
+                  href="#ara"
+                  className="flex min-h-12 min-w-12 items-center justify-center rounded-full font-semibold ring-1 ring-white hover:bg-white hover:text-accent sm:px-5 lg:px-7"
+                >
+                  {/* On a phone there is room for the drawing only. */}
+                  <Icon name="phone" className="size-5 sm:hidden" />
+                  <span className="max-sm:sr-only">Bizi arayın</span>
+                </a>
+              )}
+              <Link
+                href="/panel"
+                transitionTypes={["forward"]}
+                className="flex min-h-12 items-center rounded-full px-5 font-semibold ring-1 ring-white hover:bg-white hover:text-accent lg:px-7"
+              >
+                Panele gir
+              </Link>
+            </div>
           </header>
         </div>
 
@@ -116,7 +119,6 @@ export default function Home() {
                     Örnek randevu alın
                   </a>
                   <Film />
-                  {call}
                 </div>
               </div>
             </div>
@@ -234,7 +236,7 @@ export default function Home() {
             </ol>
           </section>
         </div>
-        <Footer call={call} />
+        <Footer contact={contact} />
       </Scene>
     </SmoothScroll>
   );

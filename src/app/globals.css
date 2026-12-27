@@ -382,6 +382,10 @@ button:not(:disabled) {
     animation: unroll 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)
       calc(0.15s + var(--n) * 0.045s) backwards;
   }
+  /* What a link further up led to shows itself once the page is there. */
+  .answer:target {
+    animation: answer 1s ease-out 0.9s 2;
+  }
   /* What is happening right now. */
   .live {
     animation: live 2s ease-out infinite;
@@ -631,6 +635,18 @@ button:not(:disabled) {
   70%,
   to {
     box-shadow: 0 0 0 0.6rem transparent;
+  }
+}
+@keyframes answer {
+  from {
+    box-shadow:
+      0 0 0 1px #ffffff,
+      0 0 0 1px rgb(255 255 255 / 60%);
+  }
+  to {
+    box-shadow:
+      0 0 0 1px #ffffff,
+      0 0 0 0.75rem transparent;
   }
 }
 @keyframes nudge {
