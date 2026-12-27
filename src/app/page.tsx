@@ -6,6 +6,7 @@ import { normalizePhone } from "@/lib/phone";
 import { Words } from "@/components/words";
 import { ChairStory } from "./_home/chair-story";
 import { Film } from "./_home/film";
+import { Footer } from "./_home/footer";
 import { IncomeSample } from "./_home/income-sample";
 import { SmoothScroll } from "./_home/smooth-scroll";
 import { TryIt } from "./_home/try-it";
@@ -77,7 +78,7 @@ export default function Home() {
   return (
     <SmoothScroll>
       <Scene className="flex-1">
-        <div className="on-blue bg-accent text-white">
+        <div id="bas" className="on-blue bg-accent text-white">
           <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 pt-5 lg:px-10 lg:pt-7">
             <p className="font-display text-xl lg:text-2xl">Salon Randevu</p>
             <Link
@@ -129,7 +130,10 @@ export default function Home() {
             </div>
           </div>
 
-          <section className="on-scroll mx-auto mt-24 w-full max-w-7xl px-5 lg:mt-40 lg:px-10">
+          <section
+            id="saat"
+            className="on-scroll mx-auto mt-24 w-full max-w-7xl scroll-mt-8 px-5 lg:mt-40 lg:scroll-mt-16 lg:px-10"
+          >
             <h2 className={`rise-in ${sectionTitle}`}>
               Saat 14:30’un başına gelenler
             </h2>
@@ -140,11 +144,17 @@ export default function Home() {
             <ChairStory />
           </section>
 
-          <section className="mx-auto mt-24 w-full max-w-7xl px-5 lg:mt-32 lg:px-10">
+          <section
+            id="kim-gorur"
+            className="mx-auto mt-24 w-full max-w-7xl scroll-mt-8 px-5 lg:mt-32 lg:scroll-mt-16 lg:px-10"
+          >
             <WhoSees />
           </section>
 
-          <section className="on-blue on-scroll mt-24 bg-accent text-white lg:mt-40">
+          <section
+            id="gelir"
+            className="on-blue on-scroll mt-24 bg-accent text-white lg:mt-40"
+          >
             <div className="mx-auto w-full max-w-7xl px-5 py-16 lg:px-10 lg:py-28">
               <h2 className={`rise-in ${sectionTitle}`}>
                 Ay sonunda tabloyu görürsünüz
@@ -162,7 +172,10 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="mx-auto mt-24 w-full max-w-7xl gap-16 px-5 lg:mt-40 lg:grid lg:grid-cols-[5fr_7fr] lg:px-10 xl:gap-24">
+          <section
+            id="sorular"
+            className="mx-auto mt-24 w-full max-w-7xl scroll-mt-8 gap-16 px-5 lg:mt-40 lg:grid lg:scroll-mt-16 lg:grid-cols-[5fr_7fr] lg:px-10 xl:gap-24"
+          >
             <h2 className={`${sectionTitle} lg:sticky lg:top-16 lg:self-start`}>
               Aklınıza takılanlar
             </h2>
@@ -194,7 +207,7 @@ export default function Home() {
         </main>
 
         <div className="on-blue mt-24 rounded-t-[28px] bg-accent text-white lg:mt-40">
-          <section className="on-scroll mx-auto w-full max-w-7xl px-5 pt-16 pb-14 lg:px-10 lg:pt-28 lg:pb-24">
+          <section className="on-scroll mx-auto w-full max-w-7xl px-5 pt-16 pb-20 lg:px-10 lg:pt-28 lg:pb-32">
             <h2 className={`rise-in ${sectionTitle}`}>Nasıl başlanır?</h2>
             <ol className="stagger mt-10 grid gap-8 lg:mt-16 lg:grid-cols-3 lg:gap-12">
               {start.map(({ title, text }, index) => (
@@ -216,29 +229,9 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            {call && <div className="mt-10 sm:w-fit lg:mt-16">{call}</div>}
           </section>
-          <footer className="mx-auto w-full max-w-7xl px-5 lg:px-10">
-            <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-white/25 py-6 lg:py-8">
-              <p className="font-display text-xl">Salon Randevu</p>
-              <div className="flex flex-wrap items-center gap-x-8">
-                <a
-                  href="#dene"
-                  className="flex min-h-12 items-center font-semibold underline-offset-4 hover:underline"
-                >
-                  Örnek randevu alın
-                </a>
-                <Link
-                  href="/panel"
-                  transitionTypes={["forward"]}
-                  className="flex min-h-12 items-center font-semibold underline-offset-4 hover:underline"
-                >
-                  Salon paneline gir
-                </Link>
-              </div>
-            </div>
-          </footer>
         </div>
+        <Footer call={call} />
       </Scene>
     </SmoothScroll>
   );

@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import Home from "./page";
 
@@ -100,6 +106,20 @@ test("the contact number shows only once it is set", () => {
   const links = screen.getAllByRole("link", { name: /Bizi arayın/ });
   for (const link of links) {
     expect(link.getAttribute("href")).toBe("tel:+905001112233");
+  }
+});
+
+test("the foot of the page leads to places that exist", () => {
+  const { container } = render(<Home />);
+  const foot = within(screen.getByRole("contentinfo"));
+  const targets = foot
+    .getAllByRole("link")
+    .map((link) => link.getAttribute("href")!);
+  expect(targets).toContain("/panel");
+  const places = targets.filter((target) => target.startsWith("#"));
+  expect(places).toHaveLength(6);
+  for (const place of places) {
+    expect(container.querySelector(place), place).not.toBeNull();
   }
 });
 

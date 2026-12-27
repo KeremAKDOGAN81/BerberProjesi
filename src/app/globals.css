@@ -221,6 +221,69 @@ button:not(:disabled) {
   }
 }
 
+/*
+ * The top of the home page's foot. --cut says how far the scissors have come:
+ * 0 is the left edge of the screen, 1 the right edge of the text.
+ */
+@property --cut {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+.cut {
+  --scissors: 3rem;
+  --gap: 1.25rem;
+  --end: 1.25rem;
+  position: absolute;
+  inset: 0;
+  overflow-x: clip;
+}
+@media (width >= 64rem) {
+  .cut {
+    --scissors: 4.5rem;
+    --gap: 2.5rem;
+    --end: calc(max(0px, (100% - 80rem) / 2) + 2.5rem);
+  }
+}
+/* Behind the scissors the sheet comes off, before them is the line to cut. */
+.cut-sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--color-foreground);
+  clip-path: polygon(
+    0 calc(var(--cut) * var(--gap)),
+    max(0px, var(--cut) * (100% - var(--end)) - var(--scissors) * 0.46) 0,
+    100% 0,
+    /* Past the end, or a row of half white pixels would close the page. */ 100%
+      calc(100% + 1px),
+    0 calc(100% + 1px)
+  );
+}
+.cut-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  border-top: 2px dashed rgb(255 255 255 / 60%);
+}
+.cut-path {
+  position: absolute;
+  inset: 0 var(--end) auto 0;
+  transform: translateX(calc((var(--cut) - 1) * 100%));
+}
+.cut-path svg {
+  width: var(--scissors);
+  margin: calc(var(--scissors) / -2) 0 0 auto;
+}
+/* They snip while they run and stand open once they stop. */
+.cut-path path {
+  --turn: calc(8deg * (cos(var(--cut) * 2520deg) - 1));
+  transform-origin: 12.92px 12px;
+  transform: rotate(var(--turn));
+}
+.cut-path path + path {
+  transform: rotate(calc(-1 * var(--turn)));
+}
+
 /* Hours nobody can book. */
 @utility hatched {
   background: repeating-linear-gradient(
@@ -334,6 +397,11 @@ button:not(:disabled) {
       animation-duration: auto;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
+    }
+    .cut {
+      animation: cut linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 85%;
     }
   }
 
@@ -549,6 +617,11 @@ button:not(:disabled) {
   }
   to {
     clip-path: inset(0 0 0 0 round 0.75rem);
+  }
+}
+@keyframes cut {
+  from {
+    --cut: 0;
   }
 }
 @keyframes live {
