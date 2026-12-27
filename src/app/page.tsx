@@ -70,9 +70,12 @@ export default function Home() {
   const call = contact && (
     <a
       href={`tel:${contact}`}
-      className="flex min-h-14 items-center justify-center rounded-full px-7 text-lg font-semibold ring-1 ring-white hover:bg-white/10"
+      className="flex min-h-14 items-center justify-center rounded-full px-5 text-center text-lg font-semibold ring-1 ring-white hover:bg-white/10 sm:px-7"
     >
-      Bizi arayın: {formatPhone(contact)}
+      <span>
+        Bizi arayın:{" "}
+        <span className="whitespace-nowrap">{formatPhone(contact)}</span>
+      </span>
     </a>
   );
   return (
